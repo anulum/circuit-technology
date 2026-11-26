@@ -38,12 +38,12 @@ Foundation qualification is in progress.
 ## Hosted record schemas
 
 - `circuit_technology.technology_profile.v1`
+- `circuit_technology.facility_readiness_record.v1`
 
-This wire schema is byte-hosted, digest-pinned and structurally qualified by its golden witnesses.
+These wire schemas are byte-hosted, digest-pinned and structurally qualified by their golden witnesses.
 
 ## Planned record schemas
 
-- `circuit_technology.facility_readiness_record.v1`
 - `circuit_technology.prototyping_board_profile.v1`
 - `circuit_technology.leaf_cell_binding_map.v1`
 

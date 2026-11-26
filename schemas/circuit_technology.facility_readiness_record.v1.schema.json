@@ -1,0 +1,779 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gotm:schema:circuit_technology.facility_readiness_record.v1",
+  "title": "circuit_technology.facility_readiness_record.v1",
+  "description": "Declarative readiness record for physical laboratory, bench or cleanroom premises: facility identity and kind, component kinds for mixed laboratories, readiness status, validity window, typed environmental and safety conditions with per-condition operation scopes, calibration deadlines and SI threshold bounds (cleanroom ISO class, continuous electrostatic-discharge wrist-strap and mat monitoring, air-ionizer offset balance, wet-bench exhaust scrubber differential pressure, toxic-gas monitoring interlocks, cryogenic oxygen-deficiency hazard monitoring and pressure relief, Class 3B/4 laser interlocks and ambient temperature and relative-humidity feeds), observation references from qualified local providers, maintenance and consumables references, contamination compatibility reference, operator confirmation approval reference and validity and emergency-response policy reference. Actual observations originate from qualified local providers; under degraded_scoped_block, absence, expiry or an interlock trip on a required condition blocks only the scoped_operation_kinds declared on that condition, whereas not_ready and revoked block every physical operation in the facility; valid_until_utc is strictly after valid_from_utc and expired records or expired per-condition calibrations fail closed; on every threshold bound min_value does not exceed max_value and on cryogenic_odh_monitor the oxygen-deficiency alarm floor is never below 19.5 percent O2; operator_confirmation_ref resolves to an unrevoked circuit_core.approval_record with approval_kind facility_readiness, decision approve, a person-in-role approver and a subject_ref digest equal to the SHA-256 of the UTF-8 JSON canonical encoding (sorted keys, separators ',' and ':', no insignificant whitespace) of this record object with operator_confirmation_ref removed; condition_id is unique within required_conditions; and successor records share facility_id with their predecessor. These are domain rules the schema does not check.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "envelope",
+    "facility_id",
+    "facility_kind",
+    "readiness_status",
+    "valid_from_utc",
+    "valid_until_utc",
+    "required_conditions",
+    "observations_refs",
+    "maintenance_consumables_refs",
+    "contamination_compatibility_ref",
+    "operator_confirmation_ref",
+    "validity_and_response_policy_ref"
+  ],
+  "properties": {
+    "envelope": {
+      "allOf": [
+        {
+          "$ref": "urn:gotm:schema:circuit_core.envelope.v1"
+        },
+        {
+          "properties": {
+            "kind": {
+              "properties": {
+                "record_kind": {
+                  "const": "circuit_technology.facility_readiness_record"
+                },
+                "lineage": {
+                  "enum": [
+                    "original",
+                    "successor"
+                  ]
+                }
+              }
+            },
+            "schema_family_and_version": {
+              "properties": {
+                "schema_id": {
+                  "const": "circuit_technology.facility_readiness_record.v1"
+                }
+              }
+            },
+            "simulation_or_physical_discriminator": {
+              "const": "physical"
+            }
+          }
+        }
+      ]
+    },
+    "facility_id": {
+      "$ref": "#/$defs/token"
+    },
+    "facility_kind": {
+      "enum": [
+        "cleanroom_cell",
+        "electronics_bench",
+        "wet_bench",
+        "laser_bay",
+        "cryogenic_bay",
+        "mixed_laboratory"
+      ]
+    },
+    "component_kinds": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "cleanroom_cell",
+          "electronics_bench",
+          "wet_bench",
+          "laser_bay",
+          "cryogenic_bay"
+        ]
+      }
+    },
+    "readiness_status": {
+      "enum": [
+        "ready",
+        "degraded_scoped_block",
+        "not_ready",
+        "revoked"
+      ]
+    },
+    "valid_from_utc": {
+      "$ref": "urn:gotm:schema:circuit_core.envelope.v1#/properties/created_at_with_quality/properties/utc"
+    },
+    "valid_until_utc": {
+      "$ref": "urn:gotm:schema:circuit_core.envelope.v1#/properties/created_at_with_quality/properties/utc"
+    },
+    "required_conditions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "condition_id",
+          "condition_domain",
+          "basis_standard",
+          "scoped_operation_kinds",
+          "condition_status",
+          "threshold_bounds"
+        ],
+        "properties": {
+          "condition_id": {
+            "$ref": "#/$defs/token"
+          },
+          "condition_domain": {
+            "enum": [
+              "cleanroom_iso_class",
+              "esd_continuous_monitor",
+              "esd_air_ionizer_offset_balance",
+              "wet_bench_scrubber_delta_p",
+              "toxic_gas_monitoring_interlock",
+              "cryogenic_odh_monitor",
+              "cryogenic_pressure_relief",
+              "laser_class_3b_4_interlock",
+              "ambient_temperature_and_rh_feed"
+            ]
+          },
+          "basis_standard": {
+            "$ref": "#/$defs/token"
+          },
+          "scoped_operation_kinds": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 64,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "urn:gotm:schema:circuit_core.operation_profile.v1#/properties/capability/properties/operation_kind"
+            }
+          },
+          "condition_status": {
+            "enum": [
+              "satisfied",
+              "missing_or_expired",
+              "interlock_tripped",
+              "not_applicable"
+            ]
+          },
+          "calibration_valid_until_utc": {
+            "$ref": "urn:gotm:schema:circuit_core.envelope.v1#/properties/created_at_with_quality/properties/utc"
+          },
+          "threshold_bounds": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 16,
+            "uniqueItems": true,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "parameter",
+                "unit"
+              ],
+              "properties": {
+                "parameter": {
+                  "$ref": "#/$defs/token"
+                },
+                "unit": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9._/%^*-]{1,64}$"
+                },
+                "min_value": {
+                  "$ref": "#/$defs/signed_decimal"
+                },
+                "max_value": {
+                  "$ref": "#/$defs/signed_decimal"
+                }
+              },
+              "anyOf": [
+                {
+                  "required": [
+                    "min_value"
+                  ]
+                },
+                {
+                  "required": [
+                    "max_value"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "condition_status": {
+                  "const": "satisfied"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "calibration_valid_until_utc"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "condition_status": {
+                  "const": "not_applicable"
+                }
+              }
+            },
+            "then": {
+              "not": {
+                "required": [
+                  "calibration_valid_until_utc"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "observations_refs": {
+      "type": "array",
+      "maxItems": 128,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/digest_entity_ref"
+      }
+    },
+    "maintenance_consumables_refs": {
+      "type": "array",
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/digest_entity_ref"
+      }
+    },
+    "contamination_compatibility_ref": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/digest_entity_ref"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "reason"
+          ],
+          "properties": {
+            "state": {
+              "const": "absent"
+            },
+            "reason": {
+              "enum": [
+                "no_contamination_sensitive_process"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "operator_confirmation_ref": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/approval_record_ref"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "reason"
+          ],
+          "properties": {
+            "state": {
+              "const": "absent"
+            },
+            "reason": {
+              "enum": [
+                "not_confirmed_not_ready"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "validity_and_response_policy_ref": {
+      "$ref": "#/$defs/digest_entity_ref"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "facility_kind": {
+            "const": "mixed_laboratory"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "component_kinds"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "component_kinds"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "readiness_status": {
+            "const": "ready"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "required_conditions": {
+            "items": {
+              "properties": {
+                "condition_status": {
+                  "enum": [
+                    "satisfied",
+                    "not_applicable"
+                  ]
+                }
+              }
+            },
+            "contains": {
+              "properties": {
+                "condition_status": {
+                  "const": "satisfied"
+                }
+              }
+            }
+          },
+          "operator_confirmation_ref": {
+            "$ref": "#/$defs/approval_record_ref"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "readiness_status": {
+            "const": "degraded_scoped_block"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "required_conditions": {
+            "allOf": [
+              {
+                "contains": {
+                  "properties": {
+                    "condition_status": {
+                      "enum": [
+                        "missing_or_expired",
+                        "interlock_tripped"
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "contains": {
+                  "properties": {
+                    "condition_status": {
+                      "const": "satisfied"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "operator_confirmation_ref": {
+            "$ref": "#/$defs/approval_record_ref"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "readiness_status": {
+            "const": "revoked"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "envelope": {
+            "properties": {
+              "kind": {
+                "properties": {
+                  "lineage": {
+                    "const": "successor"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "required_conditions": {
+            "contains": {
+              "properties": {
+                "condition_status": {
+                  "const": "satisfied"
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "observations_refs": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "properties": {
+              "facility_kind": {
+                "enum": [
+                  "cleanroom_cell",
+                  "wet_bench"
+                ]
+              }
+            }
+          },
+          {
+            "required": [
+              "component_kinds"
+            ],
+            "properties": {
+              "component_kinds": {
+                "contains": {
+                  "enum": [
+                    "cleanroom_cell",
+                    "wet_bench"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      },
+      "then": {
+        "properties": {
+          "contamination_compatibility_ref": {
+            "$ref": "#/$defs/digest_entity_ref"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "properties": {
+              "facility_kind": {
+                "const": "cryogenic_bay"
+              }
+            }
+          },
+          {
+            "required": [
+              "component_kinds"
+            ],
+            "properties": {
+              "component_kinds": {
+                "contains": {
+                  "const": "cryogenic_bay"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "then": {
+        "properties": {
+          "required_conditions": {
+            "allOf": [
+              {
+                "contains": {
+                  "properties": {
+                    "condition_domain": {
+                      "const": "cryogenic_odh_monitor"
+                    },
+                    "condition_status": {
+                      "not": {
+                        "const": "not_applicable"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "contains": {
+                  "properties": {
+                    "condition_domain": {
+                      "const": "cryogenic_pressure_relief"
+                    },
+                    "condition_status": {
+                      "not": {
+                        "const": "not_applicable"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "properties": {
+              "facility_kind": {
+                "const": "wet_bench"
+              }
+            }
+          },
+          {
+            "required": [
+              "component_kinds"
+            ],
+            "properties": {
+              "component_kinds": {
+                "contains": {
+                  "const": "wet_bench"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "then": {
+        "properties": {
+          "required_conditions": {
+            "allOf": [
+              {
+                "contains": {
+                  "properties": {
+                    "condition_domain": {
+                      "const": "wet_bench_scrubber_delta_p"
+                    },
+                    "condition_status": {
+                      "not": {
+                        "const": "not_applicable"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "contains": {
+                  "properties": {
+                    "condition_domain": {
+                      "const": "toxic_gas_monitoring_interlock"
+                    },
+                    "condition_status": {
+                      "not": {
+                        "const": "not_applicable"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "properties": {
+              "facility_kind": {
+                "const": "electronics_bench"
+              }
+            }
+          },
+          {
+            "required": [
+              "component_kinds"
+            ],
+            "properties": {
+              "component_kinds": {
+                "contains": {
+                  "const": "electronics_bench"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "then": {
+        "properties": {
+          "required_conditions": {
+            "contains": {
+              "properties": {
+                "condition_domain": {
+                  "const": "esd_continuous_monitor"
+                },
+                "condition_status": {
+                  "not": {
+                    "const": "not_applicable"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "properties": {
+              "facility_kind": {
+                "const": "laser_bay"
+              }
+            }
+          },
+          {
+            "required": [
+              "component_kinds"
+            ],
+            "properties": {
+              "component_kinds": {
+                "contains": {
+                  "const": "laser_bay"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "then": {
+        "properties": {
+          "required_conditions": {
+            "contains": {
+              "properties": {
+                "condition_domain": {
+                  "const": "laser_class_3b_4_interlock"
+                },
+                "condition_status": {
+                  "not": {
+                    "const": "not_applicable"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "properties": {
+              "facility_kind": {
+                "const": "cleanroom_cell"
+              }
+            }
+          },
+          {
+            "required": [
+              "component_kinds"
+            ],
+            "properties": {
+              "component_kinds": {
+                "contains": {
+                  "const": "cleanroom_cell"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "then": {
+        "properties": {
+          "required_conditions": {
+            "contains": {
+              "properties": {
+                "condition_domain": {
+                  "const": "cleanroom_iso_class"
+                },
+                "condition_status": {
+                  "not": {
+                    "const": "not_applicable"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "token": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+    },
+    "signed_decimal": {
+      "type": "string",
+      "pattern": "^-?(0|[1-9][0-9]{0,11})(\\.[0-9]{1,9})?$",
+      "not": {
+        "pattern": "^-0(\\.0{1,9})?$"
+      }
+    },
+    "digest_entity_ref": {
+      "allOf": [
+        {
+          "$ref": "urn:gotm:schema:circuit_core.entity_reference.v1"
+        },
+        {
+          "properties": {
+            "digest": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "approval_record_ref": {
+      "allOf": [
+        {
+          "$ref": "urn:gotm:schema:circuit_core.entity_reference.v1"
+        },
+        {
+          "properties": {
+            "digest": {
+              "type": "string"
+            },
+            "kind": {
+              "const": "circuit_core.approval_record"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

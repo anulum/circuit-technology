@@ -28,10 +28,12 @@ LOCK_SHA256 = "aab935e866b2a82c834a7fddae8f96ec4286d1507b5d3904a50797df9e0eb052"
 MAX_INPUT_BYTES = 1_048_576
 #: The record schemas this repository owns and byte-hosts with passing golden witnesses: structural
 #: qualification of the wire bytes, not runtime evidence.
-QUALIFIED_OWNED_SCHEMA_IDS = ("circuit_technology.technology_profile.v1",)
+QUALIFIED_OWNED_SCHEMA_IDS = (
+    "circuit_technology.technology_profile.v1",
+    "circuit_technology.facility_readiness_record.v1",
+)
 #: The record schemas this repository still plans to own and byte-host, in contract order.
 PLANNED_OWNED_SCHEMA_IDS = (
-    "circuit_technology.facility_readiness_record.v1",
     "circuit_technology.prototyping_board_profile.v1",
     "circuit_technology.leaf_cell_binding_map.v1",
 )

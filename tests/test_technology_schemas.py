@@ -29,6 +29,7 @@ from technology_schemas import (
     CORE_DESIGN_VIEW_SCHEMA_ID,
     CORE_ENTITY_REF_SCHEMA_ID,
     CORE_ENVELOPE_SCHEMA_ID,
+    CORE_OPERATION_PROFILE_SCHEMA_ID,
     EMT_SCHEMA_ID,
     EXIT_INVALID,
     EXIT_UNAVAILABLE,
@@ -125,7 +126,10 @@ def test_every_reference_target_is_a_pinned_dependency_id() -> None:
 
 def test_every_hosted_schema_has_its_golden_cases() -> None:
     """Each hosted schema id has a golden file, and the table hosts exactly these schemas."""
-    assert HOSTED_SCHEMA_IDS == ("circuit_technology.technology_profile.v1",)
+    assert HOSTED_SCHEMA_IDS == (
+        "circuit_technology.technology_profile.v1",
+        "circuit_technology.facility_readiness_record.v1",
+    )
     for schema_id in HOSTED_SCHEMA_IDS:
         golden = Path(__file__).parent / "fixtures" / f"{schema_id}.golden_cases.json"
         assert json.loads(golden.read_text(encoding="utf-8"))["schema_id"] == schema_id
@@ -571,6 +575,7 @@ def test_a_missing_pinned_schema_is_unavailable(tmp_path: Path) -> None:
         CORE_ENVELOPE_SCHEMA_ID,
         CORE_ENTITY_REF_SCHEMA_ID,
         CORE_DESIGN_VIEW_SCHEMA_ID,
+        CORE_OPERATION_PROFILE_SCHEMA_ID,
         EMT_SCHEMA_ID,
         "circuit_technology.unknown.v1",
     ],
@@ -826,3 +831,241 @@ def test_the_command_line_stops_reading_one_byte_beyond_the_bound(tmp_path: Path
     assert json.loads(out.getvalue())["issues"] == [
         {"keyword": "limit", "message": f"more than {MAX_BYTES} bytes", "pointer": ""}
     ]
+
+
+FACILITY_SCHEMA_ID = "circuit_technology.facility_readiness_record.v1"
+FACILITY_SCHEMA_PATH = ROOT / SCHEMA_TABLE[FACILITY_SCHEMA_ID].relative
+validate_facility = partial(validate, FACILITY_SCHEMA_ID)
+FACILITY_GOLDEN = Path(__file__).parent / "fixtures" / f"{FACILITY_SCHEMA_ID}.golden_cases.json"
+FACILITY_CASES = json.loads(FACILITY_GOLDEN.read_text(encoding="utf-8"))["cases"]
+FACILITY_EXPECTED: dict[str, tuple[SchemaIssue, ...]] = {
+    case["case_id"]: tuple(SchemaIssue(**issue) for issue in case["expected_issues"])
+    for case in FACILITY_CASES
+}
+
+
+def _facility_case_dict(case_id: str) -> dict[str, Any]:
+    """Return an independent JSON copy of one facility-readiness golden case.
+
+    Parameters
+    ----------
+    case_id : str
+        The case's identifier in the facility-readiness golden cases.
+
+    Returns
+    -------
+    dict[str, Any]
+        A fresh copy of the case input.
+    """
+    case = next(case for case in FACILITY_CASES if case["case_id"] == case_id)
+    return cast(dict[str, Any], json.loads(json.dumps(case["input"])))
+
+
+def test_the_facility_readiness_cases_admit_eight_forms_and_refuse_thirty_five() -> None:
+    """Every facility-readiness refusal names its rule, and case identifiers are unique."""
+    outcomes = [case["expected_schema"] for case in FACILITY_CASES]
+    assert (outcomes.count("accept"), outcomes.count("refuse")) == (8, 35)
+    assert len({case["case_id"] for case in FACILITY_CASES}) == len(FACILITY_CASES)
+    assert all(case["rule"] for case in FACILITY_CASES)
+    for case in FACILITY_CASES:
+        assert (FACILITY_EXPECTED[case["case_id"]] == ()) is (case["expected_schema"] == "accept")
+
+
+@pytest.mark.parametrize("case", FACILITY_CASES, ids=[case["case_id"] for case in FACILITY_CASES])
+def test_each_facility_readiness_case_yields_exactly_its_expected_issues(
+    case: dict[str, object],
+) -> None:
+    """An admitted facility readiness record gives no issue; a refused one gives its exact issues.
+
+    Parameters
+    ----------
+    case : dict[str, object]
+        One golden case and its expected schema outcome.
+    """
+    case_id = str(case["case_id"])
+    issues = validate_facility(json.dumps(_facility_case_dict(case_id)).encode())
+    assert issues == FACILITY_EXPECTED[case_id]
+    assert (issues == ()) is (case["expected_schema"] == "accept")
+
+
+def test_facility_readiness_reuses_operation_kind_and_utc_by_reference() -> None:
+    """Facility readiness directly $refs the vendored operation profile and envelope UTC syntax."""
+    schema = json.loads(FACILITY_SCHEMA_PATH.read_bytes())
+    utc_ref = {
+        "$ref": URI_PREFIX
+        + CORE_ENVELOPE_SCHEMA_ID
+        + "#/properties/created_at_with_quality/properties/utc"
+    }
+    op_ref = {
+        "$ref": URI_PREFIX
+        + CORE_OPERATION_PROFILE_SCHEMA_ID
+        + "#/properties/capability/properties/operation_kind"
+    }
+    assert schema["properties"]["valid_from_utc"] == utc_ref
+    assert schema["properties"]["valid_until_utc"] == utc_ref
+    cond_props = schema["properties"]["required_conditions"]["items"]["properties"]
+    assert cond_props["calibration_valid_until_utc"] == utc_ref
+    assert cond_props["scoped_operation_kinds"]["items"] == op_ref
+
+
+def test_exhaustive_facility_kind_mandatory_domain_and_status_space() -> None:
+    """Exhaustively check every single and mixed facility kind against mandatory domains."""
+    bases = {
+        "cryogenic_bay": (
+            _facility_case_dict("accept-cryogenic-bay-ready"),
+            ("cryogenic_odh_monitor", "cryogenic_pressure_relief"),
+        ),
+        "wet_bench": (
+            _facility_case_dict("accept-wet-bench-ready"),
+            ("wet_bench_scrubber_delta_p", "toxic_gas_monitoring_interlock"),
+        ),
+        "electronics_bench": (
+            _facility_case_dict("accept-electronics-bench-ready-no-contamination"),
+            ("esd_continuous_monitor",),
+        ),
+        "laser_bay": (
+            _facility_case_dict("accept-laser-bay-degraded-scoped-block"),
+            ("laser_class_3b_4_interlock",),
+        ),
+        "cleanroom_cell": (
+            _facility_case_dict("accept-cleanroom-cell-ready"),
+            ("cleanroom_iso_class",),
+        ),
+    }
+    ambient = _facility_case_dict("accept-cleanroom-cell-ready")["required_conditions"][1]
+    ambient["condition_id"] = "ambient_probe_extra"
+    for kind, (base, domains) in bases.items():
+        for target_domain in domains:
+            for mode in ("satisfied", "not_applicable", "omitted"):
+                doc = cast(dict[str, Any], json.loads(json.dumps(base)))
+                doc["readiness_status"] = "ready"
+                doc["required_conditions"] = [
+                    c for c in doc["required_conditions"] if c["condition_status"] == "satisfied"
+                ]
+                doc["required_conditions"].append(json.loads(json.dumps(ambient)))
+                if mode == "omitted":
+                    doc["required_conditions"] = [
+                        c
+                        for c in doc["required_conditions"]
+                        if c["condition_domain"] != target_domain
+                    ]
+                elif mode == "not_applicable":
+                    for cond in doc["required_conditions"]:
+                        if cond["condition_domain"] == target_domain:
+                            cond["condition_status"] = "not_applicable"
+                            cond.pop("calibration_valid_until_utc", None)
+                expected = mode == "satisfied"
+                assert (validate_facility(json.dumps(doc).encode()) == ()) is expected
+                mixed = cast(dict[str, Any], json.loads(json.dumps(doc)))
+                mixed["facility_kind"] = "mixed_laboratory"
+                mixed["component_kinds"] = [kind]
+                assert (validate_facility(json.dumps(mixed).encode()) == ()) is expected
+
+
+def test_exhaustive_facility_status_calibration_and_observations_space() -> None:
+    """Exhaustively check condition_status against calibration deadline and observations_refs."""
+    base = _facility_case_dict("accept-electronics-bench-not-ready-unconfirmed")
+    obs = _facility_case_dict("accept-electronics-bench-ready-no-contamination")[
+        "observations_refs"
+    ]
+    ambient = _facility_case_dict("accept-cleanroom-cell-ready")["required_conditions"][1]
+    ambient["condition_id"] = "ambient_probe_extra"
+    statuses = ("satisfied", "missing_or_expired", "interlock_tripped", "not_applicable")
+    for status, has_cal, has_obs in itertools.product(statuses, (False, True), (False, True)):
+        doc = cast(dict[str, Any], json.loads(json.dumps(base)))
+        cond = cast(dict[str, Any], json.loads(json.dumps(ambient)))
+        cond["condition_status"] = status
+        if has_cal:
+            cond["calibration_valid_until_utc"] = "2027-05-01T00:00:00Z"
+        else:
+            cond.pop("calibration_valid_until_utc", None)
+        doc["required_conditions"].append(cond)
+        doc["observations_refs"] = json.loads(json.dumps(obs)) if has_obs else []
+        expected_cal = (
+            has_cal
+            if status == "satisfied"
+            else (not has_cal if status == "not_applicable" else True)
+        )
+        expected_obs = has_obs if status == "satisfied" else True
+        assert (validate_facility(json.dumps(doc).encode()) == ()) is (
+            expected_cal and expected_obs
+        )
+
+
+def test_exhaustive_facility_readiness_confirmation_and_lineage_space() -> None:
+    """Exhaustively check readiness_status against conditions, confirmation and lineage."""
+    ready_base = _facility_case_dict("accept-electronics-bench-ready-no-contamination")
+    pred = _facility_case_dict("accept-cleanroom-cell-revoked-successor")["envelope"]["kind"][
+        "predecessor_ref"
+    ]
+    conf = ready_base["operator_confirmation_ref"]
+    readiness_values = ("ready", "degraded_scoped_block", "not_ready", "revoked")
+    compositions = ("all_satisfied", "mixed", "all_tripped")
+    for readiness, comp, confirmed, lineage in itertools.product(
+        readiness_values, compositions, (False, True), ("original", "successor")
+    ):
+        doc = cast(dict[str, Any], json.loads(json.dumps(ready_base)))
+        doc["readiness_status"] = readiness
+        if comp == "mixed":
+            doc["required_conditions"][1]["condition_status"] = "interlock_tripped"
+        elif comp == "all_tripped":
+            doc["required_conditions"][0]["condition_status"] = "interlock_tripped"
+            doc["required_conditions"][1]["condition_status"] = "interlock_tripped"
+        doc["operator_confirmation_ref"] = (
+            json.loads(json.dumps(conf))
+            if confirmed
+            else {"reason": "not_confirmed_not_ready", "state": "absent"}
+        )
+        kind_obj: dict[str, Any] = {
+            "lineage": lineage,
+            "record_kind": "circuit_technology.facility_readiness_record",
+        }
+        if lineage == "successor":
+            kind_obj["predecessor_ref"] = json.loads(json.dumps(pred))
+        doc["envelope"]["kind"] = kind_obj
+        expected_comp = (
+            comp == "all_satisfied"
+            if readiness == "ready"
+            else (comp == "mixed" if readiness == "degraded_scoped_block" else True)
+        )
+        expected_conf = confirmed if readiness in ("ready", "degraded_scoped_block") else True
+        expected_lin = lineage == "successor" if readiness == "revoked" else True
+        expected = expected_comp and expected_conf and expected_lin
+        assert (validate_facility(json.dumps(doc).encode()) == ()) is expected
+
+
+def test_exhaustive_facility_contamination_by_kind_and_mixed_components() -> None:
+    """Exhaustively check contamination_compatibility_ref presence across all facility kinds."""
+    samples = [
+        ("cleanroom_cell", _facility_case_dict("accept-cleanroom-cell-ready"), True),
+        ("wet_bench", _facility_case_dict("accept-wet-bench-ready"), True),
+        (
+            "electronics_bench",
+            _facility_case_dict("accept-electronics-bench-ready-no-contamination"),
+            False,
+        ),
+        ("cryogenic_bay", _facility_case_dict("accept-cryogenic-bay-ready"), False),
+        ("laser_bay", _facility_case_dict("accept-laser-bay-degraded-scoped-block"), False),
+        (
+            "mixed_with_wet_bench",
+            _facility_case_dict("accept-mixed-laboratory-ready-multi-component"),
+            True,
+        ),
+    ]
+    mixed_no_contam = _facility_case_dict("accept-cryogenic-bay-ready")
+    mixed_no_contam["facility_kind"] = "mixed_laboratory"
+    mixed_no_contam["component_kinds"] = ["cryogenic_bay"]
+    samples.append(("mixed_cryo_only", mixed_no_contam, False))
+    present_ref = _facility_case_dict("accept-cleanroom-cell-ready")[
+        "contamination_compatibility_ref"
+    ]
+    for _label, base, required_present in samples:
+        for is_present in (False, True):
+            doc = cast(dict[str, Any], json.loads(json.dumps(base)))
+            doc["contamination_compatibility_ref"] = (
+                json.loads(json.dumps(present_ref))
+                if is_present
+                else {"reason": "no_contamination_sensitive_process", "state": "absent"}
+            )
+            expected = is_present if required_present else True
+            assert (validate_facility(json.dumps(doc).encode()) == ()) is expected

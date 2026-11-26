@@ -12,10 +12,9 @@ schema and each vendor copy it may refer to, with its relative path, its SHA-256
 ``$ref``. Every file is checked against its pin before use and must carry ``urn:gotm:schema:<id>``
 as its ``$id``. The offline registry holds exactly those resources under their own ``$id``, so every
 reference resolves offline and an unknown one is refused, never fetched. The vendor copies of the
-CIRCUIT-CORE envelope, entity-reference and design-view schemas are taken from CIRCUIT-CORE's main
-``65b7ecf``,
-and the vendor copy of the EVIDENCE-MANIFEST-TOOLKIT manifest schema is taken from the toolkit's
-main ``079b476``; this repository installs no runtime package.
+CIRCUIT-CORE envelope, entity-reference, design-view and operation-profile schemas are taken from
+CIRCUIT-CORE's main ``65b7ecf``, and the vendor copy of the EVIDENCE-MANIFEST-TOOLKIT manifest
+schema is taken from the toolkit's main ``079b476``; this repository installs no runtime package.
 
 Every refusal is an authored, stable message located by an RFC 6901 pointer: a parse failure or
 a bound overrun is one issue at the root, and a schema failure names its keyword and its keyword
@@ -50,6 +49,7 @@ URI_PREFIX: Final = "urn:gotm:schema:"
 CORE_ENVELOPE_SCHEMA_ID: Final = "circuit_core.envelope.v1"
 CORE_ENTITY_REF_SCHEMA_ID: Final = "circuit_core.entity_reference.v1"
 CORE_DESIGN_VIEW_SCHEMA_ID: Final = "circuit_core.design_view.v1"
+CORE_OPERATION_PROFILE_SCHEMA_ID: Final = "circuit_core.operation_profile.v1"
 EMT_SCHEMA_ID: Final = "evidence_manifest_toolkit.manifest.v1"
 
 
@@ -83,6 +83,16 @@ SCHEMA_TABLE: Final[Mapping[str, PinnedSchema]] = MappingProxyType(
             (CORE_ENVELOPE_SCHEMA_ID, CORE_ENTITY_REF_SCHEMA_ID, CORE_DESIGN_VIEW_SCHEMA_ID),
             vendor=False,
         ),
+        "circuit_technology.facility_readiness_record.v1": PinnedSchema(
+            Path("schemas") / "circuit_technology.facility_readiness_record.v1.schema.json",
+            "119889921e7b213c88c670e940aac76764ad6430ac2071044a761bd067b0325f",
+            (
+                CORE_ENVELOPE_SCHEMA_ID,
+                CORE_ENTITY_REF_SCHEMA_ID,
+                CORE_OPERATION_PROFILE_SCHEMA_ID,
+            ),
+            vendor=False,
+        ),
         CORE_ENVELOPE_SCHEMA_ID: PinnedSchema(
             Path("schemas") / "vendor" / "circuit_core.envelope.v1.schema.json",
             "c98159bb2f513a0e4fbf7245e4033087671eb7d45e37306bc643c08673b02a5c",
@@ -99,6 +109,12 @@ SCHEMA_TABLE: Final[Mapping[str, PinnedSchema]] = MappingProxyType(
             Path("schemas") / "vendor" / "circuit_core.design_view.v1.schema.json",
             "f50eeb5c783136cd00818c8e8259feb50d9a3194b79d1a687f93aa2e61d3219e",
             (CORE_ENVELOPE_SCHEMA_ID, CORE_ENTITY_REF_SCHEMA_ID),
+            vendor=True,
+        ),
+        CORE_OPERATION_PROFILE_SCHEMA_ID: PinnedSchema(
+            Path("schemas") / "vendor" / "circuit_core.operation_profile.v1.schema.json",
+            "b3d01ad61194669b0c30907fe1c309b54644fcd19df7714d887488b56645fafd",
+            (CORE_ENVELOPE_SCHEMA_ID, CORE_ENTITY_REF_SCHEMA_ID, EMT_SCHEMA_ID),
             vendor=True,
         ),
         EMT_SCHEMA_ID: PinnedSchema(

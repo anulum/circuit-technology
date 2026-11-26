@@ -1,0 +1,700 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gotm:schema:circuit_core.operation_profile.v1",
+  "title": "circuit_core.operation_profile.v1",
+  "description": "The declarative capability a domain engine registers, so that a flow dispatches the operation without importing the engine: the operation kind with the kinds it reads and writes, its learning role and whether it may stand as a signoff verifier, the implementation that completes it without any model (a deterministic tool, a generator from an executable specification, or a recorded human procedure), every tool binding with its exact version, SPDX licence expression, process isolation and execution environment, an optional model slot, the cancellation grace and, when the operation mounts compartment-D material, its enclave execution. A model may only propose; every operation can be completed by a tool or a person. Only a binding whose licence expression consists of the listed permissive identifiers joined by AND or OR, without parentheses, may run in process; any other licence, including one not yet read, runs as a separate process exchanging files, pipes or sockets, and a licence naming NOASSERTION or NONE anywhere is refused. A proposing model's deciding verifier is a listed binding, so such an operation lists at least one. The model slot names the base and adapter model envelopes and the promotion decision by their digests; those records belong to another repository, so their kinds are not pinned here, and compartment C, admitted to no training, never appears in a slot. An absent enclave execution means the operation mounts no compartment-D material, which the kernel enforces. Unique binding ids, named binding ids that are listed, a verifier binding that is a deterministic tool, balanced parentheses in a licence expression, where signoff is required (decided by the flow's route), re-validation of the slot's model records at bind time, every bind, rebind or rollback as a component-state effect whose verifier reads the slot registry, the rights line a bind needs, the process-group teardown from SIGTERM to SIGKILL after the grace with scratch quarantine, network isolation itself, a licence forwarder that admits only the licence manager's port and the pinned vendor-daemon port with its channel and metadata residual named, and that application models running on the chip are never bound here are domain rules the schema does not check.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "envelope",
+    "capability",
+    "learning_role",
+    "signoff_eligibility",
+    "no_model_implementation",
+    "tool_bindings",
+    "runtime"
+  ],
+  "properties": {
+    "envelope": {
+      "allOf": [
+        {
+          "$ref": "urn:gotm:schema:circuit_core.envelope.v1"
+        },
+        {
+          "properties": {
+            "kind": {
+              "properties": {
+                "record_kind": {
+                  "const": "circuit_core.operation_profile"
+                },
+                "lineage": {
+                  "enum": [
+                    "original",
+                    "successor"
+                  ]
+                }
+              }
+            },
+            "schema_family_and_version": {
+              "properties": {
+                "schema_id": {
+                  "const": "circuit_core.operation_profile.v1"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "capability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_kind",
+        "input_kinds",
+        "output_kinds"
+      ],
+      "properties": {
+        "operation_kind": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^circuit_[a-z0-9_]+\\.[a-z0-9_]+$"
+        },
+        "input_kinds": {
+          "type": "array",
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "maxLength": 128,
+            "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$"
+          }
+        },
+        "output_kinds": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "maxLength": 128,
+            "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$"
+          }
+        }
+      }
+    },
+    "learning_role": {
+      "enum": [
+        "deterministic_only",
+        "model_proposes_verifier_decides",
+        "model_surrogate_never_signoff"
+      ]
+    },
+    "signoff_eligibility": {
+      "enum": [
+        "eligible",
+        "not_eligible"
+      ]
+    },
+    "verifier_binding_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+    },
+    "no_model_implementation": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reference_kind",
+            "tool_binding_id"
+          ],
+          "properties": {
+            "reference_kind": {
+              "const": "deterministic_tool"
+            },
+            "tool_binding_id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reference_kind",
+            "tool_binding_id",
+            "executable_specification_refs"
+          ],
+          "properties": {
+            "reference_kind": {
+              "const": "generator_or_hls"
+            },
+            "tool_binding_id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            },
+            "executable_specification_refs": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 256,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "urn:gotm:schema:circuit_core.envelope.v1#/$defs/source_entry"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reference_kind",
+            "procedure_ref"
+          ],
+          "properties": {
+            "reference_kind": {
+              "const": "human_recorded"
+            },
+            "procedure_ref": {
+              "allOf": [
+                {
+                  "$ref": "urn:gotm:schema:circuit_core.entity_reference.v1"
+                },
+                {
+                  "properties": {
+                    "digest": {
+                      "type": "string"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "tool_bindings": {
+      "type": "array",
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "binding_id",
+          "tool_ref",
+          "version",
+          "spdx_licence",
+          "isolation",
+          "execution_environment"
+        ],
+        "properties": {
+          "binding_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+          },
+          "tool_ref": {
+            "allOf": [
+              {
+                "$ref": "urn:gotm:schema:circuit_core.entity_reference.v1"
+              },
+              {
+                "properties": {
+                  "digest": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._~:+-]{1,128}$"
+          },
+          "spdx_licence": {
+            "type": "string",
+            "maxLength": 512,
+            "pattern": "^\\(*(LicenseRef-[A-Za-z0-9.-]+|[A-Za-z0-9][A-Za-z0-9.+-]*)( WITH [A-Za-z0-9][A-Za-z0-9.+-]*)?\\)*( (AND|OR) \\(*(LicenseRef-[A-Za-z0-9.-]+|[A-Za-z0-9][A-Za-z0-9.+-]*)( WITH [A-Za-z0-9][A-Za-z0-9.+-]*)?\\)*)*$",
+            "not": {
+              "pattern": "(^|[ (])(NOASSERTION|NONE)([ )]|$)"
+            }
+          },
+          "isolation": {
+            "enum": [
+              "in_process",
+              "separate_process"
+            ]
+          },
+          "execution_environment": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "digest"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "oci_image",
+                  "nix_closure"
+                ]
+              },
+              "digest": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              }
+            }
+          }
+        },
+        "if": {
+          "properties": {
+            "isolation": {
+              "const": "in_process"
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "spdx_licence": {
+              "pattern": "^(MIT|BSD-2-Clause|BSD-3-Clause|Apache-2\\.0|Apache-2\\.0 WITH LLVM-exception|ISC|Zlib|BSL-1\\.0|PSF-2\\.0|Python-2\\.0|0BSD|Unlicense|CC0-1\\.0)( (AND|OR) (MIT|BSD-2-Clause|BSD-3-Clause|Apache-2\\.0|Apache-2\\.0 WITH LLVM-exception|ISC|Zlib|BSL-1\\.0|PSF-2\\.0|Python-2\\.0|0BSD|Unlicense|CC0-1\\.0))*$"
+            }
+          }
+        }
+      }
+    },
+    "model_slot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "base_model_envelope_ref",
+        "adapter_model_envelope_ref",
+        "promotion_decision_ref",
+        "compartments",
+        "data_class"
+      ],
+      "properties": {
+        "base_model_envelope_ref": {
+          "allOf": [
+            {
+              "$ref": "urn:gotm:schema:circuit_core.entity_reference.v1"
+            },
+            {
+              "properties": {
+                "digest": {
+                  "type": "string"
+                }
+              }
+            }
+          ]
+        },
+        "adapter_model_envelope_ref": {
+          "oneOf": [
+            {
+              "allOf": [
+                {
+                  "$ref": "urn:gotm:schema:circuit_core.entity_reference.v1"
+                },
+                {
+                  "properties": {
+                    "digest": {
+                      "type": "string"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "state",
+                "reason"
+              ],
+              "properties": {
+                "state": {
+                  "const": "absent"
+                },
+                "reason": {
+                  "enum": [
+                    "no_adapter"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "promotion_decision_ref": {
+          "allOf": [
+            {
+              "$ref": "urn:gotm:schema:circuit_core.entity_reference.v1"
+            },
+            {
+              "properties": {
+                "digest": {
+                  "type": "string"
+                }
+              }
+            }
+          ]
+        },
+        "compartments": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ]
+          }
+        },
+        "data_class": {
+          "enum": [
+            "licensed_public",
+            "pilot",
+            "internal_exception",
+            "quarantined_c"
+          ]
+        },
+        "compartment_ids": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          }
+        },
+        "co_mingling_decision_ref": {
+          "$ref": "urn:gotm:schema:evidence_manifest_toolkit.manifest.v1#/properties/source_ref"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "compartments": {
+                "contains": {
+                  "const": "C"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data_class": {
+                "const": "quarantined_c"
+              }
+            }
+          },
+          "else": {
+            "if": {
+              "properties": {
+                "compartments": {
+                  "contains": {
+                    "const": "D"
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "data_class": {
+                  "const": "internal_exception"
+                }
+              }
+            },
+            "else": {
+              "if": {
+                "properties": {
+                  "compartments": {
+                    "contains": {
+                      "const": "A"
+                    }
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "data_class": {
+                    "const": "pilot"
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "data_class": {
+                    "const": "licensed_public"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "compartments": {
+                "contains": {
+                  "const": "D"
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "compartment_ids"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "compartment_ids"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "compartment_ids"
+            ],
+            "properties": {
+              "compartment_ids": {
+                "minItems": 2
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "co_mingling_decision_ref"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "co_mingling_decision_ref"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "compartments": {
+              "not": {
+                "contains": {
+                  "const": "C"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cancellation_grace_ms"
+      ],
+      "properties": {
+        "cancellation_grace_ms": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,5}$"
+        }
+      }
+    },
+    "enclave_execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "network",
+        "pdk_ip_mounts",
+        "scratch",
+        "licence_server"
+      ],
+      "properties": {
+        "network": {
+          "const": "none"
+        },
+        "pdk_ip_mounts": {
+          "const": "read_only"
+        },
+        "scratch": {
+          "const": "enclave_confined"
+        },
+        "licence_server": {
+          "enum": [
+            "in_enclave",
+            "node_locked",
+            "admitted_remote_forwarder"
+          ]
+        },
+        "owner_decision_ref": {
+          "allOf": [
+            {
+              "$ref": "urn:gotm:schema:circuit_core.entity_reference.v1"
+            },
+            {
+              "properties": {
+                "digest": {
+                  "type": "string"
+                },
+                "kind": {
+                  "const": "circuit_core.approval_record"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "if": {
+        "properties": {
+          "licence_server": {
+            "const": "admitted_remote_forwarder"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "owner_decision_ref"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "owner_decision_ref"
+          ]
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "learning_role": {
+            "const": "deterministic_only"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "model_slot"
+          ]
+        }
+      },
+      "else": {
+        "required": [
+          "model_slot"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "learning_role": {
+            "const": "model_surrogate_never_signoff"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "signoff_eligibility": {
+            "const": "not_eligible"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "learning_role": {
+            "const": "model_proposes_verifier_decides"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "verifier_binding_id"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "verifier_binding_id"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "no_model_implementation": {
+            "properties": {
+              "reference_kind": {
+                "enum": [
+                  "deterministic_tool",
+                  "generator_or_hls"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "tool_bindings": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "learning_role": {
+            "const": "model_proposes_verifier_decides"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "tool_bindings": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "model_slot"
+        ],
+        "properties": {
+          "model_slot": {
+            "properties": {
+              "compartments": {
+                "contains": {
+                  "const": "D"
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "enclave_execution"
+        ]
+      }
+    }
+  ]
+}
