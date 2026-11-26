@@ -26,7 +26,6 @@
     "planned_owned_schema_ids": {
       "const": [
         "circuit_technology.facility_readiness_record.v1",
-        "circuit_technology.technology_profile.v1",
         "circuit_technology.prototyping_board_profile.v1",
         "circuit_technology.leaf_cell_binding_map.v1"
       ]
@@ -35,8 +34,9 @@
       "const": "https://github.com/anulum/circuit-technology"
     },
     "qualified_owned_schema_ids": {
-      "maxItems": 0,
-      "type": "array"
+      "const": [
+        "circuit_technology.technology_profile.v1"
+      ]
     },
     "repository_name": {
       "const": "CIRCUIT-TECHNOLOGY"

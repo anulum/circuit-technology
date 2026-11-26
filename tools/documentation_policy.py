@@ -54,6 +54,7 @@ API_MODULES = frozenset(
     {
         "check_repository_metadata",
         "check_source_provenance",
+        "technology_schemas",
         "bootstrap_native_tools",
         "check_dependency_alignment",
         "check_workflow_policy",

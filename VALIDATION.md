@@ -12,8 +12,10 @@ CIRCUIT-TECHNOLOGY — repository foundation
 
 This checkout's repository foundation is under qualification. Another repository's tests or coverage do not qualify it.
 
+**Qualified here:** the technology profile schema `circuit_technology.technology_profile.v1`. A qualified owned schema means its wire bytes are hosted, digest-pinned and pass their golden witnesses; that is structural qualification, not runtime evidence.
+
 **Not qualified here:**
-- any technology, board, leaf-cell or facility schema;
+- any board, leaf-cell or facility schema;
 - any foundry process design kit or SRAM macro;
 - any physical board or laboratory interlock;
 - target-descriptor conformance.

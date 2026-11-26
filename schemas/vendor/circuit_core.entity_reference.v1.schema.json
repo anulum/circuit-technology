@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gotm:schema:circuit_core.entity_reference.v1",
+  "title": "circuit_core.entity_reference.v1",
+  "description": "A reference to one entity: its authority namespace, opaque stable id, immutable revision or explicit unversioned native identity, typed kind, content digest or explicit absence, and the authority that provides it. A digest proves identity only.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "namespace",
+    "entity_id",
+    "revision",
+    "kind",
+    "digest",
+    "authority_ref"
+  ],
+  "properties": {
+    "namespace": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+    },
+    "entity_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._~:-]{1,128}$"
+    },
+    "revision": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "form",
+            "value"
+          ],
+          "properties": {
+            "form": {
+              "const": "immutable"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._~:-]{1,128}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "form"
+          ],
+          "properties": {
+            "form": {
+              "const": "unversioned_native_identity"
+            }
+          }
+        }
+      ]
+    },
+    "kind": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)*$",
+      "maxLength": 128
+    },
+    "digest": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "reason"
+          ],
+          "properties": {
+            "state": {
+              "const": "absent"
+            },
+            "reason": {
+              "enum": [
+                "not_content_addressable"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "authority_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "namespace",
+        "entity_id"
+      ],
+      "properties": {
+        "namespace": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "entity_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._~:-]{1,128}$"
+        }
+      }
+    }
+  }
+}

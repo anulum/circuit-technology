@@ -1,0 +1,967 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gotm:schema:circuit_technology.technology_profile.v1",
+  "title": "circuit_technology.technology_profile.v1",
+  "description": "Declarative profile of a semiconductor process design kit, FPGA board, commercial neuromorphic device or virtual platform: identity, kind, capability generation, transfer policy reference, explicit allowlist of supported operation kinds, optional process-design-kit collateral, memory and non-volatile macros with optional self-test and repair or analogue conductance envelopes, deployment target facts (fixed-point widths and separate bipolar encodings), on-chip plasticity capabilities and clamp or reset register maps, foundry errata status and scoped invalidation domains, measured-silicon references and an optional radiation environment profile. Whenever tech_lef_ref is a present source entry, the verifier pin-checks tech_lef_ref before any other collateral and refuses the whole profile if that check fails. Adding a profile never implies universal operation support; physical layout operations are refused on a commercial neuromorphic device; grader bundles are restricted to open process design kits; a proprietary process design kit adapter runs isolated inside its single-profile-digest non-disclosure enclave; a measured-silicon successor shares technology_id with its predecessor; an erratum on the technology LEF is critical_revoked and never scoped; foundry errata in critical_revoked or unchecked_at_tapeout block tape-out release while scoped_invalidation invalidates only the named verification domains; g_min_us does not exceed g_max_us on any analogue conductance envelope; macro_id is unique within memory_and_nvm_macros and technology_id is unique per profile series; physical stochastic randomness is evaluated strictly under measured-hardware contracts and never as a reinforcement-learning reward; and spiking companion contracts cite only this profile's digest without copying target limits. These are domain rules the schema does not check.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "envelope",
+    "technology_id",
+    "technology_kind",
+    "capability_generation",
+    "transfer_policy_ref",
+    "supported_operation_kinds",
+    "memory_and_nvm_macros",
+    "on_chip_plasticity"
+  ],
+  "properties": {
+    "envelope": {
+      "allOf": [
+        {
+          "$ref": "urn:gotm:schema:circuit_core.envelope.v1"
+        },
+        {
+          "properties": {
+            "kind": {
+              "properties": {
+                "record_kind": {
+                  "const": "circuit_technology.technology_profile"
+                },
+                "lineage": {
+                  "enum": [
+                    "original",
+                    "successor"
+                  ]
+                }
+              }
+            },
+            "schema_family_and_version": {
+              "properties": {
+                "schema_id": {
+                  "const": "circuit_technology.technology_profile.v1"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "technology_id": {
+      "$ref": "#/$defs/token"
+    },
+    "technology_kind": {
+      "enum": [
+        "process_pdk",
+        "fpga_board",
+        "commercial_neuromorphic_device",
+        "virtual_platform"
+      ]
+    },
+    "capability_generation": {
+      "enum": [
+        "g0_predicted",
+        "g1_measured_silicon"
+      ]
+    },
+    "transfer_policy_ref": {
+      "allOf": [
+        {
+          "$ref": "urn:gotm:schema:circuit_core.entity_reference.v1"
+        },
+        {
+          "properties": {
+            "digest": {
+              "type": "string"
+            },
+            "kind": {
+              "const": "circuit_core.data_handling_profile"
+            }
+          }
+        }
+      ]
+    },
+    "supported_operation_kinds": {
+      "type": "array",
+      "maxItems": 256,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "maxLength": 128,
+        "pattern": "^circuit_[a-z0-9_]+\\.[a-z0-9_]+$"
+      }
+    },
+    "pdk_collateral": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pdk_access_class",
+        "tech_lef_ref",
+        "standard_cell_library_refs",
+        "timing_lib_refs",
+        "spice_model_refs",
+        "drc_deck_refs",
+        "lvs_deck_refs",
+        "layer_map_ref"
+      ],
+      "properties": {
+        "pdk_access_class": {
+          "enum": [
+            "open_pdk",
+            "proprietary_nda_pdk"
+          ]
+        },
+        "tech_lef_ref": {
+          "oneOf": [
+            {
+              "$ref": "urn:gotm:schema:circuit_core.envelope.v1#/$defs/source_entry"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "state",
+                "reason"
+              ],
+              "properties": {
+                "state": {
+                  "const": "absent"
+                },
+                "reason": {
+                  "enum": [
+                    "no_standard_cells"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "standard_cell_library_refs": {
+          "type": "array",
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "urn:gotm:schema:circuit_core.envelope.v1#/$defs/source_entry"
+          }
+        },
+        "timing_lib_refs": {
+          "type": "array",
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "urn:gotm:schema:circuit_core.envelope.v1#/$defs/source_entry"
+          }
+        },
+        "spice_model_refs": {
+          "type": "array",
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "urn:gotm:schema:circuit_core.envelope.v1#/$defs/source_entry"
+          }
+        },
+        "drc_deck_refs": {
+          "type": "array",
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "urn:gotm:schema:circuit_core.envelope.v1#/$defs/source_entry"
+          }
+        },
+        "lvs_deck_refs": {
+          "type": "array",
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "urn:gotm:schema:circuit_core.envelope.v1#/$defs/source_entry"
+          }
+        },
+        "layer_map_ref": {
+          "$ref": "urn:gotm:schema:circuit_core.envelope.v1#/$defs/source_entry"
+        }
+      },
+      "if": {
+        "required": [
+          "standard_cell_library_refs"
+        ],
+        "properties": {
+          "standard_cell_library_refs": {
+            "minItems": 1
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "tech_lef_ref": {
+            "$ref": "urn:gotm:schema:circuit_core.envelope.v1#/$defs/source_entry"
+          }
+        }
+      }
+    },
+    "memory_and_nvm_macros": {
+      "type": "array",
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "macro_id",
+          "macro_kind",
+          "collateral_refs"
+        ],
+        "properties": {
+          "macro_id": {
+            "$ref": "#/$defs/token"
+          },
+          "macro_kind": {
+            "enum": [
+              "dffram",
+              "openram",
+              "sram22",
+              "vendor_sram",
+              "nvm_1t1r_rram",
+              "nvm_1t1r_fefet",
+              "nvm_1t1r_mtj"
+            ]
+          },
+          "collateral_refs": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 64,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "urn:gotm:schema:circuit_core.envelope.v1#/$defs/source_entry"
+            }
+          },
+          "aimc_conductance_envelope": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "g_min_us",
+              "g_max_us",
+              "drift_exponent",
+              "cycle_to_cycle_sigma_pct",
+              "device_to_device_sigma_pct"
+            ],
+            "properties": {
+              "g_min_us": {
+                "$ref": "#/$defs/nonneg_decimal"
+              },
+              "g_max_us": {
+                "$ref": "#/$defs/nonneg_decimal"
+              },
+              "drift_exponent": {
+                "$ref": "#/$defs/nonneg_decimal"
+              },
+              "cycle_to_cycle_sigma_pct": {
+                "$ref": "#/$defs/nonneg_decimal"
+              },
+              "device_to_device_sigma_pct": {
+                "$ref": "#/$defs/nonneg_decimal"
+              }
+            }
+          },
+          "self_test_and_repair": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "generator",
+              "collateral_refs"
+            ],
+            "properties": {
+              "generator": {
+                "const": "autombist"
+              },
+              "collateral_refs": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 64,
+                "uniqueItems": true,
+                "items": {
+                  "$ref": "urn:gotm:schema:circuit_core.envelope.v1#/$defs/source_entry"
+                }
+              }
+            }
+          }
+        },
+        "if": {
+          "properties": {
+            "macro_kind": {
+              "enum": [
+                "nvm_1t1r_rram",
+                "nvm_1t1r_fefet",
+                "nvm_1t1r_mtj"
+              ]
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "aimc_conductance_envelope"
+          ],
+          "not": {
+            "required": [
+              "self_test_and_repair"
+            ]
+          }
+        },
+        "else": {
+          "not": {
+            "required": [
+              "aimc_conductance_envelope"
+            ]
+          }
+        }
+      }
+    },
+    "deployment_target_facts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "memory_limits",
+        "timing_limits",
+        "operator_capabilities",
+        "fixed_point_support",
+        "bipolar_encodings"
+      ],
+      "properties": {
+        "memory_limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sram_bytes",
+            "flash_or_nvm_bytes",
+            "max_synapses",
+            "max_neurons"
+          ],
+          "properties": {
+            "sram_bytes": {
+              "$ref": "#/$defs/nonneg_int"
+            },
+            "flash_or_nvm_bytes": {
+              "$ref": "#/$defs/nonneg_int"
+            },
+            "max_synapses": {
+              "$ref": "#/$defs/nonneg_int"
+            },
+            "max_neurons": {
+              "$ref": "#/$defs/nonneg_int"
+            },
+            "hbm_bytes": {
+              "$ref": "#/$defs/nonneg_int"
+            }
+          }
+        },
+        "timing_limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "min_timestep_s"
+          ],
+          "properties": {
+            "min_timestep_s": {
+              "$ref": "#/$defs/positive_decimal"
+            },
+            "max_clock_hz": {
+              "$ref": "#/$defs/positive_decimal"
+            }
+          }
+        },
+        "operator_capabilities": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 128,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/token"
+          }
+        },
+        "fixed_point_support": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "signed_widths_bits",
+            "unsigned_widths_bits",
+            "unpacked_storage"
+          ],
+          "properties": {
+            "signed_widths_bits": {
+              "type": "array",
+              "maxItems": 10,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "2",
+                  "3",
+                  "4",
+                  "5",
+                  "6",
+                  "7",
+                  "8",
+                  "16",
+                  "32",
+                  "64"
+                ]
+              }
+            },
+            "unsigned_widths_bits": {
+              "type": "array",
+              "maxItems": 11,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "1",
+                  "2",
+                  "3",
+                  "4",
+                  "5",
+                  "6",
+                  "7",
+                  "8",
+                  "16",
+                  "32",
+                  "64"
+                ]
+              }
+            },
+            "unpacked_storage": {
+              "const": "i8_u8_range_checked"
+            }
+          }
+        },
+        "bipolar_encodings": {
+          "type": "array",
+          "maxItems": 2,
+          "uniqueItems": true,
+          "allOf": [
+            {
+              "not": {
+                "contains": {
+                  "properties": {
+                    "encoding": {
+                      "const": "binary_pm1"
+                    }
+                  }
+                },
+                "minContains": 2
+              }
+            },
+            {
+              "not": {
+                "contains": {
+                  "properties": {
+                    "encoding": {
+                      "const": "stochastic_bipolar"
+                    }
+                  }
+                },
+                "minContains": 2
+              }
+            }
+          ],
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "encoding",
+                  "storage"
+                ],
+                "properties": {
+                  "encoding": {
+                    "const": "binary_pm1"
+                  },
+                  "storage": {
+                    "const": "u8_zero_one_range_checked"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "encoding",
+                  "supported_bitstream_lengths",
+                  "randomness_sources"
+                ],
+                "properties": {
+                  "encoding": {
+                    "const": "stochastic_bipolar"
+                  },
+                  "supported_bitstream_lengths": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 32,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,5}$"
+                    }
+                  },
+                  "randomness_sources": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 3,
+                    "uniqueItems": true,
+                    "items": {
+                      "enum": [
+                        "lfsr",
+                        "sobol",
+                        "physical"
+                      ]
+                    }
+                  },
+                  "randomness_witness_ref": {
+                    "$ref": "#/$defs/digest_entity_ref"
+                  }
+                },
+                "if": {
+                  "properties": {
+                    "randomness_sources": {
+                      "contains": {
+                        "const": "physical"
+                      }
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "randomness_witness_ref"
+                  ]
+                },
+                "else": {
+                  "not": {
+                    "required": [
+                      "randomness_witness_ref"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "fixed_point_support"
+          ],
+          "properties": {
+            "fixed_point_support": {
+              "required": [
+                "signed_widths_bits"
+              ],
+              "properties": {
+                "signed_widths_bits": {
+                  "minItems": 1
+                }
+              }
+            }
+          }
+        },
+        {
+          "required": [
+            "fixed_point_support"
+          ],
+          "properties": {
+            "fixed_point_support": {
+              "required": [
+                "unsigned_widths_bits"
+              ],
+              "properties": {
+                "unsigned_widths_bits": {
+                  "minItems": 1
+                }
+              }
+            }
+          }
+        },
+        {
+          "required": [
+            "bipolar_encodings"
+          ],
+          "properties": {
+            "bipolar_encodings": {
+              "minItems": 1
+            }
+          }
+        }
+      ]
+    },
+    "on_chip_plasticity": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "support"
+          ],
+          "properties": {
+            "support": {
+              "const": "none"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "support",
+            "adaptable_weight_bits",
+            "adaptable_state_bits",
+            "supported_rules",
+            "clamp_register_map_ref",
+            "reset_to_promoted_register_map_ref"
+          ],
+          "properties": {
+            "support": {
+              "const": "bounded_local_plasticity"
+            },
+            "adaptable_weight_bits": {
+              "$ref": "urn:gotm:schema:circuit_core.design_view.v1#/properties/co_design_partitions/items/properties/number_format"
+            },
+            "adaptable_state_bits": {
+              "$ref": "urn:gotm:schema:circuit_core.design_view.v1#/properties/co_design_partitions/items/properties/number_format"
+            },
+            "supported_rules": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/token"
+              }
+            },
+            "clamp_register_map_ref": {
+              "$ref": "urn:gotm:schema:circuit_core.envelope.v1#/$defs/source_entry"
+            },
+            "reset_to_promoted_register_map_ref": {
+              "$ref": "urn:gotm:schema:circuit_core.envelope.v1#/$defs/source_entry"
+            }
+          }
+        }
+      ]
+    },
+    "foundry_errata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "clear",
+            "advisory",
+            "scoped_invalidation",
+            "critical_revoked",
+            "unchecked_at_tapeout"
+          ]
+        },
+        "scoped_invalidation_domains": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "timing_lib",
+              "spice_model",
+              "drc_deck",
+              "lvs_deck",
+              "layer_map",
+              "standard_cell_library"
+            ]
+          }
+        },
+        "errata_notice_refs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "urn:gotm:schema:circuit_core.envelope.v1#/$defs/source_entry"
+          }
+        },
+        "wat_pcm_corner_refs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/digest_entity_ref"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "scoped_invalidation"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "scoped_invalidation_domains"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "scoped_invalidation_domains"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "advisory",
+                  "scoped_invalidation",
+                  "critical_revoked"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "errata_notice_refs"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "errata_notice_refs"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "silicon_measurement_refs": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/digest_entity_ref"
+      }
+    },
+    "radiation_environment_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "standard",
+        "tid_krad_si",
+        "sel_let_threshold_mev_cm2_per_mg",
+        "seu_flux_ref"
+      ],
+      "properties": {
+        "standard": {
+          "enum": [
+            "jedec_jesd89a",
+            "escc_25100",
+            "jedec_jesd89a_and_escc_25100"
+          ]
+        },
+        "tid_krad_si": {
+          "$ref": "#/$defs/nonneg_decimal"
+        },
+        "sel_let_threshold_mev_cm2_per_mg": {
+          "$ref": "#/$defs/nonneg_decimal"
+        },
+        "seu_flux_ref": {
+          "$ref": "urn:gotm:schema:circuit_core.envelope.v1#/$defs/source_entry"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "technology_kind": {
+            "const": "process_pdk"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "pdk_collateral",
+          "foundry_errata"
+        ]
+      },
+      "else": {
+        "required": [
+          "deployment_target_facts"
+        ],
+        "not": {
+          "required": [
+            "pdk_collateral"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "technology_kind": {
+            "const": "virtual_platform"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "foundry_errata"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "pdk_collateral"
+        ],
+        "properties": {
+          "pdk_collateral": {
+            "properties": {
+              "pdk_access_class": {
+                "const": "proprietary_nda_pdk"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "envelope": {
+            "properties": {
+              "data_classification": {
+                "properties": {
+                  "compartments": {
+                    "contains": {
+                      "const": "D"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "capability_generation": {
+            "const": "g1_measured_silicon"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "silicon_measurement_refs"
+        ],
+        "properties": {
+          "envelope": {
+            "properties": {
+              "kind": {
+                "properties": {
+                  "lineage": {
+                    "const": "successor"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "not": {
+          "required": [
+            "silicon_measurement_refs"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "deployment_target_facts"
+        ],
+        "properties": {
+          "deployment_target_facts": {
+            "required": [
+              "bipolar_encodings"
+            ],
+            "properties": {
+              "bipolar_encodings": {
+                "contains": {
+                  "required": [
+                    "randomness_sources"
+                  ],
+                  "properties": {
+                    "randomness_sources": {
+                      "contains": {
+                        "const": "physical"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "capability_generation": {
+            "const": "g1_measured_silicon"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "token": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+    },
+    "nonneg_int": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,17})$"
+    },
+    "nonneg_decimal": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,9})?$"
+    },
+    "positive_decimal": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,9})?$",
+      "not": {
+        "pattern": "^0(\\.0{1,9})?$"
+      }
+    },
+    "digest_entity_ref": {
+      "allOf": [
+        {
+          "$ref": "urn:gotm:schema:circuit_core.entity_reference.v1"
+        },
+        {
+          "properties": {
+            "digest": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

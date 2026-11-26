@@ -22,6 +22,7 @@ from jsonschema import Draft202012Validator
 
 from check_repository_metadata import (
     PLANNED_OWNED_SCHEMA_IDS,
+    QUALIFIED_OWNED_SCHEMA_IDS,
     main,
     repository_schema,
     validate_repository_metadata,
@@ -128,13 +129,18 @@ def test_schema_generation_is_valid_and_has_no_persistent_mutable_selection() ->
         ("evidence_maturity", "qualified"),
         ("capabilities", ["run"]),
         ("claims", ["equivalent"]),
-        ("qualified_owned_schema_ids", ["circuit_technology.facility_readiness_record.v1"]),
+        ("qualified_owned_schema_ids", []),
+        ("qualified_owned_schema_ids", list(QUALIFIED_OWNED_SCHEMA_IDS[1:])),
+        (
+            "qualified_owned_schema_ids",
+            [*QUALIFIED_OWNED_SCHEMA_IDS, "circuit_technology.unplanned.v1"],
+        ),
         ("domain_runtime_dependencies", ["sc-neurocore"]),
-        ("planned_owned_schema_ids", []),
-        ("planned_owned_schema_ids", list(PLANNED_OWNED_SCHEMA_IDS[:1])),
-        ("planned_owned_schema_ids", list(PLANNED_OWNED_SCHEMA_IDS[1:])),
-        ("planned_owned_schema_ids", list(reversed(PLANNED_OWNED_SCHEMA_IDS))),
-        ("planned_owned_schema_ids", [*PLANNED_OWNED_SCHEMA_IDS[:-1], PLANNED_OWNED_SCHEMA_IDS[0]]),
+        (
+            "planned_owned_schema_ids",
+            [*PLANNED_OWNED_SCHEMA_IDS, "circuit_technology.unplanned.v1"],
+        ),
+        ("planned_owned_schema_ids", [*PLANNED_OWNED_SCHEMA_IDS, QUALIFIED_OWNED_SCHEMA_IDS[0]]),
         ("validation_profile.id", "another-profile"),
         ("validation_profile.revision", "older"),
         ("validation_profile.profile_sha256", "0" * 64),

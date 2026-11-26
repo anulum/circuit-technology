@@ -35,13 +35,18 @@ Foundation qualification is in progress.
 - **Every programming and debug path is listed.** A prototyping board profile enumerates USB-JTAG devices, Linux FPGA manager and `devcfg` nodes, Python overlay loaders, board SSH and Jupyter endpoints, vendor `hw_server` (`TCP 3121`) and OpenOCD `telnet`, `GDB` and `Tcl` ports.
 - **Built versus physical stages.** Built-stage synthesis and place-and-route against a board profile need no physical board. Connecting a physical board later requires every listed surface to be registered in the equipment clamp registry, guarded by operating-system permissions and firewall rules, and proven closed to unapproved agent access by a live refusal probe.
 
+## Hosted record schemas
+
+- `circuit_technology.technology_profile.v1`
+
+This wire schema is byte-hosted, digest-pinned and structurally qualified by its golden witnesses.
+
 ## Planned record schemas
 
 - `circuit_technology.facility_readiness_record.v1`
-- `circuit_technology.technology_profile.v1`
 - `circuit_technology.prototyping_board_profile.v1`
 - `circuit_technology.leaf_cell_binding_map.v1`
 
-These are planned identifiers. None of them is registered or qualified here.
+These remaining identifiers are planned and are not yet registered or qualified here.
 
 Read [validation tooling](validation-tooling.md) for the executable repository interfaces.

@@ -1,0 +1,713 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gotm:schema:circuit_core.design_view.v1",
+  "title": "circuit_core.design_view.v1",
+  "description": "One view of a design in its native form: the native bytes and format, the declared units, the hierarchy of instances (modules, subcircuits, macros or partitions, not leaf cells) with their ports, digests of the correspondence maps to other views of the same design, its place in the branch history, and for a co-design partition view the partitions and their fixed-point formats, whose bits count the sign bit and bound the fractional bits. A view is never a successor of another: a proposed change is a candidate naming its parent, and a candidate becomes mainline only through an admitted merge. Unique block ids, existing parents in an acyclic tree, ports unique per block, equal ports for every instance of one definition, every port quantity declared in the units, one root per design, an admitted merge whose verifiers re-ran on this view, siblings that never overwrite each other, correspondence within one design, a partition id used once, a block in at most one partition and partition blocks that exist are domain rules the schema does not check.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "envelope",
+    "design_ref",
+    "view_kind",
+    "native_format",
+    "native_source_refs",
+    "units",
+    "blocks",
+    "correspondences",
+    "branch"
+  ],
+  "properties": {
+    "envelope": {
+      "allOf": [
+        {
+          "$ref": "urn:gotm:schema:circuit_core.envelope.v1"
+        },
+        {
+          "properties": {
+            "kind": {
+              "properties": {
+                "record_kind": {
+                  "const": "circuit_core.design_view"
+                },
+                "lineage": {
+                  "const": "original"
+                }
+              }
+            },
+            "schema_family_and_version": {
+              "properties": {
+                "schema_id": {
+                  "const": "circuit_core.design_view.v1"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "design_ref": {
+      "$ref": "urn:gotm:schema:circuit_core.entity_reference.v1"
+    },
+    "view_kind": {
+      "type": "string",
+      "pattern": "^circuit_[a-z0-9_]+\\.[a-z0-9_]+$",
+      "maxLength": 128
+    },
+    "native_format": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format_id",
+        "format_version"
+      ],
+      "properties": {
+        "format_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "format_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._~:-]{1,128}$"
+        }
+      }
+    },
+    "native_source_refs": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4096,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "urn:gotm:schema:circuit_core.envelope.v1#/$defs/source_entry"
+      }
+    },
+    "units": {
+      "type": "array",
+      "maxItems": 256,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "quantity",
+          "unit"
+        ],
+        "properties": {
+          "quantity": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+          },
+          "unit": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._/^*-]{1,64}$"
+          }
+        }
+      }
+    },
+    "blocks": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 65536,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "block_id",
+          "instance_name",
+          "definition_name",
+          "ports"
+        ],
+        "properties": {
+          "block_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+          },
+          "parent_block_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+          },
+          "instance_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "definition_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "ports": {
+            "type": "array",
+            "maxItems": 4096,
+            "uniqueItems": true,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "port_id",
+                "native_name",
+                "direction",
+                "width"
+              ],
+              "properties": {
+                "port_id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                },
+                "native_name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512
+                },
+                "direction": {
+                  "enum": [
+                    "in",
+                    "out",
+                    "inout",
+                    "supply",
+                    "reference"
+                  ]
+                },
+                "width": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,8}$"
+                },
+                "quantity": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "correspondences": {
+      "type": "array",
+      "maxItems": 256,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "other_view_ref",
+          "mapping_source_ref"
+        ],
+        "properties": {
+          "other_view_ref": {
+            "allOf": [
+              {
+                "$ref": "urn:gotm:schema:circuit_core.entity_reference.v1"
+              },
+              {
+                "properties": {
+                  "digest": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "const": "circuit_core.design_view"
+                  }
+                }
+              }
+            ]
+          },
+          "mapping_source_ref": {
+            "$ref": "urn:gotm:schema:circuit_core.envelope.v1#/$defs/source_entry"
+          }
+        }
+      }
+    },
+    "branch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "parent_view_ref",
+        "state"
+      ],
+      "properties": {
+        "parent_view_ref": {
+          "oneOf": [
+            {
+              "allOf": [
+                {
+                  "$ref": "urn:gotm:schema:circuit_core.entity_reference.v1"
+                },
+                {
+                  "properties": {
+                    "digest": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "const": "circuit_core.design_view"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "state",
+                "reason"
+              ],
+              "properties": {
+                "state": {
+                  "const": "absent"
+                },
+                "reason": {
+                  "enum": [
+                    "root_view"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "state": {
+          "enum": [
+            "candidate",
+            "mainline"
+          ]
+        },
+        "merge_run_plan_ref": {
+          "allOf": [
+            {
+              "$ref": "urn:gotm:schema:circuit_core.entity_reference.v1"
+            },
+            {
+              "properties": {
+                "digest": {
+                  "type": "string"
+                },
+                "kind": {
+                  "const": "circuit_flow.run_plan"
+                }
+              }
+            }
+          ]
+        },
+        "merge_admission_ref": {
+          "allOf": [
+            {
+              "$ref": "urn:gotm:schema:circuit_core.entity_reference.v1"
+            },
+            {
+              "properties": {
+                "digest": {
+                  "type": "string"
+                },
+                "kind": {
+                  "const": "circuit_core.admission_record"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "parent_view_ref": {
+                "required": [
+                  "state"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "state": {
+                "const": "mainline"
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "merge_run_plan_ref"
+                  ]
+                },
+                {
+                  "required": [
+                    "merge_admission_ref"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "candidate"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "merge_run_plan_ref"
+                  ]
+                },
+                {
+                  "required": [
+                    "merge_admission_ref"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "mainline"
+              },
+              "parent_view_ref": {
+                "required": [
+                  "digest"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "merge_run_plan_ref",
+              "merge_admission_ref"
+            ]
+          }
+        }
+      ]
+    },
+    "co_design_partitions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 256,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "partition_id",
+          "block_ids",
+          "target"
+        ],
+        "properties": {
+          "partition_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+          },
+          "block_ids": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4096,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            }
+          },
+          "target": {
+            "enum": [
+              "event_driven_digital_dataflow",
+              "analogue_in_memory_compute",
+              "analogue_wakeup_power_management"
+            ]
+          },
+          "number_format": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "signedness",
+              "bits",
+              "fractional_bits"
+            ],
+            "properties": {
+              "signedness": {
+                "enum": [
+                  "signed",
+                  "unsigned"
+                ]
+              },
+              "bits": {
+                "enum": [
+                  "1",
+                  "2",
+                  "3",
+                  "4",
+                  "5",
+                  "6",
+                  "7",
+                  "8"
+                ]
+              },
+              "fractional_bits": {
+                "enum": [
+                  "0",
+                  "1",
+                  "2",
+                  "3",
+                  "4",
+                  "5",
+                  "6",
+                  "7",
+                  "8"
+                ]
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "signedness": {
+                      "const": "signed"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "bits": {
+                      "enum": [
+                        "2",
+                        "3",
+                        "4",
+                        "5",
+                        "6",
+                        "7",
+                        "8"
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "bits": {
+                      "const": "1"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "fractional_bits": {
+                      "enum": [
+                        "0",
+                        "1"
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "bits": {
+                      "const": "2"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "fractional_bits": {
+                      "enum": [
+                        "0",
+                        "1",
+                        "2"
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "bits": {
+                      "const": "3"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "fractional_bits": {
+                      "enum": [
+                        "0",
+                        "1",
+                        "2",
+                        "3"
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "bits": {
+                      "const": "4"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "fractional_bits": {
+                      "enum": [
+                        "0",
+                        "1",
+                        "2",
+                        "3",
+                        "4"
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "bits": {
+                      "const": "5"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "fractional_bits": {
+                      "enum": [
+                        "0",
+                        "1",
+                        "2",
+                        "3",
+                        "4",
+                        "5"
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "bits": {
+                      "const": "6"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "fractional_bits": {
+                      "enum": [
+                        "0",
+                        "1",
+                        "2",
+                        "3",
+                        "4",
+                        "5",
+                        "6"
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "bits": {
+                      "const": "7"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "fractional_bits": {
+                      "enum": [
+                        "0",
+                        "1",
+                        "2",
+                        "3",
+                        "4",
+                        "5",
+                        "6",
+                        "7"
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "bits": {
+                      "const": "8"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "fractional_bits": {
+                      "enum": [
+                        "0",
+                        "1",
+                        "2",
+                        "3",
+                        "4",
+                        "5",
+                        "6",
+                        "7",
+                        "8"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "if": {
+          "properties": {
+            "target": {
+              "const": "event_driven_digital_dataflow"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "number_format"
+          ]
+        },
+        "else": {
+          "not": {
+            "required": [
+              "number_format"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "view_kind": {
+        "const": "circuit_core.co_design_partition"
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "co_design_partitions"
+    ]
+  },
+  "else": {
+    "not": {
+      "required": [
+        "co_design_partitions"
+      ]
+    }
+  }
+}

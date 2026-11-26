@@ -28,7 +28,7 @@ The metadata command is also directly available:
 
     .venv/bin/python tools/check_repository_metadata.py --root . --json
 
-The three fixed inputs are repository-domain.json, schemas/repository-domain.schema.json and requirements-dev.txt. Each read is bounded to one MiB. The expected project, owner, lifecycle, empty capability/claim population, planned schema names and complete toolchain/profile tuple are selected by maintained source. Supplied fields or a substituted schema cannot choose another policy. The command reads no generated capability inventory and never rewrites an input. Its finite descriptor selection is enforced by maintained source without loading a received schema or requiring a runtime schema plugin. It also checks the actual executing interpreter against the selected final Python version; a declared matching version cannot qualify a different runtime.
+The three fixed inputs are repository-domain.json, schemas/repository-domain.schema.json and requirements-dev.txt. Each read is bounded to one MiB. The expected project, owner, lifecycle, empty capability/claim population, qualified and planned schema names and complete toolchain/profile tuple are selected by maintained source. Supplied fields or a substituted schema cannot choose another policy. The command reads no generated capability inventory and never rewrites an input. Its finite descriptor selection is enforced by maintained source without loading a received schema or requiring a runtime schema plugin. It also checks the actual executing interpreter against the selected final Python version; a declared matching version cannot qualify a different runtime.
 
 A planned schema name is a declaration, not registration or support. This local governance schema is not a scientific evidence format. Metadata success does not qualify the installed environment, process design kits, technology or board profiles, facilities, current trust or downstream consumers.
 
@@ -74,6 +74,24 @@ The dedicated metadata tests exercise a genuinely different Python interpreter a
 
 The local pre-commit configuration runs native Ruff and NumPy docstrings, format checking, strict mypy, the metadata and source-provenance commands, REUSE and strict API documentation. It also runs native Bandit on maintained tooling and Gitleaks on the actual staged source. These checks cover the named current source surfaces; they do not qualify absent project controls, hosted automation or domain results.
 
+## Hosted wire schemas
+
+`tools/technology_schemas.py` holds one table, `SCHEMA_TABLE`, of every schema this repository byte-hosts and every vendor copy those schemas may refer to: its path, its SHA-256 and the ids its `$ref` targets may name. Each file is checked against its pin before use and must carry `urn:gotm:schema:<id>` as its `$id`; the offline registry holds exactly the table's resources under those ids, so no reference is fetched. The vendor copies of the CIRCUIT-CORE envelope, entity-reference and design-view schemas are taken from CIRCUIT-CORE's main `65b7ecf`, and the vendor copy of the EVIDENCE-MANIFEST-TOOLKIT manifest schema is taken from the toolkit's main `079b476`. The hosted schema is:
+
+- `circuit_technology.technology_profile.v1`, the declarative profile of a semiconductor process design kit, FPGA board, commercial neuromorphic device or virtual platform: identity, kind, capability generation, transfer policy reference, explicit allowlist of supported operation kinds, process-design-kit collateral, memory and non-volatile macros with optional self-test or analogue conductance envelopes, deployment target facts (fixed-point widths and separate bipolar encodings), on-chip plasticity capability reusing the design view's fixed-point number format, foundry errata status and scoped invalidation domains, measured-silicon references and an optional radiation environment profile. Whenever `tech_lef_ref` is present, the verifier pin-checks it before any other collateral and refuses the whole profile on failure.
+
+Validate one record file against one hosted schema:
+
+    .venv/bin/python tools/technology_schemas.py circuit_technology.technology_profile.v1 profile.json
+
+The command prints one canonical JSON object and exits 0 for a valid record, 1 for an invalid one, 2 for a usage error (an unknown or vendor schema id included) and 3 when a pinned schema is missing, altered or misnamed. It has no help option, and it reads at most one byte beyond the 4 MiB bound. A parse failure or a bound overrun (4 MiB, nesting depth 64, the IEEE 754 safe integer range, binary64 numbers, lone surrogates, duplicate member names) is one issue at the root; a schema failure names its keyword and its keyword path through the pinned schemas. No interpreter or library text reaches the caller, and no input makes validation raise.
+
+Each hosted schema's golden witnesses are in `tests/fixtures/<id>.golden_cases.json`, each case with the exact issues it yields: 8 admitted forms and 50 refusals for the technology profile. The validator is development tooling until a runtime package is designed for the CIRCUIT repositories; a consumer resolves a schema by pinned bytes, keeping a copy that names its digest and this repository's commit.
+
+A valid record is structurally admissible only: whether its references resolve, its authority holds, its technology LEF verification succeeds first and its domain rules hold is decided by the owning repository's domain checks.
+
+::: technology_schemas
+
 ## Native metadata API
 
 ::: check_repository_metadata
@@ -96,7 +114,7 @@ The installer report uses gate native_tools and scope selected_native_files, wit
 
 Development installation uses requirements-dev.txt both as the runtime lock and as isolated build constraints. This selects the hash-locked poetry-core backend for REUSE source builds. An isolated build with an incorrect backend artifact hash must refuse, even if the backend version matches. Cached installation and a fresh source build remain distinct evidence; neither proves bit-for-bit reproducibility of every installed payload.
 
-Run make dependencies or .venv/bin/python tools/check_dependency_alignment.py --root . --json. The check first selects dependency-provenance.json by a digest in maintained source. That receipt records all 24 direct development inputs, the complete 103-package reachable graph, original artifact identifiers and hashes, original installed METADATA digests, raw requirements, active extras and licence declarations. Each selected original artifact hash occurs in its package's actual lock block. The selected graph's active version requirements and extras closure were evaluated independently of the runtime checker. REUSE's selected source archive and locally built wheel metadata are recorded separately. There are no domain runtime dependencies.
+Run make dependencies or .venv/bin/python tools/check_dependency_alignment.py --root . --json. The check first selects dependency-provenance.json by a digest in maintained source. That receipt records all 25 direct development inputs, the complete 103-package reachable graph, original artifact identifiers and hashes, original installed METADATA digests, raw requirements, active extras and licence declarations. Each selected original artifact hash occurs in its package's actual lock block. The selected graph's active version requirements and extras closure were evaluated independently of the runtime checker. REUSE's selected source archive and locally built wheel metadata are recorded separately. There are no domain runtime dependencies.
 
 The command compares selected direct/hash locks, rejection-test lock, hooks, Make configuration, Python settings, native provenance and workflow inputs with maintained digests. It checks the actual executing interpreter, requires a virtual environment, compares every installed METADATA file, refuses unselected distribution metadata and requires the selected console files to exist and be executable. It also runs the read-only native-file verifier. Each input read is bounded to two MiB; the actual site-directory scan is bounded to 4096 entries. Source and metadata links, missing inputs and unsupported changes refuse with located fixed diagnostics. Received metadata cannot choose another path, policy, executable or error message.
 
