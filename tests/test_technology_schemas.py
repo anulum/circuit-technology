@@ -129,6 +129,7 @@ def test_every_hosted_schema_has_its_golden_cases() -> None:
     assert HOSTED_SCHEMA_IDS == (
         "circuit_technology.technology_profile.v1",
         "circuit_technology.facility_readiness_record.v1",
+        "circuit_technology.leaf_cell_binding_map.v1",
     )
     for schema_id in HOSTED_SCHEMA_IDS:
         golden = Path(__file__).parent / "fixtures" / f"{schema_id}.golden_cases.json"
@@ -1069,3 +1070,333 @@ def test_exhaustive_facility_contamination_by_kind_and_mixed_components() -> Non
             )
             expected = is_present if required_present else True
             assert (validate_facility(json.dumps(doc).encode()) == ()) is expected
+
+
+BINDING_SCHEMA_ID = "circuit_technology.leaf_cell_binding_map.v1"
+BINDING_SCHEMA_PATH = ROOT / SCHEMA_TABLE[BINDING_SCHEMA_ID].relative
+validate_binding = partial(validate, BINDING_SCHEMA_ID)
+BINDING_GOLDEN = Path(__file__).parent / "fixtures" / f"{BINDING_SCHEMA_ID}.golden_cases.json"
+BINDING_CASES = json.loads(BINDING_GOLDEN.read_text(encoding="utf-8"))["cases"]
+BINDING_EXPECTED: dict[str, tuple[SchemaIssue, ...]] = {
+    case["case_id"]: tuple(SchemaIssue(**issue) for issue in case["expected_issues"])
+    for case in BINDING_CASES
+}
+
+
+def _binding_case_dict(case_id: str) -> dict[str, Any]:
+    """Return an independent JSON copy of one leaf-cell-binding-map golden case.
+
+    Parameters
+    ----------
+    case_id : str
+        The case's identifier in the leaf-cell-binding-map golden cases.
+
+    Returns
+    -------
+    dict[str, Any]
+        A fresh copy of the case input.
+    """
+    case = next(case for case in BINDING_CASES if case["case_id"] == case_id)
+    return cast(dict[str, Any], json.loads(json.dumps(case["input"])))
+
+
+def test_the_binding_map_cases_admit_four_forms_and_refuse_forty_two() -> None:
+    """Every binding-map refusal names its rule, and case identifiers are unique."""
+    outcomes = [case["expected_schema"] for case in BINDING_CASES]
+    assert (outcomes.count("accept"), outcomes.count("refuse")) == (4, 42)
+    assert len({case["case_id"] for case in BINDING_CASES}) == len(BINDING_CASES)
+    assert all(case["rule"] for case in BINDING_CASES)
+    for case in BINDING_CASES:
+        assert (BINDING_EXPECTED[case["case_id"]] == ()) is (case["expected_schema"] == "accept")
+
+
+@pytest.mark.parametrize("case", BINDING_CASES, ids=[case["case_id"] for case in BINDING_CASES])
+def test_each_binding_map_case_yields_exactly_its_expected_issues(
+    case: dict[str, object],
+) -> None:
+    """An admitted binding map gives no issue; a refused one gives its exact issues.
+
+    Parameters
+    ----------
+    case : dict[str, object]
+        One golden case and its expected schema outcome.
+    """
+    case_id = str(case["case_id"])
+    issues = validate_binding(json.dumps(_binding_case_dict(case_id)).encode())
+    assert issues == BINDING_EXPECTED[case_id]
+    assert (issues == ()) is (case["expected_schema"] == "accept")
+
+
+def test_binding_map_reuses_technology_kind_by_reference() -> None:
+    """The binding map reuses the hosted technology profile's technology_kind directly by $ref."""
+    schema = json.loads(BINDING_SCHEMA_PATH.read_bytes())
+    assert schema["properties"]["technology_kind"] == {
+        "$ref": URI_PREFIX + SCHEMA_ID + "#/properties/technology_kind"
+    }
+
+
+def test_exhaustive_binding_family_class_obligation_and_mode_space() -> None:
+    """Exhaustively check all 672 family x class x obligation x mode combinations."""
+    base = _binding_case_dict("accept-fpga-board-with-physical-stand-ins")
+    sample_native = base["bindings"][0]["implementation"]
+    sample_standin = base["bindings"][6]["implementation"]
+    sample_meta = base["bindings"][4]["metastability_params"]
+    class_families = {
+        "l_digital": (
+            "sram_1rw_masked",
+            "regfile_2r1w",
+            "trace_sink",
+            "mask_boot_rom",
+            "tmr_voter_or_register",
+        ),
+        "l_clocking": ("clk_gate", "glitch_free_clk_mux", "dynamic_clk_divider"),
+        "l_cdc": ("cdc_synchroniser", "reset_sync"),
+        "l_physical": (
+            "io_pad_and_pll",
+            "physical_entropy_source",
+            "nvm_1t1r_macro",
+            "memory_phy",
+        ),
+    }
+    family_to_class = {fam: cls for cls, fams in class_families.items() for fam in fams}
+    obligations = (
+        "formal_eqy",
+        "vendor_flow_only",
+        "structural_clock_check",
+        "structural_and_formal_cdc_check",
+        "physical_native_characterisation",
+        "non_equivalent_stand_in_substitution",
+    )
+    for fam, cls, ob, mode in itertools.product(
+        family_to_class, class_families, obligations, ("native_cell", "non_equivalent_stand_in")
+    ):
+        doc = cast(dict[str, Any], json.loads(json.dumps(base)))
+        entry: dict[str, Any] = {
+            "abstract_primitive_name": "prim_probe_cell",
+            "binding_id": "bind_probe_cell",
+            "implementation": json.loads(
+                json.dumps(sample_native if mode == "native_cell" else sample_standin)
+            ),
+            "leaf_family": fam,
+            "leaf_proof_class": cls,
+            "proof_obligation": ob,
+        }
+        if fam == "io_pad_and_pll":
+            entry["io_role"] = "pad"
+        if fam == "tmr_voter_or_register":
+            entry["synthesis_preserve_dont_touch"] = True
+        if fam in class_families["l_cdc"]:
+            entry["metastability_params"] = json.loads(json.dumps(sample_meta))
+        doc["bindings"].append(entry)
+        expected_class = cls == family_to_class[fam]
+        expected_ob = (
+            ob in ("formal_eqy", "vendor_flow_only")
+            if cls == "l_digital"
+            else (
+                ob == "structural_clock_check"
+                if cls == "l_clocking"
+                else (
+                    ob == "structural_and_formal_cdc_check"
+                    if cls == "l_cdc"
+                    else (
+                        ob == "non_equivalent_stand_in_substitution"
+                        if mode == "non_equivalent_stand_in"
+                        else ob == "physical_native_characterisation"
+                    )
+                )
+            )
+        )
+        expected_mode = True if cls == "l_physical" else (mode == "native_cell")
+        expected = expected_class and expected_ob and expected_mode
+        assert (validate_binding(json.dumps(doc).encode()) == ()) is expected
+
+
+def test_exhaustive_binding_target_kind_board_ref_and_stand_in_space() -> None:
+    """Exhaustively check technology_kind against board_profile_ref and stand-in presence."""
+    base = _binding_case_dict("accept-commercial-neuromorphic-successor")
+    board_ref = _binding_case_dict("accept-fpga-board-with-physical-stand-ins")["board_profile_ref"]
+    stand_in_entry = _binding_case_dict("accept-fpga-board-with-physical-stand-ins")["bindings"][6]
+    kinds = ("process_pdk", "fpga_board", "commercial_neuromorphic_device", "virtual_platform")
+    for kind, has_board, has_standin in itertools.product(kinds, (False, True), (False, True)):
+        doc = cast(dict[str, Any], json.loads(json.dumps(base)))
+        doc["technology_kind"] = kind
+        if has_board:
+            doc["board_profile_ref"] = json.loads(json.dumps(board_ref))
+        if has_standin:
+            doc["bindings"].append(json.loads(json.dumps(stand_in_entry)))
+        expected = (has_board is (kind == "fpga_board")) and (
+            not has_standin or kind != "process_pdk"
+        )
+        assert (validate_binding(json.dumps(doc).encode()) == ()) is expected
+
+
+def test_exhaustive_binding_io_role_and_pll_interface_space() -> None:
+    """Exhaustively check io_role and pll_interface on io_pad_and_pll and non-IO leaves."""
+    base = _binding_case_dict("accept-asic-pdk-full-native")
+    sample_pll = base["bindings"][5]["pll_interface"]
+    for is_io, role, has_pll in itertools.product(
+        (False, True), (None, "pad", "pll"), (False, True)
+    ):
+        doc = cast(dict[str, Any], json.loads(json.dumps(base)))
+        entry = doc["bindings"][6 if is_io else 0]
+        entry.pop("io_role", None)
+        entry.pop("pll_interface", None)
+        if role is not None:
+            entry["io_role"] = role
+        if has_pll:
+            entry["pll_interface"] = json.loads(json.dumps(sample_pll))
+        expected = (
+            ((role == "pll" and has_pll) or (role == "pad" and not has_pll))
+            if is_io
+            else (role is None and not has_pll)
+        )
+        assert (validate_binding(json.dumps(doc).encode()) == ()) is expected
+
+
+def test_exhaustive_binding_family_dont_touch_and_metastability_space() -> None:
+    """Exhaustively check all 14 families against synthesis_preserve_dont_touch and metastability."""
+    base = _binding_case_dict("accept-asic-pdk-full-native")
+    sample_meta = base["bindings"][11]["metastability_params"]
+    cdc_fams = {"cdc_synchroniser", "reset_sync"}
+    dont_touch_allowed = {
+        "tmr_voter_or_register",
+        "clk_gate",
+        "glitch_free_clk_mux",
+        "dynamic_clk_divider",
+        "cdc_synchroniser",
+        "reset_sync",
+    }
+    by_family: dict[str, dict[str, Any]] = {}
+    for item in base["bindings"]:
+        by_family.setdefault(item["leaf_family"], item)
+    for fam, has_dt, has_meta in itertools.product(by_family, (False, True), (False, True)):
+        doc = cast(dict[str, Any], json.loads(json.dumps(base)))
+        probe = cast(dict[str, Any], json.loads(json.dumps(by_family[fam])))
+        probe["binding_id"] = "bind_attr_probe"
+        probe["abstract_primitive_name"] = "prim_attr_probe"
+        probe.pop("synthesis_preserve_dont_touch", None)
+        probe.pop("metastability_params", None)
+        if has_dt:
+            probe["synthesis_preserve_dont_touch"] = True
+        if has_meta:
+            probe["metastability_params"] = json.loads(json.dumps(sample_meta))
+        doc["bindings"].append(probe)
+        expected_dt = (
+            has_dt
+            if fam == "tmr_voter_or_register"
+            else (True if fam in dont_touch_allowed else not has_dt)
+        )
+        expected_meta = has_meta is (fam in cdc_fams)
+        assert (validate_binding(json.dumps(doc).encode()) == ()) is (expected_dt and expected_meta)
+
+
+def _mutate_binding_field(doc: dict[str, Any], field: str, value: str) -> None:
+    """Apply one single-field string mutation to a binding-map document in place.
+
+    Parameters
+    ----------
+    doc : dict[str, Any]
+        A fresh copy of an admitted binding-map document.
+    field : str
+        Symbolic target field covering each string-pattern family in the schema.
+    value : str
+        Replacement string value to assign.
+    """
+    if field == "binding_map_id":
+        doc["binding_map_id"] = value
+    elif field == "abstract_primitive_name":
+        doc["bindings"][0]["abstract_primitive_name"] = value
+    elif field == "target_cell_name":
+        doc["bindings"][0]["implementation"]["target_cell_name"] = value
+    elif field == "metastability_stages":
+        doc["bindings"][11]["metastability_params"]["stages"] = value
+    else:
+        assert field == "metastability_tau_0_ps"
+        doc["bindings"][11]["metastability_params"]["tau_0_ps"] = value
+
+
+@pytest.mark.parametrize(
+    ("field", "valid_max", "bad_short_lf", "bad_max_lf", "bad_cr"),
+    [
+        ("binding_map_id", "a" * 64, "sky130_map_v1\n", "a" * 64 + "\n", "sky130_map_v1\r"),
+        (
+            "abstract_primitive_name",
+            "A" * 128,
+            "sc_and2_gate\n",
+            "A" * 128 + "\n",
+            "sc_and2_gate\r",
+        ),
+        (
+            "target_cell_name",
+            "C" * 128,
+            "openram_1rw_256x32\n",
+            "C" * 128 + "\n",
+            "openram_1rw_256x32\r",
+        ),
+        ("metastability_stages", "99", "2\n", "99\n", "2\r"),
+        (
+            "metastability_tau_0_ps",
+            "999999999999.999999999",
+            "12.5\n",
+            "999999999999.999999999\n",
+            "12.5\r",
+        ),
+    ],
+    ids=["token", "abstract_primitive_name", "cell_name", "stages", "positive_decimal"],
+)
+def test_binding_map_patterns_refuse_trailing_newlines_and_preserve_max_lengths(
+    field: str,
+    valid_max: str,
+    bad_short_lf: str,
+    bad_max_lf: str,
+    bad_cr: str,
+    tmp_path: Path,
+) -> None:
+    """Every binding-map string pattern admits exact max length and refuses LF/CR via API and CLI.
+
+    Parameters
+    ----------
+    field : str
+        Symbolic target field covering one string-pattern family.
+    valid_max : str
+        Maximum-length valid string without any line terminator.
+    bad_short_lf : str
+        Otherwise-valid short string followed by a trailing LF.
+    bad_max_lf : str
+        Maximum-length valid string followed by a trailing LF.
+    bad_cr : str
+        Otherwise-valid short string followed by a trailing CR.
+    tmp_path : Path
+        Temporary directory for real CLI file probes.
+    """
+    good_doc = _binding_case_dict("accept-asic-pdk-full-native")
+    _mutate_binding_field(good_doc, field, valid_max)
+    assert validate_binding(json.dumps(good_doc).encode()) == ()
+
+    for suffix, bad_value in (("short_lf", bad_short_lf), ("max_lf", bad_max_lf), ("cr", bad_cr)):
+        bad_doc = _binding_case_dict("accept-asic-pdk-full-native")
+        _mutate_binding_field(bad_doc, field, bad_value)
+        payload = json.dumps(bad_doc).encode()
+        issues = validate_binding(payload)
+        assert issues != (), f"API admitted {field}={bad_value!r}"
+        record_file = tmp_path / f"{field}_{suffix}.json"
+        record_file.write_bytes(payload)
+        cli = subprocess.run(
+            [
+                sys.executable,
+                str(Path(__file__).resolve().parents[1] / "tools" / "technology_schemas.py"),
+                BINDING_SCHEMA_ID,
+                str(record_file),
+            ],
+            cwd=Path(__file__).resolve().parents[1],
+            env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=False,
+        )
+        assert cli.returncode == EXIT_INVALID, f"CLI admitted {field}={bad_value!r}: {cli.stdout}"
+        assert cli.stderr == ""
+        report = json.loads(cli.stdout)
+        assert report["valid"] is False
+        assert report["issues"]

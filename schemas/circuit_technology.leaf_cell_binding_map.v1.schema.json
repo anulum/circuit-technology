@@ -1,0 +1,686 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gotm:schema:circuit_technology.leaf_cell_binding_map.v1",
+  "title": "circuit_technology.leaf_cell_binding_map.v1",
+  "description": "Declarative per-target mapping of abstract platform leaf primitives onto concrete target cells without preprocessor ifdefs: binding map identity, target technology kind reusing the technology profile's technology_kind by reference, technology profile reference, required prototyping board profile reference for FPGA boards, pinned symmetric binding filelist source entry, explicit ifdef-free attestation and leaf bindings partitioned into four disjoint proof classes (l_digital, l_clocking, l_cdc and l_physical). Every map binds at least the six core leaf families (sram_1rw_masked, regfile_2r1w, trace_sink, clk_gate, reset_sync and io_pad_and_pll). Non-equivalent stand-ins are admitted only on l_physical leaves and are refused on process_pdk targets; io_pad_and_pll leaves declare io_role pad or pll with pll_interface required if and only if pll; tmr_voter_or_register leaves require synthesis_preserve_dont_touch true while clocking and clock-domain-crossing leaves permit it and other leaves forbid it; and both cdc_synchroniser and reset_sync leaves require PVT metastability resolution parameters in picoseconds. That the binding sources contain no preprocessor ifdefs, that technology_kind matches the referenced technology profile's technology_kind, that binding_id is unique and each abstract_primitive_name is bound once (with multiple bindings per family permitted for distinct sizes or port configurations), completeness against a design's instantiated leaves, that every native target cell name exists in the referenced technology or board profile, that a natively bound physical_entropy_source targets a profile declaring physical randomness (measured silicon with a witness), that l_cdc leaves pass structural and formal clock-domain-crossing checks and l_clocking leaves pass glitch-free checks, that non-equivalent stand-ins are recorded as substitutions in conversion manifests, that dont_touch attributes survive synthesis netlist audit and that successor maps share binding_map_id with their predecessor are domain rules the schema does not check.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "envelope",
+    "binding_map_id",
+    "technology_kind",
+    "technology_profile_ref",
+    "binding_filelist_ref",
+    "preprocessor_ifdef_free",
+    "bindings"
+  ],
+  "properties": {
+    "envelope": {
+      "allOf": [
+        {
+          "$ref": "urn:gotm:schema:circuit_core.envelope.v1"
+        },
+        {
+          "properties": {
+            "kind": {
+              "properties": {
+                "record_kind": {
+                  "const": "circuit_technology.leaf_cell_binding_map"
+                },
+                "lineage": {
+                  "enum": [
+                    "original",
+                    "successor"
+                  ]
+                }
+              }
+            },
+            "schema_family_and_version": {
+              "properties": {
+                "schema_id": {
+                  "const": "circuit_technology.leaf_cell_binding_map.v1"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "binding_map_id": {
+      "$ref": "#/$defs/token"
+    },
+    "technology_kind": {
+      "$ref": "urn:gotm:schema:circuit_technology.technology_profile.v1#/properties/technology_kind"
+    },
+    "technology_profile_ref": {
+      "allOf": [
+        {
+          "$ref": "urn:gotm:schema:circuit_core.entity_reference.v1"
+        },
+        {
+          "properties": {
+            "digest": {
+              "type": "string"
+            },
+            "kind": {
+              "const": "circuit_technology.technology_profile"
+            }
+          }
+        }
+      ]
+    },
+    "board_profile_ref": {
+      "allOf": [
+        {
+          "$ref": "urn:gotm:schema:circuit_core.entity_reference.v1"
+        },
+        {
+          "properties": {
+            "digest": {
+              "type": "string"
+            },
+            "kind": {
+              "const": "circuit_technology.prototyping_board_profile"
+            }
+          }
+        }
+      ]
+    },
+    "binding_filelist_ref": {
+      "$ref": "urn:gotm:schema:circuit_core.envelope.v1#/$defs/source_entry"
+    },
+    "preprocessor_ifdef_free": {
+      "const": true
+    },
+    "bindings": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 512,
+      "uniqueItems": true,
+      "allOf": [
+        {
+          "contains": {
+            "properties": {
+              "leaf_family": {
+                "const": "sram_1rw_masked"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "properties": {
+              "leaf_family": {
+                "const": "regfile_2r1w"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "properties": {
+              "leaf_family": {
+                "const": "trace_sink"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "properties": {
+              "leaf_family": {
+                "const": "clk_gate"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "properties": {
+              "leaf_family": {
+                "const": "reset_sync"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "properties": {
+              "leaf_family": {
+                "const": "io_pad_and_pll"
+              }
+            }
+          }
+        }
+      ],
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "binding_id",
+          "abstract_primitive_name",
+          "leaf_proof_class",
+          "leaf_family",
+          "proof_obligation",
+          "implementation"
+        ],
+        "properties": {
+          "binding_id": {
+            "$ref": "#/$defs/token"
+          },
+          "abstract_primitive_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}$",
+            "not": {
+              "pattern": "[\\r\\n]"
+            }
+          },
+          "leaf_proof_class": {
+            "enum": [
+              "l_digital",
+              "l_clocking",
+              "l_cdc",
+              "l_physical"
+            ]
+          },
+          "leaf_family": {
+            "enum": [
+              "sram_1rw_masked",
+              "regfile_2r1w",
+              "trace_sink",
+              "mask_boot_rom",
+              "tmr_voter_or_register",
+              "clk_gate",
+              "glitch_free_clk_mux",
+              "dynamic_clk_divider",
+              "cdc_synchroniser",
+              "reset_sync",
+              "io_pad_and_pll",
+              "physical_entropy_source",
+              "nvm_1t1r_macro",
+              "memory_phy"
+            ]
+          },
+          "proof_obligation": {
+            "enum": [
+              "formal_eqy",
+              "vendor_flow_only",
+              "structural_clock_check",
+              "structural_and_formal_cdc_check",
+              "physical_native_characterisation",
+              "non_equivalent_stand_in_substitution"
+            ]
+          },
+          "implementation": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "mode",
+                  "target_cell_name",
+                  "binding_source_ref"
+                ],
+                "properties": {
+                  "mode": {
+                    "const": "native_cell"
+                  },
+                  "target_cell_name": {
+                    "$ref": "#/$defs/cell_name"
+                  },
+                  "binding_source_ref": {
+                    "$ref": "urn:gotm:schema:circuit_core.envelope.v1#/$defs/source_entry"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "mode",
+                  "stand_in_cell_name",
+                  "binding_source_ref",
+                  "equivalence_claim",
+                  "stand_in_rationale"
+                ],
+                "properties": {
+                  "mode": {
+                    "const": "non_equivalent_stand_in"
+                  },
+                  "stand_in_cell_name": {
+                    "$ref": "#/$defs/cell_name"
+                  },
+                  "binding_source_ref": {
+                    "$ref": "urn:gotm:schema:circuit_core.envelope.v1#/$defs/source_entry"
+                  },
+                  "equivalence_claim": {
+                    "const": "non_equivalent"
+                  },
+                  "stand_in_rationale": {
+                    "$ref": "#/$defs/token"
+                  }
+                }
+              }
+            ]
+          },
+          "io_role": {
+            "enum": [
+              "pad",
+              "pll"
+            ]
+          },
+          "pll_interface": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "pll_kind",
+              "lock_detect_port",
+              "bypass_strap_port",
+              "phase_noise_jitter_spec_ref"
+            ],
+            "properties": {
+              "pll_kind": {
+                "enum": [
+                  "pll",
+                  "adpll",
+                  "dll"
+                ]
+              },
+              "lock_detect_port": {
+                "$ref": "#/$defs/token"
+              },
+              "bypass_strap_port": {
+                "$ref": "#/$defs/token"
+              },
+              "phase_noise_jitter_spec_ref": {
+                "$ref": "urn:gotm:schema:circuit_core.envelope.v1#/$defs/source_entry"
+              }
+            }
+          },
+          "synthesis_preserve_dont_touch": {
+            "const": true
+          },
+          "metastability_params": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "stages",
+              "tau_0_ps",
+              "t_w_ps",
+              "pvt_corner_ref"
+            ],
+            "properties": {
+              "stages": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2,
+                "pattern": "^([2-9]|[1-9][0-9])$",
+                "not": {
+                  "pattern": "[\\r\\n]"
+                }
+              },
+              "tau_0_ps": {
+                "$ref": "#/$defs/positive_decimal"
+              },
+              "t_w_ps": {
+                "$ref": "#/$defs/positive_decimal"
+              },
+              "pvt_corner_ref": {
+                "$ref": "urn:gotm:schema:circuit_core.envelope.v1#/$defs/source_entry"
+              }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "leaf_proof_class": {
+                  "const": "l_digital"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "leaf_family": {
+                  "enum": [
+                    "sram_1rw_masked",
+                    "regfile_2r1w",
+                    "trace_sink",
+                    "mask_boot_rom",
+                    "tmr_voter_or_register"
+                  ]
+                },
+                "proof_obligation": {
+                  "enum": [
+                    "formal_eqy",
+                    "vendor_flow_only"
+                  ]
+                },
+                "implementation": {
+                  "properties": {
+                    "mode": {
+                      "const": "native_cell"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "leaf_proof_class": {
+                  "const": "l_clocking"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "leaf_family": {
+                  "enum": [
+                    "clk_gate",
+                    "glitch_free_clk_mux",
+                    "dynamic_clk_divider"
+                  ]
+                },
+                "proof_obligation": {
+                  "const": "structural_clock_check"
+                },
+                "implementation": {
+                  "properties": {
+                    "mode": {
+                      "const": "native_cell"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "leaf_proof_class": {
+                  "const": "l_cdc"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "leaf_family": {
+                  "enum": [
+                    "cdc_synchroniser",
+                    "reset_sync"
+                  ]
+                },
+                "proof_obligation": {
+                  "const": "structural_and_formal_cdc_check"
+                },
+                "implementation": {
+                  "properties": {
+                    "mode": {
+                      "const": "native_cell"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "leaf_proof_class": {
+                  "const": "l_physical"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "leaf_family": {
+                  "enum": [
+                    "io_pad_and_pll",
+                    "physical_entropy_source",
+                    "nvm_1t1r_macro",
+                    "memory_phy"
+                  ]
+                },
+                "proof_obligation": {
+                  "enum": [
+                    "physical_native_characterisation",
+                    "non_equivalent_stand_in_substitution"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "implementation": {
+                  "properties": {
+                    "mode": {
+                      "const": "non_equivalent_stand_in"
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "proof_obligation": {
+                  "const": "non_equivalent_stand_in_substitution"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "proof_obligation": {
+                  "not": {
+                    "const": "non_equivalent_stand_in_substitution"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "leaf_family": {
+                  "const": "io_pad_and_pll"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "io_role"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "io_role"
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "io_role"
+              ],
+              "properties": {
+                "io_role": {
+                  "const": "pll"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "pll_interface"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "pll_interface"
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "leaf_family": {
+                  "const": "tmr_voter_or_register"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "synthesis_preserve_dont_touch"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "leaf_family": {
+                  "not": {
+                    "enum": [
+                      "tmr_voter_or_register",
+                      "clk_gate",
+                      "glitch_free_clk_mux",
+                      "dynamic_clk_divider",
+                      "cdc_synchroniser",
+                      "reset_sync"
+                    ]
+                  }
+                }
+              }
+            },
+            "then": {
+              "not": {
+                "required": [
+                  "synthesis_preserve_dont_touch"
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "leaf_family": {
+                  "enum": [
+                    "cdc_synchroniser",
+                    "reset_sync"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "metastability_params"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "metastability_params"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "technology_kind": {
+            "const": "fpga_board"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "board_profile_ref"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "board_profile_ref"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "technology_kind": {
+            "const": "process_pdk"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "properties": {
+            "bindings": {
+              "contains": {
+                "properties": {
+                  "implementation": {
+                    "properties": {
+                      "mode": {
+                        "const": "non_equivalent_stand_in"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "token": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "cell_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z_][A-Za-z0-9_$.-]{0,127}$",
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "positive_decimal": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 22,
+      "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,9})?$",
+      "not": {
+        "anyOf": [
+          {
+            "pattern": "^0(\\.0{1,9})?$"
+          },
+          {
+            "pattern": "[\\r\\n]"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -93,6 +93,16 @@ SCHEMA_TABLE: Final[Mapping[str, PinnedSchema]] = MappingProxyType(
             ),
             vendor=False,
         ),
+        "circuit_technology.leaf_cell_binding_map.v1": PinnedSchema(
+            Path("schemas") / "circuit_technology.leaf_cell_binding_map.v1.schema.json",
+            "56c81e353fb9cd3410ed58c5182f5baa7d4e777614955222804835e005aa707b",
+            (
+                CORE_ENVELOPE_SCHEMA_ID,
+                CORE_ENTITY_REF_SCHEMA_ID,
+                "circuit_technology.technology_profile.v1",
+            ),
+            vendor=False,
+        ),
         CORE_ENVELOPE_SCHEMA_ID: PinnedSchema(
             Path("schemas") / "vendor" / "circuit_core.envelope.v1.schema.json",
             "c98159bb2f513a0e4fbf7245e4033087671eb7d45e37306bc643c08673b02a5c",

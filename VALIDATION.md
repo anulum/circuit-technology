@@ -12,10 +12,10 @@ CIRCUIT-TECHNOLOGY — repository foundation
 
 This checkout's repository foundation is under qualification. Another repository's tests or coverage do not qualify it.
 
-**Qualified here:** the technology profile schema `circuit_technology.technology_profile.v1` and the facility readiness record schema `circuit_technology.facility_readiness_record.v1`. A qualified owned schema means its wire bytes are hosted, digest-pinned and pass their golden witnesses; that is structural qualification, not runtime evidence.
+**Qualified here:** the technology profile schema `circuit_technology.technology_profile.v1`, the facility readiness record schema `circuit_technology.facility_readiness_record.v1` and the leaf-cell binding map schema `circuit_technology.leaf_cell_binding_map.v1`. A qualified owned schema means its wire bytes are hosted, digest-pinned and pass their golden witnesses; that is structural qualification, not runtime evidence.
 
 **Not qualified here:**
-- any board or leaf-cell schema;
+- any prototyping board schema;
 - any foundry process design kit or SRAM macro;
 - any physical board or laboratory interlock;
 - target-descriptor conformance.

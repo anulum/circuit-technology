@@ -124,6 +124,8 @@ PUBLIC_PATHS = REQUIRED_PATHS | frozenset(
         "schemas/circuit_technology.technology_profile.v1.schema.json.license",
         "schemas/circuit_technology.facility_readiness_record.v1.schema.json",
         "schemas/circuit_technology.facility_readiness_record.v1.schema.json.license",
+        "schemas/circuit_technology.leaf_cell_binding_map.v1.schema.json",
+        "schemas/circuit_technology.leaf_cell_binding_map.v1.schema.json.license",
         "schemas/vendor/circuit_core.envelope.v1.schema.json",
         "schemas/vendor/circuit_core.envelope.v1.schema.json.license",
         "schemas/vendor/circuit_core.entity_reference.v1.schema.json",
@@ -138,6 +140,8 @@ PUBLIC_PATHS = REQUIRED_PATHS | frozenset(
         "tests/fixtures/circuit_technology.technology_profile.v1.golden_cases.json.license",
         "tests/fixtures/circuit_technology.facility_readiness_record.v1.golden_cases.json",
         "tests/fixtures/circuit_technology.facility_readiness_record.v1.golden_cases.json.license",
+        "tests/fixtures/circuit_technology.leaf_cell_binding_map.v1.golden_cases.json",
+        "tests/fixtures/circuit_technology.leaf_cell_binding_map.v1.golden_cases.json.license",
         "tests/test_technology_schemas.py",
         "tools/technology_schemas.py",
     )
