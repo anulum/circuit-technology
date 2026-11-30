@@ -82,6 +82,7 @@ REQUIRED_PATHS = frozenset(
         "dependency-provenance.json.license",
         "docs/index.md",
         "docs/validation-tooling.md",
+        "docs/target-descriptor-projection.md",
         "tests/test_repository_metadata.py",
         "tests/test_source_provenance.py",
         "tests/test_workflow_policy.py",
@@ -147,6 +148,7 @@ PUBLIC_PATHS = REQUIRED_PATHS | frozenset(
         "tests/fixtures/circuit_technology.prototyping_board_profile.v1.golden_cases.json",
         "tests/fixtures/circuit_technology.prototyping_board_profile.v1.golden_cases.json.license",
         "tests/test_prototyping_board_profile_schema.py",
+        "tests/test_target_descriptor_projection.py",
         "tests/test_technology_schemas.py",
         "tools/technology_schemas.py",
     )

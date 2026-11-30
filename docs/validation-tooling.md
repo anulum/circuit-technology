@@ -91,6 +91,9 @@ The command prints one canonical JSON object and exits 0 for a valid record, 1 f
 
 Each hosted schema's golden witnesses are in `tests/fixtures/<id>.golden_cases.json`, each case with the exact issues it yields: 8 admitted forms and 50 refusals for the technology profile, 8 admitted forms and 35 refusals for the facility readiness record, 4 admitted forms and 42 refusals for the leaf-cell binding map, and 5 admitted forms and 61 refusals for the prototyping board profile. The validator is development tooling until a runtime package is designed for the CIRCUIT repositories; a consumer resolves a schema by pinned bytes, keeping a copy that names its digest and this repository's commit.
 
+How a board profile projects onto the toolkit's target descriptor, and the guard on that mapping, is in
+[the target-descriptor projection](target-descriptor-projection.md).
+
 A valid record is structurally admissible only: whether its references resolve, its authority holds, its technology LEF verification succeeds first and its domain rules hold is decided by the owning repository's domain checks.
 
 ::: technology_schemas

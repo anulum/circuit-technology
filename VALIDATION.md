@@ -20,6 +20,8 @@ This checkout's repository foundation is under qualification. Another repository
 - any physical board or laboratory interlock;
 - target-descriptor conformance.
 
+The projection of a board profile onto the toolkit's target descriptor is documentation and a guard on its mapping; no target descriptor is hosted or qualified here.
+
 ## Maintained scope
 
 The Python repository controls and their dedicated tests are enrolled in:
