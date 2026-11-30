@@ -32,9 +32,10 @@ QUALIFIED_OWNED_SCHEMA_IDS = (
     "circuit_technology.technology_profile.v1",
     "circuit_technology.facility_readiness_record.v1",
     "circuit_technology.leaf_cell_binding_map.v1",
+    "circuit_technology.prototyping_board_profile.v1",
 )
 #: The record schemas this repository still plans to own and byte-host, in contract order.
-PLANNED_OWNED_SCHEMA_IDS = ("circuit_technology.prototyping_board_profile.v1",)
+PLANNED_OWNED_SCHEMA_IDS: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)

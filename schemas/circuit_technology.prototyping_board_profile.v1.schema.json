@@ -1,0 +1,813 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gotm:schema:circuit_technology.prototyping_board_profile.v1",
+  "title": "circuit_technology.prototyping_board_profile.v1",
+  "description": "Declarative profile of one FPGA prototyping board module: profile identity, technology kind fpga_board reusing the technology profile's technology_kind by reference, technology profile and data-handling profile references, evidence class (virtual, built, physical or cloud_supported), board module with FPGA part and FPGA count, per-FPGA resources, optional processing system, board clocks with their PLL, MMCM or CCC outputs nested under the clock they derive from, the pin map's constraints file by source entry, one or more pinned synthesis and place-and-route flows each admitted only with an operation profile reference, the fixed fit rule (at most 70 per cent of every resource, routed worst negative slack above 0 ns, no unwaived DRC violation) and every local and network load, configuration and debug interface. A network interface names its port and a sysfs FPGA manager interface, and only it, its path; only a virtual board may list no interface. A physical board requires the owner's board confirmation approval and states that surface guards and a refusal probe per interface are required before physical use; a cloud_supported board requires a cloud module that is designed only or approved for rental with a rental approval, and that requires a pre-upload transfer record; the aws_ec2_f2 module class is cloud_supported with 1, 2 or 8 FPGAs and its HBM. That technology_kind matches the referenced technology profile's, that the resources and clocks are the part's real ones, that clock, PLL, flow and interface identifiers are unique, that an admitted flow's operation profile read the tool's terms and part support, that each run records the flow that produced it, that the autonomy envelope clamps every listed interface, that surface guards and refusal probes exist before physical use, that a transfer record precedes any upload and that successor profiles share board_profile_id with their predecessor are domain rules the schema does not check.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "envelope",
+    "board_profile_id",
+    "technology_kind",
+    "technology_profile_ref",
+    "transfer_policy_ref",
+    "evidence_class",
+    "board_module",
+    "fpga_resources",
+    "clocks",
+    "pin_map",
+    "toolchain_flows",
+    "fit_rule",
+    "load_and_debug_interfaces"
+  ],
+  "properties": {
+    "envelope": {
+      "allOf": [
+        {
+          "$ref": "urn:gotm:schema:circuit_core.envelope.v1"
+        },
+        {
+          "properties": {
+            "kind": {
+              "properties": {
+                "record_kind": {
+                  "const": "circuit_technology.prototyping_board_profile"
+                },
+                "lineage": {
+                  "enum": [
+                    "original",
+                    "successor"
+                  ]
+                }
+              }
+            },
+            "schema_family_and_version": {
+              "properties": {
+                "schema_id": {
+                  "const": "circuit_technology.prototyping_board_profile.v1"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "board_profile_id": {
+      "$ref": "#/$defs/token"
+    },
+    "technology_kind": {
+      "allOf": [
+        {
+          "$ref": "urn:gotm:schema:circuit_technology.technology_profile.v1#/properties/technology_kind"
+        },
+        {
+          "const": "fpga_board"
+        }
+      ]
+    },
+    "technology_profile_ref": {
+      "allOf": [
+        {
+          "$ref": "urn:gotm:schema:circuit_core.entity_reference.v1"
+        },
+        {
+          "properties": {
+            "digest": {
+              "type": "string"
+            },
+            "kind": {
+              "const": "circuit_technology.technology_profile"
+            }
+          }
+        }
+      ]
+    },
+    "transfer_policy_ref": {
+      "allOf": [
+        {
+          "$ref": "urn:gotm:schema:circuit_core.entity_reference.v1"
+        },
+        {
+          "properties": {
+            "digest": {
+              "type": "string"
+            },
+            "kind": {
+              "const": "circuit_core.data_handling_profile"
+            }
+          }
+        }
+      ]
+    },
+    "evidence_class": {
+      "enum": [
+        "virtual",
+        "built",
+        "physical",
+        "cloud_supported"
+      ]
+    },
+    "board_module": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "module_class",
+        "fpga_part",
+        "fpga_count"
+      ],
+      "properties": {
+        "module_class": {
+          "$ref": "#/$defs/token"
+        },
+        "fpga_part": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9][a-z0-9-]{2,63}$",
+          "not": {
+            "type": "string",
+            "pattern": "[\\r\\n]"
+          }
+        },
+        "fpga_count": {
+          "$ref": "#/$defs/positive_int"
+        }
+      }
+    },
+    "fpga_resources": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slice_luts",
+        "flip_flops",
+        "bram36_tiles",
+        "dsp_slices",
+        "user_iobs"
+      ],
+      "properties": {
+        "slice_luts": {
+          "$ref": "#/$defs/nonneg_int"
+        },
+        "lutram_luts": {
+          "$ref": "#/$defs/nonneg_int"
+        },
+        "flip_flops": {
+          "$ref": "#/$defs/nonneg_int"
+        },
+        "slices": {
+          "$ref": "#/$defs/nonneg_int"
+        },
+        "bram36_tiles": {
+          "$ref": "#/$defs/nonneg_int"
+        },
+        "bram18_tiles": {
+          "$ref": "#/$defs/nonneg_int"
+        },
+        "uram_blocks": {
+          "$ref": "#/$defs/nonneg_int"
+        },
+        "dsp_slices": {
+          "$ref": "#/$defs/nonneg_int"
+        },
+        "user_iobs": {
+          "$ref": "#/$defs/nonneg_int"
+        },
+        "hbm_bytes": {
+          "$ref": "#/$defs/nonneg_int"
+        }
+      }
+    },
+    "processing_system": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cpu_kind",
+        "cpu_cores",
+        "ddr_bytes"
+      ],
+      "properties": {
+        "cpu_kind": {
+          "$ref": "#/$defs/token"
+        },
+        "cpu_cores": {
+          "$ref": "#/$defs/positive_int"
+        },
+        "ddr_bytes": {
+          "$ref": "#/$defs/nonneg_int"
+        }
+      }
+    },
+    "clocks": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "clock_id",
+          "role",
+          "frequency_hz"
+        ],
+        "properties": {
+          "clock_id": {
+            "$ref": "#/$defs/token"
+          },
+          "role": {
+            "enum": [
+              "board_reference",
+              "processing_system_fabric",
+              "external"
+            ]
+          },
+          "frequency_hz": {
+            "$ref": "#/$defs/positive_decimal"
+          },
+          "plls": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 32,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "pll_id",
+                "primitive",
+                "outputs"
+              ],
+              "properties": {
+                "pll_id": {
+                  "$ref": "#/$defs/token"
+                },
+                "primitive": {
+                  "enum": [
+                    "mmcm",
+                    "pll",
+                    "ccc"
+                  ]
+                },
+                "outputs": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 16,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "clock_id",
+                      "frequency_hz"
+                    ],
+                    "properties": {
+                      "clock_id": {
+                        "$ref": "#/$defs/token"
+                      },
+                      "frequency_hz": {
+                        "$ref": "#/$defs/positive_decimal"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "pin_map": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "constraints_ref",
+        "default_io_standard"
+      ],
+      "properties": {
+        "constraints_ref": {
+          "$ref": "urn:gotm:schema:circuit_core.envelope.v1#/$defs/source_entry"
+        },
+        "default_io_standard": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[A-Z][A-Z0-9_]{1,31}$",
+          "not": {
+            "type": "string",
+            "pattern": "[\\r\\n]"
+          }
+        }
+      }
+    },
+    "toolchain_flows": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "flow_id",
+          "toolchain_class",
+          "synthesis_tool",
+          "place_and_route_tool",
+          "admission"
+        ],
+        "properties": {
+          "flow_id": {
+            "$ref": "#/$defs/token"
+          },
+          "toolchain_class": {
+            "enum": [
+              "open",
+              "mixed",
+              "vendor"
+            ]
+          },
+          "synthesis_tool": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "version"
+            ],
+            "properties": {
+              "name": {
+                "$ref": "#/$defs/token"
+              },
+              "version": {
+                "$ref": "#/$defs/version"
+              }
+            }
+          },
+          "place_and_route_tool": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "version"
+            ],
+            "properties": {
+              "name": {
+                "$ref": "#/$defs/token"
+              },
+              "version": {
+                "$ref": "#/$defs/version"
+              }
+            }
+          },
+          "admission": {
+            "enum": [
+              "not_admitted",
+              "admitted"
+            ]
+          },
+          "operation_profile_ref": {
+            "allOf": [
+              {
+                "$ref": "urn:gotm:schema:circuit_core.entity_reference.v1"
+              },
+              {
+                "properties": {
+                  "digest": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "const": "circuit_core.operation_profile"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "admission": {
+                  "const": "admitted"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "operation_profile_ref"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "operation_profile_ref"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "fit_rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_resource_utilisation_percent",
+        "min_routed_wns_ns_exclusive",
+        "max_unwaived_drc_violations"
+      ],
+      "properties": {
+        "max_resource_utilisation_percent": {
+          "const": "70"
+        },
+        "min_routed_wns_ns_exclusive": {
+          "const": "0"
+        },
+        "max_unwaived_drc_violations": {
+          "const": "0"
+        }
+      }
+    },
+    "load_and_debug_interfaces": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "interface_id",
+          "surface",
+          "reach"
+        ],
+        "properties": {
+          "interface_id": {
+            "$ref": "#/$defs/token"
+          },
+          "surface": {
+            "enum": [
+              "usb_jtag_tap",
+              "fpga_manager_sysfs",
+              "overlay_loader",
+              "boot_image_slot",
+              "ssh_endpoint",
+              "jupyter_endpoint",
+              "hw_server_tcp",
+              "openocd_telnet",
+              "openocd_gdb",
+              "openocd_tcl",
+              "cloud_image_loader"
+            ]
+          },
+          "reach": {
+            "enum": [
+              "local",
+              "network"
+            ]
+          },
+          "port": {
+            "$ref": "#/$defs/port"
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "^/[A-Za-z0-9_./-]{1,255}$",
+            "not": {
+              "type": "string",
+              "pattern": "[\\r\\n]"
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "reach": {
+                  "const": "network"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "port"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "port"
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "surface": {
+                  "const": "fpga_manager_sysfs"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "path"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "path"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "physical_board_confirmation_ref": {
+      "allOf": [
+        {
+          "$ref": "urn:gotm:schema:circuit_core.entity_reference.v1"
+        },
+        {
+          "properties": {
+            "digest": {
+              "type": "string"
+            },
+            "kind": {
+              "const": "circuit_core.approval_record"
+            }
+          }
+        }
+      ]
+    },
+    "physical_use_requires": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "surface_guards",
+        "refusal_probe_per_interface"
+      ],
+      "properties": {
+        "surface_guards": {
+          "const": true
+        },
+        "refusal_probe_per_interface": {
+          "const": true
+        }
+      }
+    },
+    "cloud_module": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider",
+        "instance_class",
+        "rental_status",
+        "requires_pre_upload_transfer_record"
+      ],
+      "properties": {
+        "provider": {
+          "$ref": "#/$defs/token"
+        },
+        "instance_class": {
+          "$ref": "#/$defs/token"
+        },
+        "rental_status": {
+          "enum": [
+            "designed_only",
+            "approved_for_rental"
+          ]
+        },
+        "rental_approval_ref": {
+          "allOf": [
+            {
+              "$ref": "urn:gotm:schema:circuit_core.entity_reference.v1"
+            },
+            {
+              "properties": {
+                "digest": {
+                  "type": "string"
+                },
+                "kind": {
+                  "const": "circuit_core.approval_record"
+                }
+              }
+            }
+          ]
+        },
+        "requires_pre_upload_transfer_record": {
+          "const": true
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "rental_status": {
+                "const": "approved_for_rental"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "rental_approval_ref"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "rental_approval_ref"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "evidence_class"
+        ],
+        "properties": {
+          "evidence_class": {
+            "const": "physical"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "physical_board_confirmation_ref",
+          "physical_use_requires"
+        ]
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "physical_board_confirmation_ref"
+              ]
+            },
+            {
+              "required": [
+                "physical_use_requires"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "evidence_class"
+        ],
+        "properties": {
+          "evidence_class": {
+            "const": "cloud_supported"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "cloud_module"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "cloud_module"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "evidence_class"
+        ],
+        "properties": {
+          "evidence_class": {
+            "const": "virtual"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "load_and_debug_interfaces": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "board_module"
+        ],
+        "properties": {
+          "board_module": {
+            "required": [
+              "module_class"
+            ],
+            "properties": {
+              "module_class": {
+                "const": "aws_ec2_f2"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "evidence_class": {
+            "const": "cloud_supported"
+          },
+          "board_module": {
+            "properties": {
+              "fpga_count": {
+                "enum": [
+                  "1",
+                  "2",
+                  "8"
+                ]
+              }
+            }
+          },
+          "fpga_resources": {
+            "required": [
+              "hbm_bytes"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "token": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+      "not": {
+        "type": "string",
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$",
+      "not": {
+        "type": "string",
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "nonneg_int": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 18,
+      "pattern": "^(0|[1-9][0-9]{0,17})$",
+      "not": {
+        "type": "string",
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "positive_int": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 18,
+      "pattern": "^[1-9][0-9]{0,17}$",
+      "not": {
+        "type": "string",
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "port": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 5,
+      "pattern": "^([1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$",
+      "not": {
+        "type": "string",
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "positive_decimal": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 22,
+      "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,9})?$",
+      "not": {
+        "type": "string",
+        "anyOf": [
+          {
+            "pattern": "[\\r\\n]"
+          },
+          {
+            "pattern": "^0(\\.0{1,9})?$"
+          }
+        ]
+      }
+    }
+  }
+}

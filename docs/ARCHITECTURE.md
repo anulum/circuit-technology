@@ -40,13 +40,12 @@ Foundation qualification is in progress.
 - `circuit_technology.technology_profile.v1`
 - `circuit_technology.facility_readiness_record.v1`
 - `circuit_technology.leaf_cell_binding_map.v1`
+- `circuit_technology.prototyping_board_profile.v1`
 
 These wire schemas are byte-hosted, digest-pinned and structurally qualified by their golden witnesses.
 
 ## Planned record schemas
 
-- `circuit_technology.prototyping_board_profile.v1`
-
-This remaining identifier is planned and is not yet registered or qualified here.
+Every record schema this repository plans to own is now hosted and qualified here; no further identifier is planned.
 
 Read [validation tooling](validation-tooling.md) for the executable repository interfaces.
