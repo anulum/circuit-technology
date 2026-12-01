@@ -20,34 +20,34 @@
     },
     {
       "repo": "astral-sh/setup-uv",
-      "selected_tag": "v10.3.0",
-      "commit": "1c37ad07a6a961277cf70c0d37d6f313000f5884",
+      "selected_tag": "v10.4.0",
+      "commit": "1db35dd8eee11c5894872e0b383ae6c406cf738d",
       "action_path": "action.yml",
-      "action_sha256": "d673bd5ea2cdb9af0c2c2e0d392afe966637bd49e4397313b9086ae582548b37",
+      "action_sha256": "19a6a5262318d8cb18cc75c53f319a53c54101e9ff77639fb60de4f466be6c12",
       "licence": {
         "path": "LICENSE",
         "spdx_id": "MIT",
         "sha256": "933c6b13611b145de8fc8016281b2733e4a38c66f431de5bf48ed89b42af164b",
         "bytes": 1083
       },
-      "source_url": "https://github.com/astral-sh/setup-uv/tree/1c37ad07a6a961277cf70c0d37d6f313000f5884",
-      "action_bytes": 4942
+      "source_url": "https://github.com/astral-sh/setup-uv/tree/1db35dd8eee11c5894872e0b383ae6c406cf738d",
+      "action_bytes": 5104
     },
     {
       "repo": "github/codeql-action",
-      "selected_tag": "v4.39.0",
-      "annotated_tag": "48870fdd6b42ee6474ec4207209ff87609271a5e",
-      "commit": "6f2ac81f5cd81fe351a197ba0b00d91d03cd2aee",
+      "selected_tag": "v4.39.5",
+      "annotated_tag": "e274593ecfcbcdc39c8f034978d84614cebcb71d",
+      "commit": "915412ff23e8b7659517e607487dbeae018f2934",
       "action_path": "init/action.yml",
-      "action_sha256": "93bb5117fc0c22922e865515a8a863aa2182cf872b124735904d4051afb83854",
+      "action_sha256": "1736c835aa095a368d943eeb451dfa01e841ef411490171668b13de57bfb6820",
       "licence": {
         "path": "LICENSE",
         "spdx_id": "MIT",
         "sha256": "3243761cbac07e6d169a5a2f4e7c25cc544da85248e735df74c3672e055cc87b",
         "bytes": 1063
       },
-      "source_url": "https://github.com/github/codeql-action/tree/6f2ac81f5cd81fe351a197ba0b00d91d03cd2aee",
-      "action_bytes": 8704
+      "source_url": "https://github.com/github/codeql-action/tree/915412ff23e8b7659517e607487dbeae018f2934",
+      "action_bytes": 8911
     },
     {
       "repo": "ossf/scorecard-action",
@@ -76,9 +76,9 @@
     "archive_downloaded_or_executed": false
   },
   "uv_archive": {
-    "version": "0.13.4",
-    "bytes": 16653835,
-    "github_release_digest": "sha256:2b428396f12572d4429cf210ca234dd599a33b3af0958a4d5ed569d63e3f344f"
+    "version": "0.13.10",
+    "bytes": 17113138,
+    "github_release_digest": "sha256:bf65ac1a0af10f92c522d91ac096c7c0a39657647b155577e7836c2cbbb4526c"
   },
   "scorecard_image": {
     "source_commit": "fa7117db83c52d787ae5a89f350999701505d78e",
@@ -91,9 +91,9 @@
     "image_executed": false
   },
   "python_manifest": {
-    "source": "https://github.com/astral-sh/uv/blob/7456b60bc6bc348e13e06e3691bf08e78d3aef54/crates/uv-python-managed/download-metadata.json",
-    "bytes": 3476560,
-    "sha256": "8944c7c672f6b2cab3d03305a06daec71babe491cd77ec4c0bbf4a0f6d286c18",
+    "source": "https://github.com/astral-sh/uv/blob/e3e7c1eacb980339352a5ad69affcd3b6c206c92/crates/uv-python-managed/download-metadata.json",
+    "bytes": 3841164,
+    "sha256": "27c7c6b77b14729286986653da392f904ffb32b6977a2f68346f9be4937992a2",
     "selected_python": "3.13.16",
     "selected_linux_x86_64_sha256": "d0080766b6b74aeb81e1949ef0d9a20e6c17f7b160fb295a69b936ccb17660be"
   },

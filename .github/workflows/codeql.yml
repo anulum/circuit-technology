@@ -42,10 +42,10 @@ jobs:
     - name: Prepare local cache directories
       run: mkdir -p .tool-cache/tmp .tool-cache/uv-cache .tool-cache/pre-commit .tool-cache/reports
     - name: Select the verified uv release
-      uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884
+      uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
       with:
-        version: 0.13.4
-        checksum: 2b428396f12572d4429cf210ca234dd599a33b3af0958a4d5ed569d63e3f344f
+        version: 0.13.10
+        checksum: bf65ac1a0af10f92c522d91ac096c7c0a39657647b155577e7836c2cbbb4526c
         python-version: 3.13.16
         python-arch: x86_64
         enable-cache: true
@@ -69,7 +69,7 @@ jobs:
         CHECKSUM
         test "$(wc -c < .tool-cache/codeql/bundle.tar.gz)" -eq 692996129
     - name: Initialise the actual Python analysis
-      uses: github/codeql-action/init@6f2ac81f5cd81fe351a197ba0b00d91d03cd2aee
+      uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934
       with:
         languages: python
         build-mode: none
@@ -81,7 +81,7 @@ jobs:
         ram: 4096
         threads: 2
     - name: Analyse without publishing results
-      uses: github/codeql-action/analyze@6f2ac81f5cd81fe351a197ba0b00d91d03cd2aee
+      uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934
       with:
         upload: never
         upload-database: false
