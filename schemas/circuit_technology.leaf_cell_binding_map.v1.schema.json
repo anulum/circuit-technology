@@ -172,10 +172,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 128,
-            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}$",
-            "not": {
-              "pattern": "[\\r\\n]"
-            }
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}(?![\\s\\S])"
           },
           "leaf_proof_class": {
             "enum": [
@@ -316,10 +313,7 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 2,
-                "pattern": "^([2-9]|[1-9][0-9])$",
-                "not": {
-                  "pattern": "[\\r\\n]"
-                }
+                "pattern": "^([2-9]|[1-9][0-9])(?![\\s\\S])"
               },
               "tau_0_ps": {
                 "$ref": "#/$defs/positive_decimal"
@@ -652,34 +646,21 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 64,
-      "pattern": "^[a-z][a-z0-9_-]{0,63}$",
-      "not": {
-        "pattern": "[\\r\\n]"
-      }
+      "pattern": "^[a-z][a-z0-9_-]{0,63}(?![\\s\\S])"
     },
     "cell_name": {
       "type": "string",
       "minLength": 1,
       "maxLength": 128,
-      "pattern": "^[A-Za-z_][A-Za-z0-9_$.-]{0,127}$",
-      "not": {
-        "pattern": "[\\r\\n]"
-      }
+      "pattern": "^[A-Za-z_][A-Za-z0-9_$.-]{0,127}(?![\\s\\S])"
     },
     "positive_decimal": {
       "type": "string",
       "minLength": 1,
       "maxLength": 22,
-      "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,9})?$",
+      "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,9})?(?![\\s\\S])",
       "not": {
-        "anyOf": [
-          {
-            "pattern": "^0(\\.0{1,9})?$"
-          },
-          {
-            "pattern": "[\\r\\n]"
-          }
-        ]
+        "pattern": "^0(\\.0{1,9})?(?![\\s\\S])"
       }
     }
   }

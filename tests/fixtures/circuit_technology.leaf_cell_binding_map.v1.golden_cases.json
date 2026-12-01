@@ -20432,8 +20432,8 @@
       },
       "expected_issues": [
         {
-          "keyword": "not",
-          "message": "does not meet not at schema /properties/binding_map_id/not",
+          "keyword": "pattern",
+          "message": "does not meet pattern at schema /properties/binding_map_id/pattern",
           "pointer": "/binding_map_id"
         }
       ]
@@ -20958,8 +20958,8 @@
       },
       "expected_issues": [
         {
-          "keyword": "not",
-          "message": "does not meet not at schema /properties/bindings/items/properties/abstract_primitive_name/not",
+          "keyword": "pattern",
+          "message": "does not meet pattern at schema /properties/bindings/items/properties/abstract_primitive_name/pattern",
           "pointer": "/bindings/0/abstract_primitive_name"
         }
       ]
@@ -22010,8 +22010,8 @@
       },
       "expected_issues": [
         {
-          "keyword": "not",
-          "message": "does not meet not at schema /properties/bindings/items/properties/metastability_params/properties/stages/not",
+          "keyword": "pattern",
+          "message": "does not meet pattern at schema /properties/bindings/items/properties/metastability_params/properties/stages/pattern",
           "pointer": "/bindings/11/metastability_params/stages"
         }
       ]
@@ -22536,8 +22536,8 @@
       },
       "expected_issues": [
         {
-          "keyword": "not",
-          "message": "does not meet not at schema /properties/bindings/items/properties/metastability_params/properties/tau_0_ps/not",
+          "keyword": "pattern",
+          "message": "does not meet pattern at schema /properties/bindings/items/properties/metastability_params/properties/tau_0_ps/pattern",
           "pointer": "/bindings/11/metastability_params/tau_0_ps"
         }
       ]

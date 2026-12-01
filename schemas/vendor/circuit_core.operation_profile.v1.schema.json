@@ -58,7 +58,7 @@
         "operation_kind": {
           "type": "string",
           "maxLength": 128,
-          "pattern": "^circuit_[a-z0-9_]+\\.[a-z0-9_]+$"
+          "pattern": "^circuit_[a-z0-9_]+\\.[a-z0-9_]+(?![\\s\\S])"
         },
         "input_kinds": {
           "type": "array",
@@ -67,7 +67,7 @@
           "items": {
             "type": "string",
             "maxLength": 128,
-            "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$"
+            "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*(?![\\s\\S])"
           }
         },
         "output_kinds": {
@@ -78,7 +78,7 @@
           "items": {
             "type": "string",
             "maxLength": 128,
-            "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$"
+            "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*(?![\\s\\S])"
           }
         }
       }
@@ -98,7 +98,7 @@
     },
     "verifier_binding_id": {
       "type": "string",
-      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+      "pattern": "^[a-z][a-z0-9_-]{0,63}(?![\\s\\S])"
     },
     "no_model_implementation": {
       "oneOf": [
@@ -115,7 +115,7 @@
             },
             "tool_binding_id": {
               "type": "string",
-              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+              "pattern": "^[a-z][a-z0-9_-]{0,63}(?![\\s\\S])"
             }
           }
         },
@@ -133,7 +133,7 @@
             },
             "tool_binding_id": {
               "type": "string",
-              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+              "pattern": "^[a-z][a-z0-9_-]{0,63}(?![\\s\\S])"
             },
             "executable_specification_refs": {
               "type": "array",
@@ -193,7 +193,7 @@
         "properties": {
           "binding_id": {
             "type": "string",
-            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            "pattern": "^[a-z][a-z0-9_-]{0,63}(?![\\s\\S])"
           },
           "tool_ref": {
             "allOf": [
@@ -211,14 +211,14 @@
           },
           "version": {
             "type": "string",
-            "pattern": "^[A-Za-z0-9._~:+-]{1,128}$"
+            "pattern": "^[A-Za-z0-9._~:+-]{1,128}(?![\\s\\S])"
           },
           "spdx_licence": {
             "type": "string",
             "maxLength": 512,
-            "pattern": "^\\(*(LicenseRef-[A-Za-z0-9.-]+|[A-Za-z0-9][A-Za-z0-9.+-]*)( WITH [A-Za-z0-9][A-Za-z0-9.+-]*)?\\)*( (AND|OR) \\(*(LicenseRef-[A-Za-z0-9.-]+|[A-Za-z0-9][A-Za-z0-9.+-]*)( WITH [A-Za-z0-9][A-Za-z0-9.+-]*)?\\)*)*$",
+            "pattern": "^\\(*(LicenseRef-[A-Za-z0-9.-]+|[A-Za-z0-9][A-Za-z0-9.+-]*)( WITH [A-Za-z0-9][A-Za-z0-9.+-]*)?\\)*( (AND|OR) \\(*(LicenseRef-[A-Za-z0-9.-]+|[A-Za-z0-9][A-Za-z0-9.+-]*)( WITH [A-Za-z0-9][A-Za-z0-9.+-]*)?\\)*)*(?![\\s\\S])",
             "not": {
-              "pattern": "(^|[ (])(NOASSERTION|NONE)([ )]|$)"
+              "pattern": "(^|[ (])(NOASSERTION|NONE)([ )]|(?![\\s\\S]))"
             }
           },
           "isolation": {
@@ -243,7 +243,7 @@
               },
               "digest": {
                 "type": "string",
-                "pattern": "^sha256:[0-9a-f]{64}$"
+                "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
               }
             }
           }
@@ -258,7 +258,7 @@
         "then": {
           "properties": {
             "spdx_licence": {
-              "pattern": "^(MIT|BSD-2-Clause|BSD-3-Clause|Apache-2\\.0|Apache-2\\.0 WITH LLVM-exception|ISC|Zlib|BSL-1\\.0|PSF-2\\.0|Python-2\\.0|0BSD|Unlicense|CC0-1\\.0)( (AND|OR) (MIT|BSD-2-Clause|BSD-3-Clause|Apache-2\\.0|Apache-2\\.0 WITH LLVM-exception|ISC|Zlib|BSL-1\\.0|PSF-2\\.0|Python-2\\.0|0BSD|Unlicense|CC0-1\\.0))*$"
+              "pattern": "^(MIT|BSD-2-Clause|BSD-3-Clause|Apache-2\\.0|Apache-2\\.0 WITH LLVM-exception|ISC|Zlib|BSL-1\\.0|PSF-2\\.0|Python-2\\.0|0BSD|Unlicense|CC0-1\\.0)( (AND|OR) (MIT|BSD-2-Clause|BSD-3-Clause|Apache-2\\.0|Apache-2\\.0 WITH LLVM-exception|ISC|Zlib|BSL-1\\.0|PSF-2\\.0|Python-2\\.0|0BSD|Unlicense|CC0-1\\.0))*(?![\\s\\S])"
             }
           }
         }
@@ -368,7 +368,7 @@
           "uniqueItems": true,
           "items": {
             "type": "string",
-            "pattern": "^sha256:[0-9a-f]{64}$"
+            "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
           }
         },
         "co_mingling_decision_ref": {
@@ -506,7 +506,7 @@
       "properties": {
         "cancellation_grace_ms": {
           "type": "string",
-          "pattern": "^[1-9][0-9]{0,5}$"
+          "pattern": "^[1-9][0-9]{0,5}(?![\\s\\S])"
         }
       }
     },

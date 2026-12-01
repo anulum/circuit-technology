@@ -14898,8 +14898,8 @@
       "case_id": "refuse-trailing-lf-in-port",
       "expected_issues": [
         {
-          "keyword": "not",
-          "message": "does not meet not at schema /properties/load_and_debug_interfaces/items/properties/port/not",
+          "keyword": "pattern",
+          "message": "does not meet pattern at schema /properties/load_and_debug_interfaces/items/properties/port/pattern",
           "pointer": "/load_and_debug_interfaces/6/port"
         }
       ],
@@ -15161,8 +15161,8 @@
       "case_id": "refuse-trailing-lf-in-board-profile-id",
       "expected_issues": [
         {
-          "keyword": "not",
-          "message": "does not meet not at schema /properties/board_profile_id/not",
+          "keyword": "pattern",
+          "message": "does not meet pattern at schema /properties/board_profile_id/pattern",
           "pointer": "/board_profile_id"
         }
       ],
@@ -15424,8 +15424,8 @@
       "case_id": "refuse-trailing-lf-in-fpga-count",
       "expected_issues": [
         {
-          "keyword": "not",
-          "message": "does not meet not at schema /properties/board_module/properties/fpga_count/not",
+          "keyword": "pattern",
+          "message": "does not meet pattern at schema /properties/board_module/properties/fpga_count/pattern",
           "pointer": "/board_module/fpga_count"
         }
       ],
@@ -15687,8 +15687,8 @@
       "case_id": "refuse-trailing-lf-in-frequency",
       "expected_issues": [
         {
-          "keyword": "not",
-          "message": "does not meet not at schema /properties/clocks/items/properties/frequency_hz/not",
+          "keyword": "pattern",
+          "message": "does not meet pattern at schema /properties/clocks/items/properties/frequency_hz/pattern",
           "pointer": "/clocks/0/frequency_hz"
         }
       ],

@@ -13,7 +13,7 @@ schema and each vendor copy it may refer to, with its relative path, its SHA-256
 as its ``$id``. The offline registry holds exactly those resources under their own ``$id``, so every
 reference resolves offline and an unknown one is refused, never fetched. The vendor copies of the
 CIRCUIT-CORE envelope, entity-reference, design-view and operation-profile schemas are taken from
-CIRCUIT-CORE's main ``65b7ecf``, and the vendor copy of the EVIDENCE-MANIFEST-TOOLKIT manifest
+CIRCUIT-CORE tree ``094982f4499c``, and the vendor copy of the EVIDENCE-MANIFEST-TOOLKIT manifest
 schema is taken from the toolkit's main ``079b476``; this repository installs no runtime package.
 
 Every refusal is an authored, stable message located by an RFC 6901 pointer: a parse failure or
@@ -79,13 +79,13 @@ SCHEMA_TABLE: Final[Mapping[str, PinnedSchema]] = MappingProxyType(
     {
         "circuit_technology.technology_profile.v1": PinnedSchema(
             Path("schemas") / "circuit_technology.technology_profile.v1.schema.json",
-            "dd2ab463a38f17deb8712c251b485126535cfdd3abb97ea7430a5af5d5ec296d",
+            "d5ac1354ae24beda0d18e36e4a8cbacb8ef5f3152628ad1b0297e010e27ed720",
             (CORE_ENVELOPE_SCHEMA_ID, CORE_ENTITY_REF_SCHEMA_ID, CORE_DESIGN_VIEW_SCHEMA_ID),
             vendor=False,
         ),
         "circuit_technology.facility_readiness_record.v1": PinnedSchema(
             Path("schemas") / "circuit_technology.facility_readiness_record.v1.schema.json",
-            "119889921e7b213c88c670e940aac76764ad6430ac2071044a761bd067b0325f",
+            "cda2ac3eddb85ac3557d0153bc7c0e07ed92c34eaed96b02bf4dcda4ba663ac3",
             (
                 CORE_ENVELOPE_SCHEMA_ID,
                 CORE_ENTITY_REF_SCHEMA_ID,
@@ -95,7 +95,7 @@ SCHEMA_TABLE: Final[Mapping[str, PinnedSchema]] = MappingProxyType(
         ),
         "circuit_technology.leaf_cell_binding_map.v1": PinnedSchema(
             Path("schemas") / "circuit_technology.leaf_cell_binding_map.v1.schema.json",
-            "56c81e353fb9cd3410ed58c5182f5baa7d4e777614955222804835e005aa707b",
+            "dee5711baf7929ef1d53d212748cfd293fc3ba218ea8332755650966218da813",
             (
                 CORE_ENVELOPE_SCHEMA_ID,
                 CORE_ENTITY_REF_SCHEMA_ID,
@@ -105,7 +105,7 @@ SCHEMA_TABLE: Final[Mapping[str, PinnedSchema]] = MappingProxyType(
         ),
         "circuit_technology.prototyping_board_profile.v1": PinnedSchema(
             Path("schemas") / "circuit_technology.prototyping_board_profile.v1.schema.json",
-            "0e8384ed2fedb6ff963b88ec00e3bc7cd32ef4f1b075f2c73e69ee2e9be82c0b",
+            "aafe98ae96a66f09b463da67e20935436974d2899bef50c25c2c2f51cd857ec4",
             (
                 CORE_ENVELOPE_SCHEMA_ID,
                 CORE_ENTITY_REF_SCHEMA_ID,
@@ -115,25 +115,25 @@ SCHEMA_TABLE: Final[Mapping[str, PinnedSchema]] = MappingProxyType(
         ),
         CORE_ENVELOPE_SCHEMA_ID: PinnedSchema(
             Path("schemas") / "vendor" / "circuit_core.envelope.v1.schema.json",
-            "c98159bb2f513a0e4fbf7245e4033087671eb7d45e37306bc643c08673b02a5c",
+            "3efcf0eb63a9e5af7a4ef3d48a74065148b97a7b1be1fb7da66954bf594a1504",
             (EMT_SCHEMA_ID,),
             vendor=True,
         ),
         CORE_ENTITY_REF_SCHEMA_ID: PinnedSchema(
             Path("schemas") / "vendor" / "circuit_core.entity_reference.v1.schema.json",
-            "5124c46aec83d35a47322a5c8da0667b6a7da4205c46f35746b105d3dd789691",
+            "b17567585f5a8630d3c9a6e95f2b1dccde06456a0d42dd0e247d92b8c5e0897a",
             (),
             vendor=True,
         ),
         CORE_DESIGN_VIEW_SCHEMA_ID: PinnedSchema(
             Path("schemas") / "vendor" / "circuit_core.design_view.v1.schema.json",
-            "f50eeb5c783136cd00818c8e8259feb50d9a3194b79d1a687f93aa2e61d3219e",
+            "bfabf387a1e3333ef8d2d3d2c01318d94e74336f2bd3c1f6205f580ed56c48e5",
             (CORE_ENVELOPE_SCHEMA_ID, CORE_ENTITY_REF_SCHEMA_ID),
             vendor=True,
         ),
         CORE_OPERATION_PROFILE_SCHEMA_ID: PinnedSchema(
             Path("schemas") / "vendor" / "circuit_core.operation_profile.v1.schema.json",
-            "b3d01ad61194669b0c30907fe1c309b54644fcd19df7714d887488b56645fafd",
+            "067d00a10fa5033573b51489be0d9d10c09c365fd0da381fa61b7c80c330b78f",
             (CORE_ENVELOPE_SCHEMA_ID, CORE_ENTITY_REF_SCHEMA_ID, EMT_SCHEMA_ID),
             vendor=True,
         ),

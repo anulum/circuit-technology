@@ -88,7 +88,7 @@
       "items": {
         "type": "string",
         "maxLength": 128,
-        "pattern": "^circuit_[a-z0-9_]+\\.[a-z0-9_]+$"
+        "pattern": "^circuit_[a-z0-9_]+\\.[a-z0-9_]+(?![\\s\\S])"
       }
     },
     "pdk_collateral": {
@@ -497,7 +497,7 @@
                     "uniqueItems": true,
                     "items": {
                       "type": "string",
-                      "pattern": "^[1-9][0-9]{0,5}$"
+                      "pattern": "^[1-9][0-9]{0,5}(?![\\s\\S])"
                     }
                   },
                   "randomness_sources": {
@@ -932,21 +932,21 @@
   "$defs": {
     "token": {
       "type": "string",
-      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+      "pattern": "^[a-z][a-z0-9_-]{0,63}(?![\\s\\S])"
     },
     "nonneg_int": {
       "type": "string",
-      "pattern": "^(0|[1-9][0-9]{0,17})$"
+      "pattern": "^(0|[1-9][0-9]{0,17})(?![\\s\\S])"
     },
     "nonneg_decimal": {
       "type": "string",
-      "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,9})?$"
+      "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,9})?(?![\\s\\S])"
     },
     "positive_decimal": {
       "type": "string",
-      "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,9})?$",
+      "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,9})?(?![\\s\\S])",
       "not": {
-        "pattern": "^0(\\.0{1,9})?$"
+        "pattern": "^0(\\.0{1,9})?(?![\\s\\S])"
       }
     },
     "digest_entity_ref": {

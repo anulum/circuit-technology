@@ -50,7 +50,7 @@
     },
     "view_kind": {
       "type": "string",
-      "pattern": "^circuit_[a-z0-9_]+\\.[a-z0-9_]+$",
+      "pattern": "^circuit_[a-z0-9_]+\\.[a-z0-9_]+(?![\\s\\S])",
       "maxLength": 128
     },
     "native_format": {
@@ -63,11 +63,11 @@
       "properties": {
         "format_id": {
           "type": "string",
-          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+          "pattern": "^[a-z][a-z0-9_-]{0,63}(?![\\s\\S])"
         },
         "format_version": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9._~:-]{1,128}$"
+          "pattern": "^[A-Za-z0-9._~:-]{1,128}(?![\\s\\S])"
         }
       }
     },
@@ -94,11 +94,11 @@
         "properties": {
           "quantity": {
             "type": "string",
-            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            "pattern": "^[a-z][a-z0-9_-]{0,63}(?![\\s\\S])"
           },
           "unit": {
             "type": "string",
-            "pattern": "^[A-Za-z0-9._/^*-]{1,64}$"
+            "pattern": "^[A-Za-z0-9._/^*-]{1,64}(?![\\s\\S])"
           }
         }
       }
@@ -120,11 +120,11 @@
         "properties": {
           "block_id": {
             "type": "string",
-            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            "pattern": "^[a-z][a-z0-9_-]{0,63}(?![\\s\\S])"
           },
           "parent_block_id": {
             "type": "string",
-            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            "pattern": "^[a-z][a-z0-9_-]{0,63}(?![\\s\\S])"
           },
           "instance_name": {
             "type": "string",
@@ -152,7 +152,7 @@
               "properties": {
                 "port_id": {
                   "type": "string",
-                  "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                  "pattern": "^[a-z][a-z0-9_-]{0,63}(?![\\s\\S])"
                 },
                 "native_name": {
                   "type": "string",
@@ -170,11 +170,11 @@
                 },
                 "width": {
                   "type": "string",
-                  "pattern": "^[1-9][0-9]{0,8}$"
+                  "pattern": "^[1-9][0-9]{0,8}(?![\\s\\S])"
                 },
                 "quantity": {
                   "type": "string",
-                  "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                  "pattern": "^[a-z][a-z0-9_-]{0,63}(?![\\s\\S])"
                 }
               }
             }
@@ -401,7 +401,7 @@
         "properties": {
           "partition_id": {
             "type": "string",
-            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            "pattern": "^[a-z][a-z0-9_-]{0,63}(?![\\s\\S])"
           },
           "block_ids": {
             "type": "array",
@@ -410,7 +410,7 @@
             "uniqueItems": true,
             "items": {
               "type": "string",
-              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+              "pattern": "^[a-z][a-z0-9_-]{0,63}(?![\\s\\S])"
             }
           },
           "target": {
