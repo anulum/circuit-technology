@@ -34,6 +34,7 @@ Repository foundation and validation tooling are being prepared. There is no rel
 
 - The open Dependabot updates are adopted: the development lock moves mkdocs-material to 9.8.1, ruff to 0.17.6, types-markdown to 3.11.3.20261108 and uv to 0.13.10; the workflows pin astral-sh/setup-uv at v10.4.0 and github/codeql-action at v4.39.5; CI installs uv 0.13.10, the locked version. The dependency and workflow receipts record what moved, and every pinned digest follows the changed files.
 - The open Dependabot updates are adopted: the development lock moves mkdocs-material to 9.8.2 and types-markdown to 3.11.3.20261122. The dependency and workflow receipts record what moved, and every pinned digest follows the changed files.
+- The open Dependabot updates are adopted: the development lock moves filelock to 4.3.0 and types-markdown to 3.11.4.20261128. The move to filelock 4.3.0 fixes the open security advisories Dependabot reports for it (five medium and 25 low). The dependency and workflow receipts record what moved, and every pinned digest follows the changed files.
 
 ### Fixed
 

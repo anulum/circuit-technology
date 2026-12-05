@@ -28,7 +28,7 @@ referencing==0.37.0
 reuse==6.2.0
 ruff==0.17.6
 types-jsonschema==4.26.0.20260518
-types-Markdown==3.11.3.20261122
+types-Markdown==3.11.4.20261128
 types-PyYAML==6.0.12.20260906
 uv==0.13.10
 zizmor==1.30.1
