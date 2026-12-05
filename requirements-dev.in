@@ -15,7 +15,7 @@ cyclonedx-bom==7.5.0
 jsonschema==4.26.0
 markdown==3.11
 mkdocs==1.6.1
-mkdocs-material==9.8.1
+mkdocs-material==9.8.2
 mkdocstrings-python==2.0.9
 mypy==1.20.2
 packaging==26.3
@@ -28,7 +28,7 @@ referencing==0.37.0
 reuse==6.2.0
 ruff==0.17.6
 types-jsonschema==4.26.0.20260518
-types-Markdown==3.11.3.20261108
+types-Markdown==3.11.3.20261122
 types-PyYAML==6.0.12.20260906
 uv==0.13.10
 zizmor==1.30.1
