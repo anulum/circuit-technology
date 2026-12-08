@@ -102,8 +102,9 @@ def test_actual_api_cli_make_and_normal_docs_hook(candidate: Path) -> None:
         ["make", "docs"],
         [str(SOURCE / ".venv/bin/pre-commit"), "run", "docs", "--all-files"],
     ]:
+        # A whole-site build; the limit guards against a hang, not build speed.
         actual = subprocess.run(
-            cmd, cwd=SOURCE, capture_output=True, text=True, timeout=30, check=False
+            cmd, cwd=SOURCE, capture_output=True, text=True, timeout=120, check=False
         )
         assert actual.returncode == 0, actual.stdout + actual.stderr
 
@@ -573,8 +574,51 @@ def test_changed_root_policy_requires_a_fresh_native_build(candidate: Path) -> N
     path = candidate / "GOVERNANCE.md"
     path.write_text(path.read_text() + "\n## Review ownership\n\nRetain source responsibility.\n")
     assert {"rendered_headings_differ", "rendered_text_differs"} <= _codes(candidate)[1]
+    # A whole-site build; the limit guards against a hang, not build speed.
     built = subprocess.run(
-        ["make", "docs"], cwd=candidate, capture_output=True, text=True, timeout=30, check=False
+        ["make", "docs"], cwd=candidate, capture_output=True, text=True, timeout=120, check=False
     )
     assert built.returncode == 0, built.stdout + built.stderr
     assert _codes(candidate) == (0, set())
+
+
+SPONSOR_IMAGE = (
+    "https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa"
+    "?logo=githubsponsors&logoColor=white"
+)
+COFFEE_IMAGE = (
+    "https://img.shields.io/badge/Buy%20Me%20a%20Coffee-anulum-ffdd00"
+    "?logo=buymeacoffee&logoColor=black"
+)
+LICENCE_IMAGE = "https://img.shields.io/badge/License-AGPL_v3-blue.svg"
+SUPPORT_BADGES = (
+    "[![Sponsor](" + SPONSOR_IMAGE + ")](https://github.com/sponsors/anulum)",
+    "[![Buy Me a Coffee](" + COFFEE_IMAGE + ")](https://buymeacoffee.com/anulum)",
+    "[![License: AGPL v3](" + LICENCE_IMAGE + ")](https://www.gnu.org/licenses/agpl-3.0)",
+)
+
+
+@pytest.mark.parametrize("badge", SUPPORT_BADGES)
+def test_exact_support_badges_are_accepted(candidate: Path, badge: str) -> None:
+    """Accept the three static support badges whose targets are live destinations."""
+    path = candidate / "README.md"
+    path.write_text(path.read_text() + "\n\n" + badge + "\n")
+    assert _codes(candidate) == (0, set())
+
+
+@pytest.mark.parametrize(
+    "image",
+    [
+        LICENCE_IMAGE + "x",
+        "https://img.shields.io/badge/License-MIT-blue.svg",
+        SPONSOR_IMAGE + "&x=1",
+        COFFEE_IMAGE.replace("anulum", "other"),
+        "https://img.shields.io/badge/coverage-100%25-green",
+    ],
+)
+def test_other_shields_images_stay_refused(candidate: Path, image: str) -> None:
+    """Refuse every shields image other than the three exact support badges."""
+    path = candidate / "README.md"
+    badge = "[![badge](" + image + ")](https://example.invalid/)"
+    path.write_text(path.read_text() + "\n\n" + badge + "\n")
+    assert "unsupported_publication_claim" in _codes(candidate)[1]

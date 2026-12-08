@@ -1,0 +1,48 @@
+<!--
+SPDX-License-Identifier: AGPL-3.0-or-later
+Commercial license available
+© Concepts 1996–2026 Miroslav Šotek. All rights reserved.
+© Code 2020–2026 Miroslav Šotek. All rights reserved.
+ORCID: 0009-0009-3560-0851
+Contact: www.anulum.li | protoscience@anulum.li
+CIRCUIT-TECHNOLOGY — engineering practices
+-->
+<!-- tier0v2:hand-written pending-regeneration -->
+
+# Engineering practices
+
+**Repository:** Circuit Technology. **Written:** 2026-12-08, by hand from measured facts, as the rights holder decided on 2026-12-06
+(decision record sha256:6c2bcf36491ad424836860706d2c30f301b1649e7bbd8d1c423e87b103527cf0); it will be replaced by a generated document that reads the configuration and the CI results. Status is `implements`
+(the practice runs, with the evidence named) or `planned`, with the condition that brings it in. Repository-level practices
+are introduced in waves; practices that need runtime code, a package or a release arrive with them.
+
+| Area | Practice | Status | Evidence |
+|---|---|---|---|
+| Correctness | Static typing: mypy in strict mode over the tooling and the tests | implements | `make ci` (preflight check `mypy`) |
+| Correctness | Linting and formatting: Ruff | implements | preflight checks `ruff` and `format` |
+| Correctness | Tests of every repository control through real entry points | implements | `tests/`, `make test-ci` |
+| Correctness | Statement and branch coverage gated at 100 % | implements | `pyproject.toml` (`fail_under = 100`), `make test-ci` |
+| Correctness | Mutation testing | planned | with the first runtime code |
+| Correctness | Property-based testing | planned | with the first runtime code |
+| Correctness | Fuzzing | planned | with the first runtime code that reads external input |
+| Correctness | Benchmarks with tracked results | planned | with the first runtime code |
+| Security | Code scanning: CodeQL on every push | implements | `.github/workflows/codeql.yml` |
+| Security | Static security analysis: Bandit | implements | `make source-audit` in the security audit workflow |
+| Security | Secret scanning: Gitleaks | implements | `make source-audit` in the security audit workflow |
+| Security | Dependency advisories: pip-audit over every lock; Dependabot | implements | `make dependency-audits`, `.github/dependabot.yml` |
+| Security | Hash-pinned dependency locks | implements | `requirements-*.txt` installed with `--require-hashes` |
+| Security | Software bill of materials (CycloneDX) | implements | `make sbom` |
+| Security | Signed releases and build provenance | planned | with the first release |
+| Security | Signed commits | planned | when the signing keys are issued |
+| Security | Hardened CI runners, OSV vulnerability scanning and dependency review of changes | planned | repository-level; introduced in the current practice waves |
+| Security | Published OpenSSF Scorecard results | planned | repository-level; introduced in the current practice waves |
+| Reproducibility | Pinned toolchain and locked environments, rebuilt as in CI | implements | `workflow-provenance.json`, `dependency-provenance.json` |
+| Reproducibility | Byte-identical rebuilds of distributions | planned | with the first distribution |
+| Reproducibility | Reproducible development environment (dev container) | planned | repository-level; introduced in the current practice waves |
+| Review and process | Independent review of every change before it lands | implements | review records kept by the maintainers |
+| Review and process | Pre-commit hooks | implements | `.pre-commit-config.yaml` |
+| Review and process | Licence and copyright on every file (REUSE) | implements | preflight check `reuse` |
+| Documentation | Documentation site built with link and content checks | implements | `make docs` |
+| Documentation | Changelog with an `[Unreleased]` section | implements | [CHANGELOG.md](CHANGELOG.md) |
+| Documentation | Citation metadata | implements | [CITATION.cff](CITATION.cff) |
+| Process | OpenSSF Best Practices criteria | implements | [project 17592](https://www.bestpractices.dev/projects/17592), passing level |

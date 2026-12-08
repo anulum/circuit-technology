@@ -21,6 +21,7 @@ hooks:
   - tools/documentation_hooks.py
 nav:
   - Overview: index.md
+  - Group and project map: ecosystem.md
   - Architecture: ARCHITECTURE.md
   - Validation tooling: validation-tooling.md
   - Data and authority boundaries: THREAT_MODEL.md
