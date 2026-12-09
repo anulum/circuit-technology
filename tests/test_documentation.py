@@ -23,6 +23,7 @@ from check_documentation import main, validate_documentation
 from repository_policy import PUBLIC_PATHS
 
 SOURCE = Path(__file__).resolve().parents[1]
+ARCHIVE_DOI = "10.5281/zenodo.24984838"
 
 
 @pytest.fixture
@@ -622,3 +623,17 @@ def test_other_shields_images_stay_refused(candidate: Path, image: str) -> None:
     badge = "[![badge](" + image + ")](https://example.invalid/)"
     path.write_text(path.read_text() + "\n\n" + badge + "\n")
     assert "unsupported_publication_claim" in _codes(candidate)[1]
+
+
+@pytest.mark.parametrize(
+    "doi,refused",
+    [(ARCHIVE_DOI, False), (ARCHIVE_DOI + "0", True), ("10.5281/zenodo.1", True)],
+    ids=["archive", "longer", "other"],
+)
+def test_only_the_archived_release_doi_is_a_supported_claim(
+    candidate: Path, doi: str, refused: bool
+) -> None:
+    """Accept the concept DOI of the archived release and refuse every other DOI."""
+    path = candidate / "README.md"
+    path.write_text(path.read_text() + "\n\n[Archive](https://doi.org/" + doi + ")\n")
+    assert ("unsupported_publication_claim" in _codes(candidate)[1]) is refused

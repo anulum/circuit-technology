@@ -20,6 +20,7 @@ CIRCUIT-TECHNOLOGY — repository foundation
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
 [![REUSE status](https://api.reuse.software/badge/github.com/anulum/circuit-technology)](https://api.reuse.software/info/github.com/anulum/circuit-technology)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17592/badge)](https://www.bestpractices.dev/projects/17592)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24984838.svg)](https://doi.org/10.5281/zenodo.24984838)
 
 Circuit Technology is being built as the single repository that holds semiconductor process technology profiles, four-class leaf-cell bindings, prototyping board profiles, target descriptor semantics and laboratory or cleanroom facility readiness records. No physical prototyping board is present yet. This checkout contains repository validation tooling and documentation only. Full foundation qualification is in progress. There is no installed technology-profile package, leaf-cell binder, board-profile loader or qualified facility record.
 
@@ -89,7 +90,7 @@ Every future domain artefact will carry the platform's common provenance envelop
 Read [Architecture](ARCHITECTURE.md), [support](SUPPORT.md), [security reporting](SECURITY.md) and [citation metadata](CITATION.cff).
 
 **Not claimed:**
-- a hosted service, released package or DOI;
+- a hosted service or released package;
 - a performed simulation, hardware measurement or sign-off verdict.
 
 ## Licence
