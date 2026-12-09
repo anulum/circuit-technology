@@ -20,18 +20,18 @@
     },
     {
       "repo": "astral-sh/setup-uv",
-      "selected_tag": "v10.4.0",
-      "commit": "1db35dd8eee11c5894872e0b383ae6c406cf738d",
+      "selected_tag": "v10.4.2",
+      "commit": "36300bab3f61b84e19f32b6bd26b7897f3c7e951",
       "action_path": "action.yml",
-      "action_sha256": "19a6a5262318d8cb18cc75c53f319a53c54101e9ff77639fb60de4f466be6c12",
+      "action_sha256": "7f1f55cc9f6051584ac028fa01e8ca9d8d043fe8bab5b12ace244edb334a7f7f",
       "licence": {
         "path": "LICENSE",
         "spdx_id": "MIT",
         "sha256": "933c6b13611b145de8fc8016281b2733e4a38c66f431de5bf48ed89b42af164b",
         "bytes": 1083
       },
-      "source_url": "https://github.com/astral-sh/setup-uv/tree/1db35dd8eee11c5894872e0b383ae6c406cf738d",
-      "action_bytes": 5104
+      "source_url": "https://github.com/astral-sh/setup-uv/tree/36300bab3f61b84e19f32b6bd26b7897f3c7e951",
+      "action_bytes": 5107
     },
     {
       "repo": "github/codeql-action",
