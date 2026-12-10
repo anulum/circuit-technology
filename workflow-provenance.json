@@ -66,6 +66,36 @@
       "source_url": "https://github.com/ossf/scorecard-action/tree/fa7117db83c52d787ae5a89f350999701505d78e",
       "transitive_image_tag": "ghcr.io/ossf/scorecard-action:v2.5.0",
       "transitive_image_digest_qualified": false
+    },
+    {
+      "repo": "actions/upload-pages-artifact",
+      "selected_tag": "v5.0.0",
+      "commit": "fc324d3547104276b827a68afc52ff2a11cc49c9",
+      "action_path": "action.yml",
+      "action_sha256": "f84e759011e0c497e696f5bce4ebb5fbe9bbdc5aea309b73795283fa139c1558",
+      "licence": {
+        "path": "LICENSE",
+        "spdx_id": "MIT",
+        "sha256": "b1bb6c1d76d90892ac4a9d1cca6380316df22671560c6cf4a5e298dcfa26bb4d",
+        "bytes": 1069
+      },
+      "source_url": "https://github.com/actions/upload-pages-artifact/tree/fc324d3547104276b827a68afc52ff2a11cc49c9",
+      "action_bytes": 2895
+    },
+    {
+      "repo": "actions/deploy-pages",
+      "selected_tag": "v5.0.1",
+      "commit": "368f82528645a54fb793d4d04e342629a3f51346",
+      "action_path": "action.yml",
+      "action_sha256": "64c44539fba53559a157b5de16c01d3ab91dbc999c1b98b5c0b2fc3528d5d059",
+      "licence": {
+        "path": "LICENSE",
+        "spdx_id": "MIT",
+        "sha256": "741d1031b351a6dc8421130e3282456afe884068596134683fd5e5f8188363ee",
+        "bytes": 1069
+      },
+      "source_url": "https://github.com/actions/deploy-pages/tree/368f82528645a54fb793d4d04e342629a3f51346",
+      "action_bytes": 1244
     }
   ],
   "codeql_bundle": {
@@ -101,7 +131,8 @@
     "Hosted ubuntu-24.04 image and runner service are maintained externally; no hosted run is qualified.",
     "Official setup-uv action uses service/cache resolution; exact release checksum and package locks remain mandatory.",
     "CodeQL and Scorecard service settings and real hosted executions remain unqualified.",
-    "Local CPython 3.13.16 uses the separately recorded original source observation. Updated uv selects a newer standalone build of that same version for a fresh bootstrap; neither runtime byte equivalence nor hosted execution is qualified."
+    "Local CPython 3.13.16 uses the separately recorded original source observation. Updated uv selects a newer standalone build of that same version for a fresh bootstrap; neither runtime byte equivalence nor hosted execution is qualified.",
+    "GitHub Pages service settings (workflow build type, the github-pages environment) are maintained externally; the upload-pages-artifact composite action runs its own pinned actions/upload-artifact v7.0.0 (bbbca2ddaa5d8feaa63e36b76fdaad77386f024f)."
   ],
   "workflow_definitions_prepared": true,
   "complete_pipeline_wiring_qualified": false,

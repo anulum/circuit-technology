@@ -12,7 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-PROVENANCE_SHA256 = "4fd328dafe4594106d6414616699c9634207eb671338a0ba9ecf364fefc31934"
+PROVENANCE_SHA256 = "7f51c5e15021371a7f9055d6a7ec329fcd7128f73b68036ab39be8bf611e325a"
 ROLES = {
     "ci.yml": "correctness",
     "pre-commit.yml": "hook-parity",
@@ -26,6 +26,23 @@ CHECKOUT = "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
 SETUP_UV = "astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951"
 CODEQL_INIT = "github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934"
 CODEQL_ANALYZE = "github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934"
+UPLOAD_PAGES = "actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9"
+DEPLOY_PAGES = "actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346"
+PAGES_JOB: dict[str, object] = {
+    "name": "Publish the validated documentation",
+    "if": "github.event_name == 'push' && github.ref == 'refs/heads/main'",
+    "needs": ["validation"],
+    "runs-on": "ubuntu-24.04",
+    "timeout-minutes": 10,
+    "permissions": {"pages": "write", "id-token": "write"},
+    "environment": {
+        "name": "github-pages",
+        "url": "$" + "{{ steps.deployment.outputs.page_url }}",
+    },
+    "steps": [
+        {"name": "Deploy the validated documentation", "id": "deployment", "uses": DEPLOY_PAGES}
+    ],
+}
 SCORECARD = (
     "docker://ghcr.io/ossf/scorecard-action@sha256:"
     "1e1481c65fc2407d3fd6ab18a23c741eb4d1c0d9359ebafc4b3ab13aa61d8627"
@@ -66,7 +83,7 @@ APPROVED_OPERATIONS: dict[str, list[tuple[str, str]]] = {
         ("uses", "github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934"),
         ("uses", "github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934"),
     ],
-    "docs.yml": [*BASE_OPERATIONS, ("run", "make docs")],
+    "docs.yml": [*BASE_OPERATIONS, ("run", "make docs"), ("uses", UPLOAD_PAGES)],
     "pre-commit.yml": [*BASE_OPERATIONS, ("run", "make native-tools"), ("run", "make hook-check")],
     "sbom.yml": [*BASE_OPERATIONS, ("run", "make native-tools"), ("run", "make sbom")],
     "scorecard.yml": [
@@ -160,6 +177,8 @@ def _action_valid(action: str, inputs: object) -> bool:
             }
             and inputs.get("enable-cache") is True
         )
+    if action == UPLOAD_PAGES:
+        return inputs == {"path": ".tool-cache/site", "retention-days": 7}
     if action == CODEQL_INIT:
         return inputs == {
             "languages": "python",
@@ -179,6 +198,26 @@ def _action_valid(action: str, inputs: object) -> bool:
             "threads": 2,
         }
     return False
+
+
+def check_pages_job(name: str, job: object) -> list[WorkflowIssue]:
+    """Admit the one documentation deployment job, exactly as selected.
+
+    Parameters
+    ----------
+    name : str
+        Trusted repository-relative required workflow name.
+    job : object
+        Received YAML job object named ``pages``.
+
+    Returns
+    -------
+    list of WorkflowIssue
+        Empty only for the exact Pages deployment job of the documentation workflow.
+    """
+    if name != ".github/workflows/docs.yml" or job != PAGES_JOB:
+        return [WorkflowIssue(name, "pages_deployment_not_selected")]
+    return []
 
 
 def check_job_policy(name: str, job: object, *, aggregate: bool) -> list[WorkflowIssue]:

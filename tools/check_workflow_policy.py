@@ -24,6 +24,7 @@ from workflow_rules import (
     WorkflowIssue,
     WorkflowReport,
     check_job_policy,
+    check_pages_job,
 )
 from workflow_yaml import load_workflow_yaml
 
@@ -43,7 +44,7 @@ def _read(root: Path, name: str) -> bytes | WorkflowIssue:
 
 
 def validate_workflow_policy(root: Path) -> WorkflowReport:
-    """Inspect the seven required source-selected read-only workflow definitions.
+    """Inspect the seven required source-selected workflow definitions and their one Pages job.
 
     Parameters
     ----------
@@ -130,11 +131,16 @@ def validate_workflow_policy(root: Path) -> WorkflowReport:
         if not isinstance(jobs, dict):
             reasons.append(WorkflowIssue(name, "jobs_not_object"))
             continue
-        expected_jobs = {"validation", "gate"} if filename == "ci.yml" else {"validation"}
+        expected_jobs = {"ci.yml": {"validation", "gate"}, "docs.yml": {"validation", "pages"}}.get(
+            filename, {"validation"}
+        )
         if set(jobs) != expected_jobs:
             reasons.append(WorkflowIssue(name, "job_set_not_classified"))
         for job_id, job in jobs.items():
-            reasons.extend(check_job_policy(name, job, aggregate=job_id == "gate"))
+            if filename == "docs.yml" and job_id == "pages":
+                reasons.extend(check_pages_job(name, job))
+            else:
+                reasons.extend(check_job_policy(name, job, aggregate=job_id == "gate"))
     excluded = {
         ".git",
         ".venv",

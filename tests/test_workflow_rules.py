@@ -255,3 +255,103 @@ def test_source_build_constraints_cannot_be_omitted_or_replaced(replacement: str
     assert "operation_sequence_not_selected" in {
         x.code for x in check_job_policy(".github/workflows/ci.yml", job, aggregate=False)
     }
+
+
+def _pages_job() -> dict[str, object]:
+    document = yaml.safe_load((ROOT / ".github/workflows/docs.yml").read_text())
+    job: dict[str, object] = document["jobs"]["pages"]
+    return job
+
+
+def _pages_codes(name: str, job: object) -> list[str]:
+    from workflow_rules import check_pages_job
+
+    return [x.code for x in check_pages_job(name, job)]
+
+
+def test_actual_documentation_deployment_is_the_one_admitted_writing_job() -> None:
+    """Admit the real Pages job only in the documentation workflow, with its exact authority."""
+    assert _pages_codes(".github/workflows/docs.yml", _pages_job()) == []
+    for other in ("ci.yml", "sbom.yml", "security-audit.yml"):
+        assert _pages_codes(".github/workflows/" + other, _pages_job()) == [
+            "pages_deployment_not_selected"
+        ]
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("permissions", {"pages": "write", "id-token": "write", "contents": "write"}),
+        ("permissions", {"pages": "write"}),
+        ("permissions", "write-all"),
+        ("environment", {"name": "production", "url": "https://example.invalid/"}),
+        ("environment", "github-pages"),
+        ("if", "always()"),
+        ("if", "github.ref == 'refs/heads/main'"),
+        ("needs", []),
+        ("runs-on", "self-hosted"),
+        ("timeout-minutes", 360),
+        ("continue-on-error", True),
+        ("env", {"CI_JOB_CLASS": "documentation"}),
+    ],
+)
+def test_documentation_deployment_authority_trigger_and_runner_cannot_drift(
+    field: str, value: object
+) -> None:
+    """Refuse each changed permission, environment, trigger, dependency or runner of the real job."""
+    job = _pages_job()
+    assert _pages_codes(".github/workflows/docs.yml", job) == []
+    job[field] = value
+    assert _pages_codes(".github/workflows/docs.yml", job) == ["pages_deployment_not_selected"]
+
+
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [
+        ("uses", "actions/deploy-pages@" + "0" * 40),
+        ("uses", "actions/deploy-pages@v5"),
+        ("with", {"token": "replacement"}),
+        ("run", "make docs"),
+    ],
+)
+def test_documentation_deployment_action_pin_and_inputs_cannot_drift(
+    key: str, value: object
+) -> None:
+    """Refuse another deployment action, a moving tag, received inputs or a repository command."""
+    job = _pages_job()
+    assert _pages_codes(".github/workflows/docs.yml", job) == []
+    steps = job["steps"]
+    assert isinstance(steps, list)
+    steps[0][key] = value
+    assert _pages_codes(".github/workflows/docs.yml", job) == ["pages_deployment_not_selected"]
+    job = _pages_job()
+    steps = job["steps"]
+    assert isinstance(steps, list)
+    validation_steps = _job("docs.yml")["steps"]
+    assert isinstance(validation_steps, list)
+    steps.insert(0, copy.deepcopy(validation_steps[0]))
+    assert _pages_codes(".github/workflows/docs.yml", job) == ["pages_deployment_not_selected"]
+
+
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [
+        ("path", "."),
+        ("retention-days", 90),
+        ("include-hidden-files", True),
+        ("name", "replacement"),
+    ],
+)
+def test_documentation_upload_retains_only_the_built_site(key: str, value: object) -> None:
+    """Upload exactly the built site for seven days from the read-only validation job."""
+    job = _job("docs.yml")
+    assert check_job_policy(".github/workflows/docs.yml", job, aggregate=False) == []
+    assert job.get("permissions", {"contents": "read"}) == {"contents": "read"}
+    steps = job["steps"]
+    assert isinstance(steps, list)
+    upload = steps[-1]
+    assert upload["uses"].startswith("actions/upload-pages-artifact@")
+    upload["with"][key] = value
+    assert "action_or_inputs_not_selected" in {
+        x.code for x in check_job_policy(".github/workflows/docs.yml", job, aggregate=False)
+    }

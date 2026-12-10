@@ -62,3 +62,25 @@ jobs:
         uv pip sync --require-hashes --build-constraints requirements-dev.txt --python .venv/bin/python requirements-dev.txt
     - name: Build the real documentation
       run: make docs
+    - name: Retain the built documentation for Pages
+      uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
+      with:
+        path: .tool-cache/site
+        retention-days: 7
+  pages:
+    name: Publish the validated documentation
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs:
+    - validation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write # deploy the validated documentation to GitHub Pages
+      id-token: write # bind the deployment to this repository and revision
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+    - name: Deploy the validated documentation
+      id: deployment
+      uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346

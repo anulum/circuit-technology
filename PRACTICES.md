@@ -42,7 +42,7 @@ are introduced in waves; practices that need runtime code, a package or a releas
 | Review and process | Independent review of every change before it lands | implements | review records kept by the maintainers |
 | Review and process | Pre-commit hooks | implements | `.pre-commit-config.yaml` |
 | Review and process | Licence and copyright on every file (REUSE) | implements | preflight check `reuse` |
-| Documentation | Documentation site built with link and content checks | implements | `make docs` |
+| Documentation | Documentation site built with link and content checks, published on GitHub Pages | implements | `make docs`; the `pages` job of `.github/workflows/docs.yml` |
 | Documentation | Changelog with an `[Unreleased]` section | implements | [CHANGELOG.md](CHANGELOG.md) |
 | Documentation | Citation metadata | implements | [CITATION.cff](CITATION.cff) |
 | Process | OpenSSF Best Practices criteria | implements | [project 17592](https://www.bestpractices.dev/projects/17592), passing level |

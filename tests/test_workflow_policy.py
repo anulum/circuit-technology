@@ -272,3 +272,32 @@ def test_selected_workflow_receipt_states_the_repository_lifecycle() -> None:
     receipt = json.loads((ROOT / "workflow-provenance.json").read_text(encoding="utf-8"))
     assert receipt["repository_name"] == REPOSITORY_NAME
     assert receipt["lifecycle"] == LIFECYCLE
+
+
+def test_documentation_deployment_is_admitted_only_as_the_docs_pages_job(candidate: Path) -> None:
+    """Require the real Pages job in docs.yml and refuse a second, moved or missing deployment."""
+    assert _api(candidate, 0) == []
+    docs = candidate / ".github/workflows/docs.yml"
+    original = docs.read_bytes()
+    document = yaml.safe_load(original)
+    document["jobs"]["publish"] = copy.deepcopy(document["jobs"]["pages"])
+    docs.write_text(yaml.safe_dump(document, sort_keys=False))
+    assert {"path": ".github/workflows/docs.yml", "code": "job_set_not_classified"} in _api(
+        candidate, 2
+    )
+    del document["jobs"]["publish"], document["jobs"]["pages"]
+    docs.write_text(yaml.safe_dump(document, sort_keys=False))
+    assert {"path": ".github/workflows/docs.yml", "code": "job_set_not_classified"} in _api(
+        candidate, 2
+    )
+    docs.write_bytes(original)
+    sbom = candidate / ".github/workflows/sbom.yml"
+    other = yaml.safe_load(sbom.read_text())
+    other["jobs"]["pages"] = copy.deepcopy(yaml.safe_load(original)["jobs"]["pages"])
+    sbom.write_text(yaml.safe_dump(other, sort_keys=False))
+    reasons = _api(candidate, 2)
+    assert {"path": ".github/workflows/sbom.yml", "code": "job_set_not_classified"} in reasons
+    assert {
+        "path": ".github/workflows/sbom.yml",
+        "code": "job_permissions_not_read_only",
+    } in reasons
