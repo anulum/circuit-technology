@@ -41,6 +41,7 @@ Repository foundation and validation tooling are being prepared. There is no rel
 - The source release v0.1.0 is archived on Zenodo. The README shows its DOI (10.5281/zenodo.24984838, all versions), `CITATION.cff` carries the version, the release date and both DOIs, and `COMPLIANCE.md` marks Semantic Versioning as implemented. The documentation policy accepts this one DOI and still refuses every other.
 - The open Dependabot updates are adopted: the development lock moves packaging to 26.4, pytest to 9.2.0, pyyaml to 6.0.4, types-pyyaml to 6.0.12.20261122 and zizmor to 1.33.1; the workflows pin astral-sh/setup-uv at v10.4.2. The dependency and workflow receipts record what moved, and every pinned digest follows the changed files.
 - The open Dependabot updates are adopted: the development lock moves types-pyyaml to 6.0.12.20261206. The dependency receipt records what moved, and every pinned digest follows the changed files.
+- `codemeta.json` describes the repository in the CodeMeta vocabulary: name, version, DOI, licence, author, repository and keywords, read from `CITATION.cff`, `.zenodo.json` and `repository-domain.json`. A test fails when the files disagree, and the repository policy requires the file and its licence sidecar.
 
 ### Fixed
 

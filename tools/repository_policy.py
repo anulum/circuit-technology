@@ -39,6 +39,8 @@ REQUIRED_PATHS = frozenset(
         "ARCHITECTURE.md",
         "CHANGELOG.md",
         "CITATION.cff",
+        "codemeta.json",
+        "codemeta.json.license",
         "CODE_OF_CONDUCT.md",
         "CONTRIBUTING.md",
         "CONTRIBUTORS.md",

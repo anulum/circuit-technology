@@ -356,3 +356,33 @@ def test_invalid_root_name_is_reported_by_api_and_cli(value: str) -> None:
     output = io.StringIO()
     assert main(["--root", value, "--json"], output=output) == 4
     assert json.loads(output.getvalue())["status"] == "invalid"
+
+
+def _citation_fields(text: str) -> dict[str, str]:
+    """Return the top-level scalar fields and the author's ORCID of a CITATION.cff."""
+    fields: dict[str, str] = {}
+    for line in text.splitlines():
+        if line and not line.startswith((" ", "#", "-")) and ":" in line:
+            key, _, value = line.partition(":")
+            fields[key.strip()] = value.strip()
+        elif line.strip().startswith("orcid:"):
+            fields["orcid"] = line.split(":", 1)[1].strip()
+    return fields
+
+
+def test_codemeta_states_what_the_citation_and_archive_metadata_state() -> None:
+    """codemeta.json repeats the citation, archive and remote metadata and cannot drift from them."""
+    codemeta = json.loads((ROOT / "codemeta.json").read_text(encoding="utf-8"))
+    citation = _citation_fields((ROOT / "CITATION.cff").read_text(encoding="utf-8"))
+    zenodo = json.loads((ROOT / ".zenodo.json").read_text(encoding="utf-8"))
+    domain = json.loads((ROOT / "repository-domain.json").read_text(encoding="utf-8"))
+    assert codemeta["@context"] == "https://doi.org/10.5063/schema/codemeta-2.0"
+    assert codemeta["@type"] == "SoftwareSourceCode"
+    assert codemeta["name"] == citation["title"]
+    assert codemeta["version"] == citation["version"]
+    assert codemeta["identifier"] == "https://doi.org/" + citation["doi"]
+    assert codemeta["license"] == "https://spdx.org/licenses/" + citation["license"]
+    assert [author["@id"] for author in codemeta["author"]] == [citation["orcid"]]
+    assert codemeta["codeRepository"] == domain["public_remote"]
+    assert codemeta["description"] == zenodo["description"]
+    assert codemeta["keywords"] == zenodo["keywords"]
