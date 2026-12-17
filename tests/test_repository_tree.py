@@ -47,6 +47,13 @@ def test_required_kind_and_missing_path_refuse(candidate: Path) -> None:
     assert ("tools/preflight.py", "required_path_wrong_kind") in codes
 
 
+def test_missing_maintainers_document_refuses(candidate: Path) -> None:
+    """Refuse a checkout that does not name its maintainers and bus factor."""
+    (candidate / "MAINTAINERS.md").unlink(missing_ok=True)
+    codes = {(x.path, x.code) for x in inspect_repository_tree(candidate)}
+    assert ("MAINTAINERS.md", "required_path_unavailable") in codes
+
+
 def test_actual_ignored_private_docs_and_cache_are_outside_cohort(candidate: Path) -> None:
     """Permit retained private docs/cache contents without inspecting their bytes."""
     for name in ("docs/internal/state.md", ".tool-cache/native/data.bin"):

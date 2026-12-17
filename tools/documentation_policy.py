@@ -32,6 +32,7 @@ ROOT_DOCUMENTS = frozenset(
         "CONTRIBUTING.md",
         "CONTRIBUTORS.md",
         "GOVERNANCE.md",
+        "MAINTAINERS.md",
         "NOTICE.md",
         "PRACTICES.md",
         "README.md",
