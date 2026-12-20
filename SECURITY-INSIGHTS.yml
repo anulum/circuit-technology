@@ -1,0 +1,91 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Commercial license available
+# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
+# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# ORCID: 0009-0009-3560-0851
+# Contact: www.anulum.li | protoscience@anulum.li
+# CIRCUIT-TECHNOLOGY — security insights
+header:
+  schema-version: 2.2.0
+  last-updated: "2026-12-20"
+  last-reviewed: "2026-12-20"
+  url: https://raw.githubusercontent.com/anulum/circuit-technology/main/SECURITY-INSIGHTS.yml
+  comment: "Security metadata of CIRCUIT-TECHNOLOGY in the OpenSSF Security Insights 2.2.0 form. Each link names a file of this repository; each listed tool runs where its integration flags say."
+
+project:
+  name: "CIRCUIT-TECHNOLOGY"
+  homepage: https://github.com/anulum/circuit-technology
+  roadmap: https://github.com/anulum/circuit-technology/blob/main/ROADMAP.md
+  administrators:
+    - name: "Miroslav Šotek"
+      affiliation: "Anulum Institute"
+      email: protoscience@anulum.li
+      social: https://github.com/anulum
+      primary: true
+  repositories:
+    - name: "CIRCUIT-TECHNOLOGY"
+      url: https://github.com/anulum/circuit-technology
+      comment: "Architecture-only repository validation tooling and design for process technology profiles, leaf-cell bindings, prototyping board profiles and facility readiness: technology profiles with pinned errata, four-class leaf-cell binding maps, board profiles and laboratory facility readiness records. No technology-profile package, leaf-cell binder, board-profile loader or registered record format is released."
+  vulnerability-reporting:
+    reports-accepted: true
+    bug-bounty-available: false
+    contact:
+      name: "Miroslav Šotek"
+      email: protoscience@anulum.li
+      primary: true
+    policy: https://github.com/anulum/circuit-technology/blob/main/SECURITY.md
+    comment: "Report privately by e-mail to the contact, as SECURITY.md describes."
+  documentation:
+    code-of-conduct: https://github.com/anulum/circuit-technology/blob/main/CODE_OF_CONDUCT.md
+    support-policy: https://github.com/anulum/circuit-technology/blob/main/SUPPORT.md
+
+repository:
+  url: https://github.com/anulum/circuit-technology
+  status: WIP
+  accepts-change-request: true
+  accepts-automated-change-request: true
+  core-team:
+    - name: "Miroslav Šotek"
+      affiliation: "Anulum Institute"
+      email: protoscience@anulum.li
+      social: https://github.com/anulum
+      primary: true
+  license:
+    url: https://github.com/anulum/circuit-technology/blob/main/LICENSE
+    expression: AGPL-3.0-or-later
+  documentation:
+    contributing-guide: https://github.com/anulum/circuit-technology/blob/main/CONTRIBUTING.md
+    governance: https://github.com/anulum/circuit-technology/blob/main/GOVERNANCE.md
+    security-policy: https://github.com/anulum/circuit-technology/blob/main/SECURITY.md
+  release:
+    automated-pipeline: false
+    distribution-points:
+      - uri: https://github.com/anulum/circuit-technology/releases
+        comment: "Source archive of each tagged version, archived by Zenodo under DOI 10.5281/zenodo.24984838."
+    changelog: https://github.com/anulum/circuit-technology/blob/main/CHANGELOG.md
+    license:
+      url: https://github.com/anulum/circuit-technology/blob/main/LICENSE
+      expression: AGPL-3.0-or-later
+  security:
+    assessments:
+      self:
+        comment: "No security self-assessment is published yet."
+    tools:
+      - name: "CodeQL"
+        type: SAST
+        rulesets: ["default"]
+        integration:
+          adhoc: false
+          ci: true
+          release: false
+        results: {}
+        comment: "Run by the workflow file(s) codeql.yml."
+      - name: "OpenSSF Scorecard"
+        type: other
+        rulesets: ["default"]
+        integration:
+          adhoc: false
+          ci: true
+          release: false
+        results: {}
+        comment: "Run by the workflow file(s) scorecard.yml."

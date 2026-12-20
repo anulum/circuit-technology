@@ -118,3 +118,10 @@ def test_invalid_name_and_nonregular_source_are_refused(candidate: Path) -> None
 def test_invalid_root_is_not_traversed() -> None:
     """Reject NUL before listing a repository."""
     assert inspect_repository_tree(Path("bad\0root"))[0].exit_code == 4
+
+
+def test_missing_security_insights_is_refused(candidate: Path) -> None:
+    """Refuse a checkout without its OpenSSF Security Insights document."""
+    (candidate / "SECURITY-INSIGHTS.yml").unlink(missing_ok=True)
+    codes = {(x.path, x.code) for x in inspect_repository_tree(candidate)}
+    assert ("SECURITY-INSIGHTS.yml", "required_path_unavailable") in codes
