@@ -35,9 +35,9 @@
     },
     {
       "repo": "github/codeql-action",
-      "selected_tag": "v4.39.5",
-      "annotated_tag": "e274593ecfcbcdc39c8f034978d84614cebcb71d",
-      "commit": "915412ff23e8b7659517e607487dbeae018f2934",
+      "selected_tag": "v4.39.7",
+      "annotated_tag": "faf3e3d1797bc5b1e86869552ce4a683cbc8d678",
+      "commit": "536ab0cf61cdc964bbc218ac93b5274e7c297b2c",
       "action_path": "init/action.yml",
       "action_sha256": "1736c835aa095a368d943eeb451dfa01e841ef411490171668b13de57bfb6820",
       "licence": {
@@ -46,40 +46,40 @@
         "sha256": "3243761cbac07e6d169a5a2f4e7c25cc544da85248e735df74c3672e055cc87b",
         "bytes": 1063
       },
-      "source_url": "https://github.com/github/codeql-action/tree/915412ff23e8b7659517e607487dbeae018f2934",
+      "source_url": "https://github.com/github/codeql-action/tree/536ab0cf61cdc964bbc218ac93b5274e7c297b2c",
       "action_bytes": 8911
     },
     {
       "repo": "ossf/scorecard-action",
-      "selected_tag": "v2.5.0",
-      "annotated_tag": "46dc3187a971a9febf3aeb7f94ccde489f7bb46a",
-      "commit": "fa7117db83c52d787ae5a89f350999701505d78e",
+      "selected_tag": "v2.6.0",
+      "annotated_tag": "56eaeac26fc540dfface1f07f79b9426f1956b4d",
+      "commit": "23f22cd43608bae7a1f1fa2603d7314dee9538a5",
       "action_path": "action.yaml",
-      "action_bytes": 1942,
-      "action_sha256": "e29ff3df3b1bec5781637ccdf0daa71f69e32b8162572fd79ec896f733786437",
+      "action_bytes": 2472,
+      "action_sha256": "af98273567181f22805d571327da68cde1a1b3123daf2de9c60ba9cb4d500f4a",
       "licence": {
         "path": "LICENSE",
         "spdx_id": "Apache-2.0",
         "bytes": 11356,
         "sha256": "146e65261c0431842c628d0274edaf3055cafc8d9b10d68250636f213ad4a171"
       },
-      "source_url": "https://github.com/ossf/scorecard-action/tree/fa7117db83c52d787ae5a89f350999701505d78e",
-      "transitive_image_tag": "ghcr.io/ossf/scorecard-action:v2.5.0",
+      "source_url": "https://github.com/ossf/scorecard-action/tree/23f22cd43608bae7a1f1fa2603d7314dee9538a5",
+      "transitive_image_tag": "ghcr.io/ossf/scorecard-action:v2.6.0",
       "transitive_image_digest_qualified": false
     },
     {
       "repo": "actions/upload-pages-artifact",
-      "selected_tag": "v5.0.0",
-      "commit": "fc324d3547104276b827a68afc52ff2a11cc49c9",
+      "selected_tag": "v5.0.1",
+      "commit": "184611a949513b20f61dfa428290541c8711cfdf",
       "action_path": "action.yml",
-      "action_sha256": "f84e759011e0c497e696f5bce4ebb5fbe9bbdc5aea309b73795283fa139c1558",
+      "action_sha256": "e8ce828a4f2a0e500dc506bc03c706881dab7dc4b7cd527c7ea175c6c0ca6741",
       "licence": {
         "path": "LICENSE",
         "spdx_id": "MIT",
         "sha256": "b1bb6c1d76d90892ac4a9d1cca6380316df22671560c6cf4a5e298dcfa26bb4d",
         "bytes": 1069
       },
-      "source_url": "https://github.com/actions/upload-pages-artifact/tree/fc324d3547104276b827a68afc52ff2a11cc49c9",
+      "source_url": "https://github.com/actions/upload-pages-artifact/tree/184611a949513b20f61dfa428290541c8711cfdf",
       "action_bytes": 2895
     },
     {
@@ -99,49 +99,49 @@
     }
   ],
   "codeql_bundle": {
-    "version": "2.27.2",
-    "archive": "codeql-bundle-linux64.tar.gz",
-    "bytes": 692996129,
-    "github_release_digest": "sha256:f002864be6dd8d5d7bdb123aaf7291ec8e291012bd9f70b6d2362f730db52aeb",
+    "version": "2.27.7",
+    "archive": "codeql-bundle-python-linux64.tar.zst",
+    "bytes": 111376644,
+    "github_release_digest": "sha256:b64de518545115d428d2acce0f500bf9e34e29f29f92c782863cce59e4f290e8",
     "archive_downloaded_or_executed": false
   },
   "uv_archive": {
-    "version": "0.13.10",
-    "bytes": 17113138,
-    "github_release_digest": "sha256:bf65ac1a0af10f92c522d91ac096c7c0a39657647b155577e7836c2cbbb4526c"
+    "version": "0.14.0",
+    "bytes": 17300110,
+    "github_release_digest": "sha256:5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9"
   },
   "scorecard_image": {
-    "source_commit": "fa7117db83c52d787ae5a89f350999701505d78e",
+    "source_commit": "23f22cd43608bae7a1f1fa2603d7314dee9538a5",
     "registry": "ghcr.io/ossf/scorecard-action",
-    "tag": "v2.5.0",
-    "linux_amd64_digest": "sha256:1e1481c65fc2407d3fd6ab18a23c741eb4d1c0d9359ebafc4b3ab13aa61d8627",
-    "config_digest": "sha256:f1089e60d1f2cb85fe00314a227ef70df780c8b148e54d4a3b782098d4187a90",
+    "tag": "v2.6.0",
+    "linux_amd64_digest": "sha256:7a62770a1e88f3bcaed20cbf9a57206c6531eb77653e415ca3c3c6e8d140877b",
+    "config_digest": "sha256:c9784515bdbb9647e0f883e81827b87e9c3eb0411295ad1153a06ccb13888635",
     "source_revision_label_matches": true,
     "layers_downloaded": false,
     "image_executed": false
   },
   "python_manifest": {
-    "source": "https://github.com/astral-sh/uv/blob/e3e7c1eacb980339352a5ad69affcd3b6c206c92/crates/uv-python-managed/download-metadata.json",
-    "bytes": 3841164,
-    "sha256": "27c7c6b77b14729286986653da392f904ffb32b6977a2f68346f9be4937992a2",
-    "selected_python": "3.13.16",
-    "selected_linux_x86_64_sha256": "d0080766b6b74aeb81e1949ef0d9a20e6c17f7b160fb295a69b936ccb17660be"
+    "source": "https://github.com/astral-sh/uv/blob/5fa93ac02c84eea0a6dd6eb672562b94d79a75a6/crates/uv-python-managed/download-metadata.json",
+    "bytes": 3978648,
+    "sha256": "1938af2abff3209664973c568757ac5c8be0d20edac54acbd8438cb19a52fd85",
+    "selected_python": "3.13.18",
+    "selected_linux_x86_64_sha256": "ff74eb4cbfedf13968cb04545b4626bbcd1c05bf976f7dbaa625cb5143ef44b7"
   },
   "residuals": [
     "Hosted ubuntu-24.04 image and runner service are maintained externally; no hosted run is qualified.",
     "Official setup-uv action uses service/cache resolution; exact release checksum and package locks remain mandatory.",
     "CodeQL and Scorecard service settings and real hosted executions remain unqualified.",
-    "Local CPython 3.13.16 uses the separately recorded original source observation. Updated uv selects a newer standalone build of that same version for a fresh bootstrap; neither runtime byte equivalence nor hosted execution is qualified.",
+    "Local CPython 3.13.18 uses the separately recorded original source observation. Updated uv selects a newer standalone build of that same version for a fresh bootstrap; neither runtime byte equivalence nor hosted execution is qualified.",
     "GitHub Pages service settings (workflow build type, the github-pages environment) are maintained externally; the upload-pages-artifact composite action runs its own pinned actions/upload-artifact v7.0.0 (bbbca2ddaa5d8feaa63e36b76fdaad77386f024f)."
   ],
   "workflow_definitions_prepared": true,
   "complete_pipeline_wiring_qualified": false,
   "hosted_run_qualified": false,
   "local_python_source_observation": {
-    "source": "https://github.com/astral-sh/uv/blob/0.12.22/crates/uv-python/download-metadata.json",
-    "bytes": 3333232,
-    "sha256": "264e857a56e5f057f313c5ca49714706ab06142941ffd90cca1062c678d3288a",
-    "selected_python": "3.13.16",
-    "selected_linux_x86_64_sha256": "ffcb50e716789d1a6e1db5e745d4d194ac8ed9b015ccf5eabcaccb179a25e4a8"
+    "source": "https://github.com/astral-sh/uv/blob/0.13.7/crates/uv-python-managed/download-metadata.json",
+    "bytes": 3795096,
+    "sha256": "81372e1cbff3dd87a786674ef00e01b3743638e3d8e58117d73e32a8e11eae05",
+    "selected_python": "3.13.18",
+    "selected_linux_x86_64_sha256": "df15fe60d3ff55bf9dcf25824b5572756bb8816ff93865a273d3301d7066a8b7"
   }
 }

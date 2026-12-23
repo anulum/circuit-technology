@@ -41,7 +41,7 @@ def test_actual_native_page_exposes_real_api_anchors_and_no_source_header() -> N
 
 
 def test_empty_and_whitespace_documents_have_no_invented_content() -> None:
-    """Keep an empty artifact distinguishable from a populated native page."""
+    """Keep an empty artefact distinguishable from a populated native page."""
     empty = inspect_html(" \n\t<!-- only a comment -->")
     assert empty.links == ()
     assert empty.anchors == empty.headings == frozenset()

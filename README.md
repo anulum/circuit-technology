@@ -31,6 +31,7 @@ Circuit Technology is part of the **SC Neuromorphic Computing Systems** group (S
 </p>
 
 **What does not exist yet:**
+
 - a technology-profile, leaf-binding, board-profile or facility-readiness package;
 - a registered runtime record schema;
 - a connected prototyping board, foundry shuttle slot or qualified process design kit mount.
@@ -62,6 +63,7 @@ Circuit Technology is part of the **SC Neuromorphic Computing Systems** group (S
 **Capability registration and handoffs:** Registers its technology, leaf-cell and board-profile manifest with Circuit Core, owns the semantic definition of the target descriptor view hosted in Evidence Manifest Toolkit, and receives generic leaf and board profiles split from SC-NeuroCore.
 
 **Explicit non-claims and operating boundaries:**
+
 - Adding a technology or board profile never implies cloud FPGA rental, foundry shuttle access, cleanroom readiness or silicon availability.
 - It runs no synthesis, place-and-route, circuit simulation or board programming itself.
 - Proprietary vendor toolchains stay refused until their licence terms are read and admitted; open FPGA flows stay refused for a silicon part until exact part support is verified.
@@ -70,6 +72,7 @@ Circuit Technology is part of the **SC Neuromorphic Computing Systems** group (S
 ## Current tooling
 
 Repository controls inspect:
+
 - metadata and source attribution;
 - workflows and dependency alignment;
 - native documentation and repository inventory;
@@ -90,6 +93,7 @@ Every future domain artefact will carry the platform's common provenance envelop
 Read [Architecture](ARCHITECTURE.md), [support](SUPPORT.md), [security reporting](SECURITY.md) and [citation metadata](CITATION.cff).
 
 **Not claimed:**
+
 - a hosted service or released package;
 - a performed simulation, hardware measurement or sign-off verdict.
 
@@ -123,6 +127,7 @@ Source is licensed under [AGPL-3.0-or-later](LICENSE). A commercial licence is a
 </p>
 
 ## Text and data mining reservation
+
 The rightsholder, Miroslav Šotek (ANULUM), expressly reserves the use of the
 works in this repository for text and data mining, including the collection of
 this content for, and its use in, training, fine-tuning or evaluating machine

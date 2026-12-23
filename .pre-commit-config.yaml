@@ -7,6 +7,8 @@
 # CIRCUIT-TECHNOLOGY — local repository metadata validation
 
 minimum_pre_commit_version: "4.6.2"
+default_install_hook_types: [pre-commit, commit-msg]
+default_stages: [pre-commit]
 fail_fast: false
 repos:
   - repo: local
@@ -87,3 +89,33 @@ repos:
         language: system
         pass_filenames: false
         always_run: true
+      - id: typos
+        name: British spelling and common misspellings
+        entry: .venv/bin/typos --config pyproject.toml --force-exclude
+        language: system
+        types: [text]
+      - id: markdown
+        name: Markdown form
+        entry: .venv/bin/rumdl check --config pyproject.toml --no-cache
+        language: system
+        types: [markdown]
+      - id: prose
+        name: House style of the prose
+        entry: .tool-cache/native/bin/vale --config .vale.ini --no-wrap --no-skip
+        language: system
+        types: [markdown]
+      - id: yaml
+        name: YAML form
+        entry: .venv/bin/yamllint --config-file .yamllint.yaml --strict
+        language: system
+        types: [yaml]
+      - id: toml
+        name: TOML layout
+        entry: .venv/bin/taplo fmt --config .taplo.toml --check
+        language: system
+        types: [toml]
+      - id: commit-subject
+        name: Conventional commit subject
+        entry: .venv/bin/conventional-pre-commit --strict build chore ci docs feat fix perf refactor test
+        language: system
+        stages: [commit-msg]

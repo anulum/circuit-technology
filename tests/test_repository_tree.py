@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 @pytest.fixture
 def candidate(tmp_path: Path) -> Path:
-    """Copy actual authored public files; never synthesize missing implementation."""
+    """Copy actual authored public files; never synthesise missing implementation."""
     for name in sorted(PUBLIC_PATHS - DIRECTORIES):
         source = ROOT / name
         target = tmp_path / name

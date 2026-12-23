@@ -193,7 +193,7 @@ def validate_documentation(root: Path) -> DocumentationReport:
     -----
     This function never invokes or certifies a builder. The Make/docs hook first
     runs the actual strict MkDocs command and only then calls this inspection.
-    Direct inspection checks the existing artifact against source; it does not
+    Direct inspection checks the existing artefact against source; it does not
     attest its producer, external URL availability or domain capabilities.
     """
     configuration = validate_documentation_configuration(root)

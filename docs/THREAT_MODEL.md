@@ -23,12 +23,14 @@ Foundation qualification is in progress.
 ## Future domain inputs
 
 **Supplied data, with no authority.** The following inputs are treated strictly as supplied data:
+
 - process design kit metadata and errata tables;
 - leaf-cell maps and memory compiler descriptors;
 - prototyping board definitions and pin maps;
 - facility readiness checklists and sensor summaries.
 
 They grant no authority to:
+
 - install or run an unadmitted vendor EDA tool;
 - program, probe or power a board;
 - admit material carrying a destruction clause;

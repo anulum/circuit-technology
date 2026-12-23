@@ -92,18 +92,22 @@ def test_report_scopes_precedence_and_fresh_projection() -> None:
 
 def test_selected_actual_configuration_and_unavailable_drift_refuse(tmp_path: Path) -> None:
     """Validate original configuration and refuse changes without running received rules."""
-    from repository_policy import inspect_repository_configuration
+    from repository_policy import SELECTED_CONFIGURATION, inspect_repository_configuration
 
-    for name in [".gitignore", ".gitattributes", ".github/dependabot.yml"]:
+    for name in SELECTED_CONFIGURATION:
         target = tmp_path / name
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes((ROOT / name).read_bytes())
     assert inspect_repository_configuration(tmp_path) == ()
     (tmp_path / ".gitignore").write_bytes((ROOT / ".gitignore").read_bytes() + b"\n")
+    (tmp_path / ".taplo.toml").write_bytes((ROOT / ".taplo.toml").read_bytes() + b"\n")
     (tmp_path / ".gitattributes").unlink()
+    (tmp_path / ".yamllint.yaml").unlink()
     reasons = inspect_repository_configuration(tmp_path)
     assert {(x.path, x.code) for x in reasons} == {
         (".gitignore", "configuration_not_selected"),
+        (".taplo.toml", "configuration_not_selected"),
         (".gitattributes", "input_unavailable"),
+        (".yamllint.yaml", "input_unavailable"),
     }
     assert inspect_repository_configuration(Path("bad\0root"))[0].exit_code == 4

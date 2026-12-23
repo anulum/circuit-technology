@@ -12,7 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-PROVENANCE_SHA256 = "7f51c5e15021371a7f9055d6a7ec329fcd7128f73b68036ab39be8bf611e325a"
+PROVENANCE_SHA256 = "9255b9c3a9b1fe17331bddaccace4d8ab7e766ee66576da2c90e7492fc92be0a"
 ROLES = {
     "ci.yml": "correctness",
     "pre-commit.yml": "hook-parity",
@@ -24,9 +24,9 @@ ROLES = {
 }
 CHECKOUT = "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
 SETUP_UV = "astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951"
-CODEQL_INIT = "github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934"
-CODEQL_ANALYZE = "github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934"
-UPLOAD_PAGES = "actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9"
+CODEQL_INIT = "github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c"
+CODEQL_ANALYZE = "github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c"
+UPLOAD_PAGES = "actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf"
 DEPLOY_PAGES = "actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346"
 PAGES_JOB: dict[str, object] = {
     "name": "Publish the validated documentation",
@@ -45,9 +45,9 @@ PAGES_JOB: dict[str, object] = {
 }
 SCORECARD = (
     "docker://ghcr.io/ossf/scorecard-action@sha256:"
-    "1e1481c65fc2407d3fd6ab18a23c741eb4d1c0d9359ebafc4b3ab13aa61d8627"
+    "7a62770a1e88f3bcaed20cbf9a57206c6531eb77653e415ca3c3c6e8d140877b"
 )
-UV_CHECKSUM = "bf65ac1a0af10f92c522d91ac096c7c0a39657647b155577e7836c2cbbb4526c"
+UV_CHECKSUM = "5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9"
 MAX_BYTES = 262_144
 
 
@@ -60,7 +60,7 @@ BASE_OPERATIONS: list[tuple[str, str]] = [
     ("uses", "astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951"),
     (
         "run",
-        "uv venv --python 3.13.16 .venv\nuv pip sync --require-hashes --build-constraints requirements-dev.txt --python .venv/bin/python requirements-dev.txt",
+        "uv venv --python 3.13.18 .venv\nuv pip sync --require-hashes --build-constraints requirements-dev.txt --python .venv/bin/python requirements-dev.txt",
     ),
 ]
 
@@ -69,7 +69,7 @@ APPROVED_OPERATIONS: dict[str, list[tuple[str, str]]] = {
         *BASE_OPERATIONS,
         (
             "run",
-            "uv venv --python 3.12.14 .tool-cache/python-rejection\nuv pip sync --require-hashes --python .tool-cache/python-rejection/bin/python requirements-rejection.txt",
+            "uv venv --python 3.12.16 .tool-cache/python-rejection\nuv pip sync --require-hashes --python .tool-cache/python-rejection/bin/python requirements-rejection.txt",
         ),
         ("run", "make native-tools"),
         ("run", "make ci"),
@@ -78,10 +78,10 @@ APPROVED_OPERATIONS: dict[str, list[tuple[str, str]]] = {
         *BASE_OPERATIONS,
         (
             "run",
-            "mkdir -p .tool-cache/codeql\ncurl --fail --location --proto '=https' --tlsv1.2 --max-time 300 --output .tool-cache/codeql/bundle.tar.gz https://github.com/github/codeql-action/releases/download/codeql-bundle-v2.27.2/codeql-bundle-linux64.tar.gz\nsha256sum --check --strict <<'CHECKSUM'\nf002864be6dd8d5d7bdb123aaf7291ec8e291012bd9f70b6d2362f730db52aeb  .tool-cache/codeql/bundle.tar.gz\nCHECKSUM\ntest \"$(wc -c < .tool-cache/codeql/bundle.tar.gz)\" -eq 692996129",
+            "mkdir -p .tool-cache/codeql\ncurl --fail --location --proto '=https' --tlsv1.2 --max-time 300 --output .tool-cache/codeql/bundle.tar.zst https://github.com/github/codeql-action/releases/download/codeql-bundle-v2.27.7/codeql-bundle-python-linux64.tar.zst\nsha256sum --check --strict <<'CHECKSUM'\nb64de518545115d428d2acce0f500bf9e34e29f29f92c782863cce59e4f290e8  .tool-cache/codeql/bundle.tar.zst\nCHECKSUM\ntest \"$(wc -c < .tool-cache/codeql/bundle.tar.zst)\" -eq 111376644",
         ),
-        ("uses", "github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934"),
-        ("uses", "github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934"),
+        ("uses", "github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c"),
+        ("uses", "github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c"),
     ],
     "docs.yml": [*BASE_OPERATIONS, ("run", "make docs"), ("uses", UPLOAD_PAGES)],
     "pre-commit.yml": [*BASE_OPERATIONS, ("run", "make native-tools"), ("run", "make hook-check")],
@@ -90,7 +90,7 @@ APPROVED_OPERATIONS: dict[str, list[tuple[str, str]]] = {
         ("uses", "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"),
         (
             "uses",
-            "docker://ghcr.io/ossf/scorecard-action@sha256:1e1481c65fc2407d3fd6ab18a23c741eb4d1c0d9359ebafc4b3ab13aa61d8627",
+            "docker://ghcr.io/ossf/scorecard-action@sha256:7a62770a1e88f3bcaed20cbf9a57206c6531eb77653e415ca3c3c6e8d140877b",
         ),
     ],
     "security-audit.yml": [
@@ -154,8 +154,8 @@ def _action_valid(action: str, inputs: object) -> bool:
         return inputs == {"persist-credentials": False, "fetch-depth": 0}
     if action == SETUP_UV:
         return (
-            inputs.get("version") == "0.13.10"
-            and inputs.get("python-version") == "3.13.16"
+            inputs.get("version") == "0.14.0"
+            and inputs.get("python-version") == "3.13.18"
             and inputs.get("checksum") == UV_CHECKSUM
             and inputs.get("python-arch") == "x86_64"
             and inputs.get("cache-local-path") == ".tool-cache/uv-cache"
@@ -183,7 +183,7 @@ def _action_valid(action: str, inputs: object) -> bool:
         return inputs == {
             "languages": "python",
             "build-mode": "none",
-            "tools": ".tool-cache/codeql/bundle.tar.gz",
+            "tools": ".tool-cache/codeql/bundle.tar.zst",
             "config": "paths:\n  - tools\n  - tests",
             "ram": 4096,
             "threads": 2,
@@ -283,7 +283,7 @@ def check_job_policy(name: str, job: object, *, aggregate: bool) -> list[Workflo
         strategy = job["strategy"]
         if not isinstance(strategy, dict) or strategy.get("fail-fast") is not False:
             reasons.append(WorkflowIssue(name, "matrix_cancels_evidence"))
-        if strategy != {"fail-fast": False, "matrix": {"python-version": ["3.13.16"]}}:
+        if strategy != {"fail-fast": False, "matrix": {"python-version": ["3.13.18"]}}:
             reasons.append(WorkflowIssue(name, "matrix_not_selected"))
     steps = job.get("steps")
     if not isinstance(steps, list) or not steps or len(steps) > 20:

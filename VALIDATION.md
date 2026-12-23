@@ -15,6 +15,7 @@ This checkout's repository foundation is under qualification. Another repository
 **Qualified here:** the technology profile schema `circuit_technology.technology_profile.v1`, the facility readiness record schema `circuit_technology.facility_readiness_record.v1`, the leaf-cell binding map schema `circuit_technology.leaf_cell_binding_map.v1` and the prototyping board profile schema `circuit_technology.prototyping_board_profile.v1`. A qualified owned schema means its wire bytes are hosted, digest-pinned and pass their golden witnesses; that is structural qualification, not runtime evidence.
 
 **Not qualified here:**
+
 - any connected prototyping board, its interface guards or refusal probes;
 - any foundry process design kit or SRAM macro;
 - any physical board or laboratory interlock;
@@ -25,6 +26,7 @@ The projection of a board profile onto the toolkit's target descriptor is docume
 ## Maintained scope
 
 The Python repository controls and their dedicated tests are enrolled in:
+
 - Ruff linting and formatting;
 - strict mypy;
 - native NumPy-style documentation;
@@ -49,6 +51,7 @@ The Python repository controls and their dedicated tests are enrolled in:
 - **Workflows.** A static workflow policy check is not hosted execution.
 
 **The maintained repository controls do not establish:**
+
 - domain correctness or physical sign-off;
 - a release or DOI;
 - hosted acceptance.

@@ -26,19 +26,23 @@ SOURCE = Path(__file__).resolve().parents[1]
 ARCHIVES = (
     "actionlint_1.7.12_linux_amd64.tar.gz",
     "gitleaks_8.30.1_linux_x64.tar.gz",
+    "vale_3.33.1_Linux_64-bit.tar.gz",
 )
+DOWNLOADS = ("osv-scanner_2.8.1_linux_amd64", "osv-scanner_2.8.1_LICENSE")
+DIRECT_BINARY = ".tool-cache/native/bin/osv-scanner"
+DIRECT_LICENCE = ".tool-cache/native/licences/osv-scanner/LICENSE"
 BINARY = ".tool-cache/native/bin/actionlint"
 LICENCE = ".tool-cache/native/licences/gitleaks/LICENSE"
 
 
 @pytest.fixture
 def candidate(tmp_path: Path) -> Path:
-    """Supply the actual selected receipt and original verified release archives."""
+    """Supply the actual selected receipt and original verified release downloads."""
     root = tmp_path / "checkout"
     archives = root / ".tool-cache/native-downloads"
     archives.mkdir(parents=True)
     shutil.copyfile(SOURCE / "native-tool-provenance.json", root / "native-tool-provenance.json")
-    for name in ARCHIVES:
+    for name in (*ARCHIVES, *DOWNLOADS):
         os.link(SOURCE / ".tool-cache/native-downloads" / name, archives / name)
     return root
 
@@ -69,7 +73,7 @@ def _invoke(root: Path, *args: str) -> subprocess.CompletedProcess[str]:
         cwd=SOURCE,
         capture_output=True,
         text=True,
-        timeout=20,
+        timeout=300,
         check=False,
     )
 
@@ -95,6 +99,16 @@ def test_real_installation_matches_official_bytes_and_runs_native_versions(insta
             "version",
             "8.30.1",
         ),
+        "vale": (
+            "5d0bdcb875d7e50d332ac533ee0140c1a7a498a6673646196951f9c343f7746b",
+            "--version",
+            "vale version 3.33.1",
+        ),
+        "osv-scanner": (
+            "57f5f728d1d2e5fe74c38e9e900d3ce707316b206360cfc3a798eb997d183b1f",
+            "--version",
+            "osv-scanner version: 2.8.1",
+        ),
     }
     for name, (digest, argument, version) in expected.items():
         binary = installed / ".tool-cache/native/bin" / name
@@ -104,10 +118,11 @@ def test_real_installation_matches_official_bytes_and_runs_native_versions(insta
             check=True,
             text=True,
             capture_output=True,
-            timeout=10,
+            timeout=300,
         )
         assert actual.stdout.splitlines()[0] == version
     assert (installed / LICENCE).read_text().startswith("MIT License")
+    assert "Apache License" in (installed / DIRECT_LICENCE).read_text()
     assert _codes(installed) == (0, set())
 
 
@@ -134,7 +149,7 @@ def test_read_only_verification_never_installs_missing_tools(candidate: Path) ->
     """Distinguish missing native files from permission to install them."""
     report = bootstrap_native_tools(candidate)
     assert report.exit_code == 3
-    assert len(report.reasons) == 4
+    assert len(report.reasons) == 8
     assert not (candidate / ".tool-cache/native").exists()
 
 
@@ -151,7 +166,7 @@ def test_source_receipt_cannot_reselect_the_bootstrap_policy(
     elif mutation == "long":
         receipt.write_bytes(original + b" ")
     elif mutation == "same_size":
-        receipt.write_bytes(original.replace(b"CIRCUIT-TECHNOLOGY", b"CIRCUIT-TECHNOLOGy", 1))
+        receipt.write_bytes(original.replace(b"CIRCUIT-TECHNOLOGY", b"circuit-technology", 1))
     code, reasons = _codes(candidate, install=True)
     assert code == (3 if mutation == "missing" else 2)
     assert reasons
@@ -181,7 +196,38 @@ def test_actual_archive_admission_precedes_native_installation(
     assert (candidate / ".tool-cache/native/bin/gitleaks").is_file()
 
 
-@pytest.mark.parametrize("name", [BINARY, LICENCE])
+@pytest.mark.parametrize("download", DOWNLOADS)
+@pytest.mark.parametrize("mutation", ["missing", "directory", "short", "same_size", "link"])
+def test_bare_executable_admission_precedes_its_installation(
+    candidate: Path, download: str, mutation: str
+) -> None:
+    """Refuse a changed bare executable or licence download and install neither of its files."""
+    path = candidate / ".tool-cache/native-downloads" / download
+    original = path.read_bytes()
+    path.unlink()
+    if mutation == "directory":
+        path.mkdir()
+    elif mutation == "short":
+        path.write_bytes(original[:-1])
+    elif mutation == "same_size":
+        path.write_bytes(bytes([original[0] ^ 1]) + original[1:])
+    elif mutation == "link":
+        path.symlink_to(SOURCE / ".tool-cache/native-downloads" / download)
+    code, reasons = _codes(candidate, install=True)
+    expected = {
+        "missing": (3, {"native_file_unavailable"}),
+        "directory": (3, {"native_file_unavailable"}),
+        "short": (2, {"native_file_size_not_selected"}),
+        "same_size": (2, {"native_download_not_selected"}),
+        "link": (2, {"native_path_link_refused"}),
+    }
+    assert (code, reasons) == expected[mutation]
+    assert not (candidate / DIRECT_BINARY).exists()
+    assert not (candidate / DIRECT_LICENCE).exists()
+    assert (candidate / BINARY).is_file()
+
+
+@pytest.mark.parametrize("name", [BINARY, LICENCE, DIRECT_BINARY, DIRECT_LICENCE])
 @pytest.mark.parametrize("mutation", ["changed", "short", "link"])
 def test_existing_native_members_are_never_silently_replaced(
     installed: Path,
@@ -270,7 +316,7 @@ def test_actual_make_entry_points_use_the_selected_local_tools() -> None:
         cwd=SOURCE,
         text=True,
         capture_output=True,
-        timeout=30,
+        timeout=300,
         check=False,
     )
     assert result.returncode == 0, result.stdout + result.stderr

@@ -53,3 +53,78 @@ data_file = ".tool-cache/coverage/data"
 fail_under = 100
 show_missing = true
 precision = 2
+
+[tool.typos.files]
+# Recorded names and digests, licence texts, and the values of published contracts and of their recorded
+# cases keep the spelling they were published with; the house style lists the words it refuses.
+extend-exclude = [
+    "requirements*.txt",
+    "*-provenance.json",
+    "LICENSE",
+    "LICENSES/",
+    "schemas/",
+    "tests/fixtures/",
+    ".vale/styles/",
+]
+
+[tool.typos.default]
+locale = "en-gb"
+# Quoted code, and names of packages, actions, settings and anchors that others chose.
+extend-ignore-re = [
+    "(?s)```.*?```",
+    "`[^`\\n]+`",
+    "(ast-serialize|charset-normalizer|py-serializable)",
+    "upload-pages-artifact|upload-artifact|download-artifact",
+    "unrecognized_links",
+    "specialized-repositories",
+    "\\[(snn_)?optimizer\\]",
+    "actionlint\"?,? \"?-color",
+    "logoColor",
+    "align=\"center\"",
+]
+
+[tool.typos.default.extend-identifiers]
+CODEQL_ANALYZE = "CODEQL_ANALYZE"
+source_artifact = "source_artifact"
+
+[tool.typos.default.extend-words]
+# Address-event representation, and a package of certificate authorities.
+aer = "aer"
+certifi = "certifi"
+
+[tool.typos.type.svg]
+# Attributes of the drawing language use American spelling.
+extend-glob = ["*.svg"]
+locale = "en"
+
+[tool.rumdl]
+# MD007 and MD051 follow other renderers than the site's; prose is wrapped by hand (MD013); a line in
+# emphasis is a caption here (MD036); underscores in formulas are not emphasis (MD049); the README
+# and the pull request form open without a heading (MD041).
+disable = ["MD007", "MD013", "MD036", "MD041", "MD049", "MD051"]
+
+[tool.rumdl.MD004]
+style = "dash"
+
+[tool.rumdl.MD024]
+siblings-only = true
+
+[tool.rumdl.MD033]
+allowed-elements = [
+    "a",
+    "b",
+    "br",
+    "details",
+    "div",
+    "em",
+    "img",
+    "p",
+    "small",
+    "strong",
+    "sub",
+    "summary",
+    "sup",
+]
+
+[tool.rumdl.MD046]
+style = "fenced"

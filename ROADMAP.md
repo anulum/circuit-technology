@@ -13,6 +13,7 @@ CIRCUIT-TECHNOLOGY — repository foundation
 ## Current foundation
 
 **Being qualified:**
+
 - repository identity and legal texts;
 - architecture and governance;
 - native documentation;
@@ -29,12 +30,14 @@ CIRCUIT-TECHNOLOGY — repository foundation
 5. **Generic leaf and board profile migration** from SC-NeuroCore once split gates pass.
 
 **Enrolled with every implementation change:**
+
 - strict native typing and linting;
 - native documentation;
 - meaningful statement and branch coverage;
 - affected boundary tests and benchmarks.
 
 **Requires its own evidence and explicit approval:**
+
 - admitting any proprietary EDA or foundry licence;
 - attaching and probing a physical prototyping board;
 - accepting any external NDA material;

@@ -5,7 +5,7 @@
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 # CIRCUIT-TECHNOLOGY — source and rendered documentation contract tests
-"""Exercise genuine native artifacts, source changes, builds and public commands."""
+"""Exercise genuine native artefacts, source changes, builds and public commands."""
 
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ ARCHIVE_DOI = "10.5281/zenodo.24984838"
 
 @pytest.fixture
 def candidate(tmp_path: Path) -> Path:
-    """Supply actual source plus immutable native artifacts without duplicating binaries."""
+    """Supply actual source plus immutable native artefacts without duplicating binaries."""
     root = tmp_path / "checkout"
     root.mkdir()
     for path in [
@@ -162,7 +162,7 @@ def test_changed_public_api_needs_a_fresh_native_documentation_build(candidate: 
 def test_invalid_documented_python_source_cannot_inherit_native_html(
     candidate: Path, contents: bytes
 ) -> None:
-    """Refuse actual invalid source bytes while retaining the earlier valid native artifact."""
+    """Refuse actual invalid source bytes while retaining the earlier valid native artefact."""
     (candidate / "tools/check_repository_metadata.py").write_bytes(contents)
     code, reasons = _codes(candidate)
     assert code == 2
@@ -224,7 +224,7 @@ def test_configuration_refusal_precedes_any_real_builder(candidate: Path) -> Non
 def test_existing_output_must_match_new_source_and_a_fresh_build_repairs_it(
     candidate: Path,
 ) -> None:
-    """Reject stale native HTML, then exercise the real updated source-to-artifact path."""
+    """Reject stale native HTML, then exercise the real updated source-to-artefact path."""
     path = candidate / "docs/index.md"
     path.write_text(path.read_text() + "\n## Additional explanation\n\nCurrent source paragraph.\n")
     assert {"rendered_headings_differ", "rendered_text_differs"} <= _codes(candidate)[1]
@@ -397,7 +397,7 @@ def test_missing_source_directory_and_missing_native_page_remain_unavailable(
 
 @pytest.mark.parametrize("where", ["source", "rendered"])
 def test_linked_document_directories_refuse(candidate: Path, where: str) -> None:
-    """Reject linked source and native artifact directories before traversing them."""
+    """Reject linked source and native artefact directories before traversing them."""
     path = candidate / ("docs" if where == "source" else ".tool-cache/site")
     retained = path.with_name(path.name + "-retained")
     path.rename(retained)
@@ -429,7 +429,7 @@ def test_link_target_and_linked_api_source_refuse(candidate: Path) -> None:
     ],
 )
 def test_actual_native_output_is_inspected(candidate: Path, mutation: str, code: str) -> None:
-    """Change disposable genuine rendered artifacts while preserving the source originals."""
+    """Change disposable genuine rendered artefacts while preserving the source originals."""
     path = candidate / ".tool-cache/site/validation-tooling/index.html"
     text = path.read_text()
     if mutation == "missing_page":
@@ -525,7 +525,7 @@ def test_actual_missing_markdown_library_is_unavailable(candidate: Path, tmp_pat
 
 @pytest.mark.parametrize("where", ["source", "rendered"])
 def test_total_document_bytes_are_bounded(candidate: Path, where: str) -> None:
-    """Refuse excessive real source or artifact bytes before retaining an unbounded cohort."""
+    """Refuse excessive real source or artefact bytes before retaining an unbounded cohort."""
     content = "# Heading\n\n<!--" + "x" * 2_000_000 + "-->"
     root = candidate if where == "source" else candidate / ".tool-cache/site"
     suffix = ".md" if where == "source" else ".html"

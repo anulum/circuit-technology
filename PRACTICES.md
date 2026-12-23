@@ -29,18 +29,19 @@ are introduced in waves; practices that need runtime code, a package or a releas
 | Security | Code scanning: CodeQL on every push | implements | `.github/workflows/codeql.yml` |
 | Security | Static security analysis: Bandit | implements | `make source-audit` in the security audit workflow |
 | Security | Secret scanning: Gitleaks | implements | `make source-audit` in the security audit workflow |
-| Security | Dependency advisories: pip-audit over every lock; Dependabot | implements | `make dependency-audits`, `.github/dependabot.yml` |
+| Security | Dependency advisories: pip-audit and osv-scanner over every lock; Dependabot | implements | `make dependency-audits`, `.github/dependabot.yml` |
 | Security | Hash-pinned dependency locks | implements | `requirements-*.txt` installed with `--require-hashes` |
 | Security | Software bill of materials (CycloneDX) | implements | `make sbom` |
 | Security | Signed releases and build provenance | planned | with the first release |
 | Security | Signed commits | planned | when the signing keys are issued |
-| Security | Hardened CI runners, OSV vulnerability scanning and dependency review of changes | planned | repository-level; introduced in the current practice waves |
+| Security | Hardened CI runners and dependency review of changes | planned | repository-level; introduced in the current practice waves |
 | Security | Published OpenSSF Scorecard results | planned | repository-level; introduced in the current practice waves |
 | Reproducibility | Pinned toolchain and locked environments, rebuilt as in CI | implements | `workflow-provenance.json`, `dependency-provenance.json` |
 | Reproducibility | Byte-identical rebuilds of distributions | planned | with the first distribution |
 | Reproducibility | Reproducible development environment (dev container) | planned | repository-level; introduced in the current practice waves |
 | Review and process | Independent review of every change before it lands | implements | review records kept by the maintainers |
 | Review and process | Pre-commit hooks | implements | `.pre-commit-config.yaml` |
+| Review and process | Spelling, Markdown, YAML, TOML, prose and commit subjects checked | implements | `.pre-commit-config.yaml` |
 | Review and process | Licence and copyright on every file (REUSE) | implements | preflight check `reuse` |
 | Documentation | Documentation site built with link and content checks, published on GitHub Pages | implements | `make docs`; the `pages` job of `.github/workflows/docs.yml` |
 | Documentation | Changelog with an `[Unreleased]` section | implements | [CHANGELOG.md](CHANGELOG.md) |

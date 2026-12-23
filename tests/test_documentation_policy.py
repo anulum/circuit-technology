@@ -22,7 +22,7 @@ INPUTS = ("mkdocs.yml", "CITATION.cff", ".zenodo.json", "tools/documentation_hoo
 
 @pytest.fixture
 def configuration(tmp_path: Path) -> Path:
-    """Supply only actual selected configuration, without rendered artifacts."""
+    """Supply only actual selected configuration, without rendered artefacts."""
     root = tmp_path / "configuration"
     root.mkdir()
     for name in INPUTS:

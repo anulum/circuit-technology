@@ -1,6 +1,6 @@
 {
   "project": "CIRCUIT-TECHNOLOGY",
-  "scope": "Selected Linux x86-64 development executables; archive and native file identity only, not reproducible-build or audit qualification",
+  "scope": "Selected Linux x86-64 development executables; release download and native file identity only, not reproducible-build or audit qualification",
   "source_selection_date": "2026-10-20",
   "tools": [
     {
@@ -62,6 +62,60 @@
       ],
       "actual_native_execution_qualified": false,
       "licence_expression": "MIT"
+    },
+    {
+      "name": "vale",
+      "version": "3.33.1",
+      "platform": "linux-x86_64",
+      "upstream_repository": "https://github.com/vale-cli/vale",
+      "upstream_commit": "8839e68b2783265791c9387c7e9953eb9226ae98",
+      "release_tag": "v3.33.1",
+      "selection_date": "2026-12-22",
+      "archive_name": "vale_3.33.1_Linux_64-bit.tar.gz",
+      "archive_url": "https://github.com/vale-cli/vale/releases/download/v3.33.1/vale_3.33.1_Linux_64-bit.tar.gz",
+      "archive_size": 13979977,
+      "archive_sha256": "72ea3b5b3fd73a06c036e30327feba0d0f90b76bb0921164be389f3feeea6bf1",
+      "archive_digest_sources": [
+        "GitHub release asset digest",
+        "vale_3.33.1_checksums.txt of the release (2604 bytes, 0e6e8133349d0d11d9d8094e79c3e853818cb083c6dfcd2ddfff640e83dde995)"
+      ],
+      "binary_member": "vale",
+      "binary_size": 32968864,
+      "binary_sha256": "5d0bdcb875d7e50d332ac533ee0140c1a7a498a6673646196951f9c343f7746b",
+      "licence_member": "LICENSE",
+      "licence_size": 1068,
+      "licence_sha256": "29a16197c8d01cafcacbd9c1774b66b28d7c0f15a6aceed88e4e8068ea398470",
+      "licence_source_url": "https://raw.githubusercontent.com/vale-cli/vale/8839e68b2783265791c9387c7e9953eb9226ae98/LICENSE",
+      "archive_entries": [
+        "LICENSE",
+        "README.md",
+        "vale"
+      ],
+      "actual_native_execution_qualified": false,
+      "licence_expression": "MIT"
+    },
+    {
+      "name": "osv-scanner",
+      "version": "2.8.1",
+      "platform": "linux-x86_64",
+      "upstream_repository": "https://github.com/google/osv-scanner",
+      "upstream_commit": "1ee9155198d8701459969e99cf07c9520a7f2111",
+      "release_tag": "v2.8.1",
+      "selection_date": "2026-12-22",
+      "binary_name": "osv-scanner_linux_amd64",
+      "binary_url": "https://github.com/google/osv-scanner/releases/download/v2.8.1/osv-scanner_linux_amd64",
+      "binary_size": 62931104,
+      "binary_sha256": "57f5f728d1d2e5fe74c38e9e900d3ce707316b206360cfc3a798eb997d183b1f",
+      "binary_digest_sources": [
+        "GitHub release asset digest",
+        "osv-scanner_SHA256SUMS of the release (554 bytes, 547e5dcfff04c0cee291ba66d67c904e4f52122a0a17088a19b06f7212a5e6c7)"
+      ],
+      "licence_name": "LICENSE",
+      "licence_size": 11358,
+      "licence_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "licence_source_url": "https://raw.githubusercontent.com/google/osv-scanner/1ee9155198d8701459969e99cf07c9520a7f2111/LICENSE",
+      "actual_native_execution_qualified": false,
+      "licence_expression": "Apache-2.0"
     }
   ]
 }

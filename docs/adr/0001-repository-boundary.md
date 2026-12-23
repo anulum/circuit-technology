@@ -17,6 +17,7 @@ Digital, analogue, physical, assembly, prototyping, device, field, photonic, lab
 ## Decision
 
 **What Circuit Technology owns:**
+
 - facility readiness record;
 - technology profile;
 - prototyping board profile;
@@ -42,6 +43,7 @@ Digital, analogue, physical, assembly, prototyping, device, field, photonic, lab
 **What it cannot qualify:** unimplemented schemas, solvers, hardware or sign-off verdicts.
 
 **Architectural consequences:**
+
 - Circuit Technology imports only Circuit Core and holds all target, leaf, board and facility descriptors in one place;
 - adding a profile remains a pure data declaration and never implies hardware, cloud or foundry availability;
 - semantic ownership of target descriptors stays aligned with Evidence Manifest Toolkit without duplicating manifest code.

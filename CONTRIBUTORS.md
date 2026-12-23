@@ -10,7 +10,7 @@ CIRCUIT-TECHNOLOGY — repository foundation
 
 # Contributors
 
-Miroslav Šotek — project concepts, architecture and software ownership. ORCID: https://orcid.org/0009-0009-3560-0851.
+Miroslav Šotek — project concepts, architecture and software ownership. ORCID: <https://orcid.org/0009-0009-3560-0851>.
 
 Arcane Sapience — development collaboration.
 
