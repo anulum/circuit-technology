@@ -28,7 +28,7 @@ PyYAML==6.0.5
 referencing==0.37.0
 reuse==6.3.0
 ruff==0.17.8
-rumdl==0.4.3
+rumdl==0.4.4
 shellcheck-py==0.12.0.1
 taplo==0.9.3
 towncrier==26.9.0
