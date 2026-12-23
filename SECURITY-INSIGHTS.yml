@@ -89,3 +89,57 @@ repository:
           release: false
         results: {}
         comment: "Run by the workflow file(s) scorecard.yml."
+      - name: "Bandit"
+        type: SAST
+        rulesets: ["default"]
+        integration:
+          adhoc: true
+          ci: true
+          release: false
+        results: {}
+        comment: "Run by make source-audit in security-audit.yml."
+      - name: "Semgrep"
+        type: SAST
+        rulesets: ["local rules in .semgrep.yml"]
+        integration:
+          adhoc: true
+          ci: true
+          release: false
+        results: {}
+        comment: "Run by the workflow file(s) semgrep.yml."
+      - name: "Gitleaks"
+        type: secret
+        rulesets: ["default"]
+        integration:
+          adhoc: true
+          ci: true
+          release: false
+        results: {}
+        comment: "Run by make source-audit in security-audit.yml."
+      - name: "pip-audit"
+        type: SCA
+        rulesets: ["default"]
+        integration:
+          adhoc: true
+          ci: true
+          release: false
+        results: {}
+        comment: "Run by make source-audit in security-audit.yml."
+      - name: "OSV-Scanner"
+        type: SCA
+        rulesets: ["default"]
+        integration:
+          adhoc: true
+          ci: true
+          release: false
+        results: {}
+        comment: "Run by make source-audit in security-audit.yml."
+      - name: "Dependency review"
+        type: SCA
+        rulesets: ["default"]
+        integration:
+          adhoc: false
+          ci: true
+          release: false
+        results: {}
+        comment: "Run by the workflow file(s) dependency-review.yml."

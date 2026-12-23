@@ -18,9 +18,12 @@ from pathlib import Path
 from typing import TextIO
 
 from workflow_rules import (
+    CHANGE_TRIGGERS,
     MAX_BYTES,
+    PLAIN_WORKFLOWS,
     PROVENANCE_SHA256,
     ROLES,
+    TRIGGERS,
     WorkflowIssue,
     WorkflowReport,
     check_job_policy,
@@ -44,7 +47,7 @@ def _read(root: Path, name: str) -> bytes | WorkflowIssue:
 
 
 def validate_workflow_policy(root: Path) -> WorkflowReport:
-    """Inspect the seven required source-selected workflow definitions and their one Pages job.
+    """Inspect the required source-selected workflow definitions and their one Pages job.
 
     Parameters
     ----------
@@ -97,7 +100,7 @@ def validate_workflow_policy(root: Path) -> WorkflowReport:
         if set(value) - {"name", "on", "permissions", "concurrency", "defaults", "env", "jobs"}:
             reasons.append(WorkflowIssue(name, "workflow_fields_not_selected"))
         expected_env = {"PYTHONDONTWRITEBYTECODE": "1"}
-        if filename != "scorecard.yml":
+        if filename not in PLAIN_WORKFLOWS:
             expected_env.update(
                 {
                     "UV_LINK_MODE": "hardlink",
@@ -108,7 +111,7 @@ def validate_workflow_policy(root: Path) -> WorkflowReport:
             )
         if value.get("env") != expected_env:
             reasons.append(WorkflowIssue(name, "tooling_environment_not_selected"))
-        if value.get("on") != {"push": {}, "pull_request": {}, "workflow_dispatch": {}}:
+        if value.get("on") != TRIGGERS.get(filename, CHANGE_TRIGGERS):
             reasons.append(WorkflowIssue(name, "required_trigger_surface_filtered"))
         if value.get("permissions") != {"contents": "read"}:
             reasons.append(WorkflowIssue(name, "permissions_not_read_only"))

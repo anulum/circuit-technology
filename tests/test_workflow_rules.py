@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from workflow_rules import WorkflowReport, check_job_policy
+from workflow_rules import DEPENDENCY_REVIEW, HARDEN_RUNNER, WorkflowReport, check_job_policy
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -36,6 +36,9 @@ def _job(filename: str) -> dict[str, object]:
         "codeql.yml",
         "sbom.yml",
         "scorecard.yml",
+        "semgrep.yml",
+        "dependency-review.yml",
+        "link-check.yml",
     ],
 )
 def test_actual_complete_job_roles_and_selected_actions_are_admitted(filename: str) -> None:
@@ -118,7 +121,7 @@ def test_actual_step_admission_refuses_conditional_ambiguous_and_unselected_oper
     job = _job("docs.yml")
     steps = job["steps"]
     assert isinstance(steps, list)
-    step = steps[0]
+    step = steps[1]
     assert isinstance(step, dict)
     step[field] = value
     assert code in {
@@ -146,7 +149,7 @@ def test_uv_tool_cache_and_interpreter_selection_cannot_drift(key: str, value: o
     job = _job("ci.yml")
     steps = job["steps"]
     assert isinstance(steps, list)
-    settings = steps[2]["with"]
+    settings = steps[3]["with"]
     settings[key] = value
     assert "action_or_inputs_not_selected" in {
         x.code for x in check_job_policy(".github/workflows/ci.yml", job, aggregate=False)
@@ -172,7 +175,7 @@ def test_required_commands_actions_order_and_environments_are_not_replaceable() 
     job = _job("docs.yml")
     steps = job["steps"]
     assert isinstance(steps, list)
-    steps[0]["with"]["persist-credentials"] = True
+    steps[1]["with"]["persist-credentials"] = True
     assert "action_or_inputs_not_selected" in {
         x.code for x in check_job_policy(".github/workflows/docs.yml", job, aggregate=False)
     }
@@ -250,8 +253,8 @@ def test_source_build_constraints_cannot_be_omitted_or_replaced(replacement: str
     job = _job("ci.yml")
     steps = job["steps"]
     assert isinstance(steps, list)
-    command = steps[3]["run"]
-    steps[3]["run"] = command.replace("--build-constraints requirements-dev.txt ", replacement)
+    command = steps[4]["run"]
+    steps[4]["run"] = command.replace("--build-constraints requirements-dev.txt ", replacement)
     assert "operation_sequence_not_selected" in {
         x.code for x in check_job_policy(".github/workflows/ci.yml", job, aggregate=False)
     }
@@ -322,14 +325,14 @@ def test_documentation_deployment_action_pin_and_inputs_cannot_drift(
     assert _pages_codes(".github/workflows/docs.yml", job) == []
     steps = job["steps"]
     assert isinstance(steps, list)
-    steps[0][key] = value
+    steps[1][key] = value
     assert _pages_codes(".github/workflows/docs.yml", job) == ["pages_deployment_not_selected"]
     job = _pages_job()
     steps = job["steps"]
     assert isinstance(steps, list)
     validation_steps = _job("docs.yml")["steps"]
     assert isinstance(validation_steps, list)
-    steps.insert(0, copy.deepcopy(validation_steps[0]))
+    steps.insert(1, copy.deepcopy(validation_steps[1]))
     assert _pages_codes(".github/workflows/docs.yml", job) == ["pages_deployment_not_selected"]
 
 
@@ -355,3 +358,73 @@ def test_documentation_upload_retains_only_the_built_site(key: str, value: objec
     assert "action_or_inputs_not_selected" in {
         x.code for x in check_job_policy(".github/workflows/docs.yml", job, aggregate=False)
     }
+
+
+@pytest.mark.parametrize("change", ["missing", "last", "policy", "tag"])
+@pytest.mark.parametrize(
+    ("filename", "job_id"),
+    [("ci.yml", "validation"), ("ci.yml", "gate"), ("scorecard.yml", "validation")],
+)
+def test_no_job_starts_without_the_selected_egress_audit(
+    filename: str, job_id: str, change: str
+) -> None:
+    """Refuse a job whose hardening step is missing, late, differently set or not pinned.
+
+    Parameters
+    ----------
+    filename : str
+        Workflow file that holds the job.
+    job_id : str
+        Job whose first step is changed.
+    change : str
+        What happens to that step.
+    """
+    path = ".github/workflows/" + filename
+    job = yaml.safe_load((ROOT / path).read_text())["jobs"][job_id]
+    aggregate = job_id == "gate"
+    assert check_job_policy(path, job, aggregate=aggregate) == []
+    steps = job["steps"]
+    assert steps[0]["uses"] == HARDEN_RUNNER
+    if change == "missing":
+        del steps[0]
+    elif change == "last":
+        steps.append(steps.pop(0))
+    elif change == "policy":
+        steps[0]["with"]["egress-policy"] = "off"
+    else:
+        steps[0]["uses"] = "step-security/harden-runner@v2"
+    assert check_job_policy(path, job, aggregate=aggregate) != []
+
+
+def test_documentation_deployment_keeps_its_egress_audit_first() -> None:
+    """Refuse the deployment job without the hardening step."""
+    job = _pages_job()
+    steps = job["steps"]
+    assert isinstance(steps, list)
+    assert steps.pop(0)["uses"] == HARDEN_RUNNER
+    assert _pages_codes(".github/workflows/docs.yml", job) == ["pages_deployment_not_selected"]
+
+
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [("fail-on-severity", "high"), ("comment-summary-in-pr", "always"), ("allow-ghsas", "GHSA-x")],
+)
+def test_dependency_review_inputs_cannot_be_loosened(key: str, value: str) -> None:
+    """Refuse a higher threshold, a comment on the pull request or an admitted advisory.
+
+    Parameters
+    ----------
+    key : str
+        Input of the review action.
+    value : str
+        Value that the repository did not select.
+    """
+    path = ".github/workflows/dependency-review.yml"
+    job = _job("dependency-review.yml")
+    steps = job["steps"]
+    assert isinstance(steps, list)
+    assert steps[-1]["uses"] == DEPENDENCY_REVIEW
+    steps[-1]["with"][key] = value
+    assert [x.code for x in check_job_policy(path, job, aggregate=False)] == [
+        "action_or_inputs_not_selected"
+    ]

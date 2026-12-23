@@ -141,7 +141,7 @@ that it cannot read it would skip; pip-audit, which reads the same file first, r
 
 Development installation uses requirements-dev.txt both as the runtime lock and as isolated build constraints. This selects the hash-locked poetry-core backend for REUSE source builds. An isolated build with an incorrect backend artefact hash must refuse, even if the backend version matches. Cached installation and a fresh source build remain distinct evidence; neither proves bit-for-bit reproducibility of every installed payload.
 
-Run make dependencies or .venv/bin/python tools/check_dependency_alignment.py --root . --json. The check first selects dependency-provenance.json by a digest in maintained source. That receipt records all 30 direct development inputs, the complete 109-package reachable graph, original artefact identifiers and hashes, original installed METADATA digests, raw requirements, active extras and licence declarations. Each selected original artefact hash occurs in its package's actual lock block. The selected graph's active version requirements and extras closure were evaluated independently of the runtime checker. REUSE's selected source archive and locally built wheel metadata are recorded separately. There are no domain runtime dependencies.
+Run make dependencies or .venv/bin/python tools/check_dependency_alignment.py --root . --json. The check first selects dependency-provenance.json by a digest in maintained source. That receipt records all 31 direct development inputs, the complete 110-package reachable graph, original artefact identifiers and hashes, original installed METADATA digests, raw requirements, active extras and licence declarations. Each selected original artefact hash occurs in its package's actual lock block. The selected graph's active version requirements and extras closure were evaluated independently of the runtime checker. REUSE's selected source archive and locally built wheel metadata are recorded separately. There are no domain runtime dependencies.
 
 The command compares selected direct/hash locks, rejection-test lock, hooks, Make configuration, Python settings, native provenance and workflow inputs with maintained digests. It checks the actual executing interpreter, requires a virtual environment, compares every installed METADATA file, refuses unselected distribution metadata and requires the selected console files to exist and be executable. It also runs the read-only native-file verifier. Each input read is bounded to two MiB; the actual site-directory scan is bounded to 4096 entries. Source and metadata links, missing inputs and unsupported changes refuse with located fixed diagnostics. Received metadata cannot choose another path, policy, executable or error message.
 
@@ -228,6 +228,22 @@ Make ci invokes the full preflight; make hook-check invokes the real configured 
 Run a single named check as its own scoped operation with .venv/bin/python tools/preflight_checks.py --root . --check repository-metadata --json. Its single_named_infrastructure_check scope can pass only that command and never clears the full preflight.
 
 ::: preflight_checks
+
+## Runner egress, code rules, dependency changes and external links
+
+Every job starts with Harden-Runner in audit mode. It records the job's outbound connections and blocks none; a list of
+admitted endpoints can follow from those records. The dependency review compares the dependencies of a pull request with
+its base and fails at an advisory of any severity.
+
+make semgrep runs the local rules of `.semgrep.yml`: no shell subprocess, no eval or exec, no unsafe YAML load, no
+pickle, no racy temporary name and no os.system. It first tests every rule on a planted violation, then requires no
+finding in any tracked Python file, and that Semgrep scanned each of them. Semgrep 1.190.0 runs in its container, selected
+by digest, without network, with a read-only file system and read-only inputs. It needs Docker, so it is not part of the
+preflight.
+
+make link-check checks every web link of the tracked Markdown with lychee 0.24.2 and `lychee.toml`. The archive and the
+executable are verified by digest. A workflow runs it weekly and on request, never on a push, so the outage of a foreign
+site cannot block a change. Local links and anchors are checked offline on every change by the documentation check.
 
 ## Workflow policy API
 

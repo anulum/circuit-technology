@@ -96,6 +96,36 @@
       },
       "source_url": "https://github.com/actions/deploy-pages/tree/368f82528645a54fb793d4d04e342629a3f51346",
       "action_bytes": 1244
+    },
+    {
+      "repo": "step-security/harden-runner",
+      "selected_tag": "v2.24.1",
+      "commit": "2729a7c62761011636927c1fdd6ae297c79cf96c",
+      "action_path": "action.yml",
+      "action_sha256": "cb34e89731ca610095cc85754e61531a7117e1c6cb783291bcec0c8848e6ac61",
+      "licence": {
+        "path": "LICENSE",
+        "spdx_id": "Apache-2.0",
+        "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+        "bytes": 11357
+      },
+      "source_url": "https://github.com/step-security/harden-runner/tree/2729a7c62761011636927c1fdd6ae297c79cf96c",
+      "action_bytes": 4051
+    },
+    {
+      "repo": "actions/dependency-review-action",
+      "selected_tag": "v5.0.1",
+      "commit": "bbc44d14a204704ccc493733616cd1e93a0321ec",
+      "action_path": "action.yml",
+      "action_sha256": "582ebeb27ae108f3d8786b5f7b29ddebc5bee3a5446e7ef2b94a3ac984cf587b",
+      "licence": {
+        "path": "LICENSE",
+        "spdx_id": "MIT",
+        "sha256": "399ebcd5cf53d2ba8f32e8d7c7aa77a64b959734f662c533f30b0e75d76012a1",
+        "bytes": 1095
+      },
+      "source_url": "https://github.com/actions/dependency-review-action/tree/bbc44d14a204704ccc493733616cd1e93a0321ec",
+      "action_bytes": 4683
     }
   ],
   "codeql_bundle": {
@@ -127,12 +157,35 @@
     "selected_python": "3.13.18",
     "selected_linux_x86_64_sha256": "ff74eb4cbfedf13968cb04545b4626bbcd1c05bf976f7dbaa625cb5143ef44b7"
   },
+  "lychee_archive": {
+    "version": "0.24.2",
+    "release_tag": "lychee-v0.24.2",
+    "archive": "lychee-x86_64-unknown-linux-gnu.tar.gz",
+    "bytes": 7626970,
+    "github_release_digest": "sha256:1f4e0ef7f6554a6ed33dd7ac144fb2e1bbed98598e7af973042fc5cd43951c9a",
+    "binary_member": "lychee-x86_64-unknown-linux-gnu/lychee",
+    "binary_bytes": 19827680,
+    "binary_sha256": "87e6e75195df5753f08c53b5c0a13694b8328edd8df009914ae9e29b5000162d",
+    "licence_expression": "Apache-2.0 OR MIT",
+    "licence_texts": "LICENSE-APACHE and LICENSE-MIT in the upstream repository at the release tag; the archive carries none"
+  },
+  "semgrep_image": {
+    "version": "1.190.0",
+    "image": "semgrep/semgrep",
+    "digest": "sha256:7addb2e70ff1a67e571b3b5ace219c6148b3cb0ba533008a6e1cf5d6ef164402",
+    "platform": "linux/amd64",
+    "licence_expression": "LGPL-2.1-only",
+    "licence_texts": "LICENSE in the upstream repository github.com/semgrep/semgrep; the image is run, not redistributed",
+    "digest_kind": "image index of the tag 1.190.0",
+    "linux_amd64_digest": "sha256:0c0fe9fef107f51e1f5b14be4214f6763da376af817efef17e30a859671dbdf9"
+  },
   "residuals": [
     "Hosted ubuntu-24.04 image and runner service are maintained externally; no hosted run is qualified.",
     "Official setup-uv action uses service/cache resolution; exact release checksum and package locks remain mandatory.",
     "CodeQL and Scorecard service settings and real hosted executions remain unqualified.",
     "Local CPython 3.13.18 uses the separately recorded original source observation. Updated uv selects a newer standalone build of that same version for a fresh bootstrap; neither runtime byte equivalence nor hosted execution is qualified.",
-    "GitHub Pages service settings (workflow build type, the github-pages environment) are maintained externally; the upload-pages-artifact composite action runs its own pinned actions/upload-artifact v7.0.0 (bbbca2ddaa5d8feaa63e36b76fdaad77386f024f)."
+    "GitHub Pages service settings (workflow build type, the github-pages environment) are maintained externally; the upload-pages-artifact composite action runs its own pinned actions/upload-artifact v7.0.0 (bbbca2ddaa5d8feaa63e36b76fdaad77386f024f).",
+    "Harden-Runner runs in audit mode: it records each job's outbound connections, blocks none and, by default, sends this telemetry to the service of StepSecurity. No hosted record exists yet, so no list of admitted endpoints is selected."
   ],
   "workflow_definitions_prepared": true,
   "complete_pipeline_wiring_qualified": false,

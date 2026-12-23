@@ -107,3 +107,20 @@ test-ci: .venv/bin/python
 	COVERAGE_FILE=$(CURDIR)/.tool-cache/ci-coverage/data .venv/bin/python -m coverage combine .tool-cache/ci-coverage
 	COVERAGE_FILE=$(CURDIR)/.tool-cache/ci-coverage/data .venv/bin/python -m coverage report --fail-under=100
 	COVERAGE_FILE=$(CURDIR)/.tool-cache/ci-coverage/data .venv/bin/python -m coverage json -o .tool-cache/reports/coverage.json
+
+.PHONY: semgrep link-check
+
+semgrep:
+	bash tools/semgrep_check.sh
+
+.tool-cache/native-downloads/lychee-x86_64-unknown-linux-gnu.tar.gz:
+	mkdir -p .tool-cache/native-downloads
+	curl --fail --location --proto '=https' --tlsv1.2 --max-time 90 --max-filesize 7626970 --output $@.part https://github.com/lycheeverse/lychee/releases/download/lychee-v0.24.2/lychee-x86_64-unknown-linux-gnu.tar.gz || { rm -f -- $@.part; exit 1; }
+	printf '%s  %s\n' '1f4e0ef7f6554a6ed33dd7ac144fb2e1bbed98598e7af973042fc5cd43951c9a' '$@.part' | sha256sum --check --strict || { rm -f -- $@.part; exit 1; }
+	mv $@.part $@
+
+link-check: .tool-cache/native-downloads/lychee-x86_64-unknown-linux-gnu.tar.gz
+	mkdir -p .tool-cache/link-check
+	tar --extract --gzip --file $< --directory .tool-cache/link-check --strip-components=1 lychee-x86_64-unknown-linux-gnu/lychee
+	printf '%s  %s\n' '87e6e75195df5753f08c53b5c0a13694b8328edd8df009914ae9e29b5000162d' .tool-cache/link-check/lychee | sha256sum --check --strict
+	.tool-cache/link-check/lychee --config lychee.toml --no-progress -- $$(git ls-files '*.md')

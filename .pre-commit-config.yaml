@@ -114,6 +114,11 @@ repos:
         entry: .venv/bin/taplo fmt --config .taplo.toml --check
         language: system
         types: [toml]
+      - id: shell
+        name: Shell script inspection
+        entry: .venv/bin/shellcheck
+        language: system
+        types: [shell]
       - id: commit-subject
         name: Conventional commit subject
         entry: .venv/bin/conventional-pre-commit --strict build chore ci docs feat fix perf refactor test

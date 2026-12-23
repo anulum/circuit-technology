@@ -34,6 +34,10 @@ jobs:
       CI_JOB_CLASS: correctness
       CI_SOURCE_SCOPE: maintained-python-and-repository
     steps:
+    - name: Audit the runner's network egress
+      uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c
+      with:
+        egress-policy: audit
     - name: Read the exact source
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       with:
@@ -82,5 +86,9 @@ jobs:
       CI_SOURCE_SCOPE: required-job-results
       VALIDATION_RESULT: ${{ needs.validation.result }}
     steps:
+    - name: Audit the runner's network egress
+      uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c
+      with:
+        egress-policy: audit
     - name: Require the real validation result
       run: test "$VALIDATION_RESULT" = success

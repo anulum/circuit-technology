@@ -171,6 +171,38 @@ def test_real_workflow_top_level_policy_mutations_are_independently_refused(
     assert {"path": ".github/workflows/ci.yml", "code": code} in _api(candidate, 2)
 
 
+@pytest.mark.parametrize(
+    ("filename", "triggers"),
+    [
+        ("semgrep.yml", {"workflow_dispatch": {}}),
+        ("dependency-review.yml", {"pull_request_target": {}}),
+        ("link-check.yml", {"push": {}, "workflow_dispatch": {}}),
+        ("link-check.yml", {"workflow_dispatch": {}}),
+    ],
+)
+def test_each_workflow_keeps_its_own_triggers(
+    candidate: Path, filename: str, triggers: dict[str, object]
+) -> None:
+    """Refuse a narrower, a privileged or a blocking trigger of the single-purpose workflows.
+
+    Parameters
+    ----------
+    candidate : pathlib.Path
+        Copy of the real workflow files.
+    filename : str
+        Workflow whose triggers change.
+    triggers : dict
+        Triggers that the policy did not select for it.
+    """
+    path = candidate / ".github/workflows" / filename
+    document = yaml.safe_load(path.read_text())
+    document["on"] = triggers
+    path.write_text(yaml.safe_dump(document, sort_keys=False))
+    assert _api(candidate, 2) == [
+        {"path": f".github/workflows/{filename}", "code": "required_trigger_surface_filtered"}
+    ]
+
+
 def test_unknown_workflows_and_jobs_cannot_silently_escape_classification(candidate: Path) -> None:
     """Refuse actual extra source files and job populations without echoing their values."""
     path = candidate / ".github/workflows/ci.yml"

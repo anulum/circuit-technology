@@ -12,7 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-PROVENANCE_SHA256 = "9255b9c3a9b1fe17331bddaccace4d8ab7e766ee66576da2c90e7492fc92be0a"
+PROVENANCE_SHA256 = "5f9216204da8c11387aea57c78d62af28cf810ec9ac4ee28ce5160452bbc0995"
 ROLES = {
     "ci.yml": "correctness",
     "pre-commit.yml": "hook-parity",
@@ -21,7 +21,29 @@ ROLES = {
     "codeql.yml": "analysis",
     "sbom.yml": "inventory",
     "scorecard.yml": "analysis",
+    "semgrep.yml": "rules",
+    "dependency-review.yml": "review",
+    "link-check.yml": "link-check",
 }
+CHANGE_TRIGGERS: dict[str, object] = {"push": {}, "pull_request": {}, "workflow_dispatch": {}}
+# A dependency review compares a pull request with its base. The external links are checked weekly and on
+# request, never on a push: the outage of a foreign site must not block a change.
+TRIGGERS: dict[str, dict[str, object]] = {
+    "dependency-review.yml": {"pull_request": {}},
+    "link-check.yml": {"schedule": [{"cron": "40 16 * * 4"}], "workflow_dispatch": {}},
+}
+# These jobs install no Python environment, so they carry no settings of it.
+PLAIN_WORKFLOWS = frozenset(
+    {"scorecard.yml", "semgrep.yml", "dependency-review.yml", "link-check.yml"}
+)
+# Audit mode records each job's outbound connections and blocks none; a block list follows from the records.
+HARDEN_RUNNER = "step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c"
+HARDEN_STEP: dict[str, object] = {
+    "name": "Audit the runner's network egress",
+    "uses": HARDEN_RUNNER,
+    "with": {"egress-policy": "audit"},
+}
+DEPENDENCY_REVIEW = "actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec"
 CHECKOUT = "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
 SETUP_UV = "astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951"
 CODEQL_INIT = "github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c"
@@ -40,7 +62,8 @@ PAGES_JOB: dict[str, object] = {
         "url": "$" + "{{ steps.deployment.outputs.page_url }}",
     },
     "steps": [
-        {"name": "Deploy the validated documentation", "id": "deployment", "uses": DEPLOY_PAGES}
+        HARDEN_STEP,
+        {"name": "Deploy the validated documentation", "id": "deployment", "uses": DEPLOY_PAGES},
     ],
 }
 SCORECARD = (
@@ -52,6 +75,7 @@ MAX_BYTES = 262_144
 
 
 BASE_OPERATIONS: list[tuple[str, str]] = [
+    ("uses", HARDEN_RUNNER),
     ("uses", "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"),
     (
         "run",
@@ -87,6 +111,7 @@ APPROVED_OPERATIONS: dict[str, list[tuple[str, str]]] = {
     "pre-commit.yml": [*BASE_OPERATIONS, ("run", "make native-tools"), ("run", "make hook-check")],
     "sbom.yml": [*BASE_OPERATIONS, ("run", "make native-tools"), ("run", "make sbom")],
     "scorecard.yml": [
+        ("uses", HARDEN_RUNNER),
         ("uses", "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"),
         (
             "uses",
@@ -98,6 +123,13 @@ APPROVED_OPERATIONS: dict[str, list[tuple[str, str]]] = {
         ("run", "make native-tools"),
         ("run", "make source-audit"),
     ],
+    "semgrep.yml": [("uses", HARDEN_RUNNER), ("uses", CHECKOUT), ("run", "make semgrep")],
+    "dependency-review.yml": [
+        ("uses", HARDEN_RUNNER),
+        ("uses", CHECKOUT),
+        ("uses", DEPENDENCY_REVIEW),
+    ],
+    "link-check.yml": [("uses", HARDEN_RUNNER), ("uses", CHECKOUT), ("run", "make link-check")],
 }
 
 
@@ -150,6 +182,10 @@ class WorkflowReport:
 def _action_valid(action: str, inputs: object) -> bool:
     if not isinstance(inputs, dict):
         return False
+    if action == HARDEN_RUNNER:
+        return inputs == HARDEN_STEP["with"]
+    if action == DEPENDENCY_REVIEW:
+        return inputs == {"fail-on-severity": "low", "comment-summary-in-pr": "never"}
     if action == CHECKOUT:
         return inputs == {"persist-credentials": False, "fetch-depth": 0}
     if action == SETUP_UV:
@@ -345,8 +381,8 @@ def check_job_policy(name: str, job: object, *, aggregate: bool) -> list[Workflo
         if (
             job.get("needs") != ["validation"]
             or job.get("if") != "$" + "{{ always() }}"
-            or runs != ['test "$VALIDATION_RESULT" = success']
-            or actions
+            or operations
+            != [("uses", HARDEN_RUNNER), ("run", 'test "$VALIDATION_RESULT" = success')]
             or not isinstance(env, dict)
             or env.get("VALIDATION_RESULT") != "$" + "{{ needs.validation.result }}"
         ):
@@ -362,6 +398,9 @@ def check_job_policy(name: str, job: object, *, aggregate: bool) -> list[Workflo
             "sbom.yml": {"make sbom", "make native-tools"},
             "codeql.yml": set(),
             "scorecard.yml": set(),
+            "semgrep.yml": {"make semgrep"},
+            "dependency-review.yml": set(),
+            "link-check.yml": {"make link-check"},
         }[Path(name).name]
         if CHECKOUT not in actions or not required.issubset(runs):
             reasons.append(WorkflowIssue(name, "required_surface_omitted"))

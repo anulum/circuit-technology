@@ -93,7 +93,7 @@ SELECTED_ORIGINALS = {
     "docs/assets/sc_neurocore_target_state.svg": "2d1891201c8864152e42e9723120c6e709e588d9ef4f47d2e8d92cbd9774b2d0",
 }
 COMMENT_SUFFIXES = frozenset(
-    {".py", ".md", ".yml", ".yaml", ".toml", ".cff", ".in", ".ini", ".txt"}
+    {".py", ".md", ".yml", ".yaml", ".toml", ".cff", ".in", ".ini", ".sh", ".txt"}
 )
 COMMENT_NAMES = frozenset(
     {".editorconfig", ".gitattributes", ".gitignore", "Makefile", "CODEOWNERS"}

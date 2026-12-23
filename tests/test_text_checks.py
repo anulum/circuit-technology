@@ -67,6 +67,7 @@ def hook(name: str, path: Path) -> int:
         ("prose", "note.md", "A measured result.\n", "A seamless result.\n"),
         ("yaml", "note.yaml", "key: true\n", "key: yes\n"),
         ("toml", "note.toml", "key = 1\n", "key   =   1\n"),
+        ("shell", "note.sh", '#!/bin/sh\nls "$1"\n', "#!/bin/sh\nls $1\n"),
         ("commit-subject", "message", "fix(core): keep the sign\n", "Keep the sign\n"),
         ("commit-subject", "message", "docs: name the unit\n", "fixup! docs: name the unit\n"),
     ],
