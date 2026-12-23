@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import cached_property
 from html.parser import HTMLParser
 
 
@@ -35,9 +36,9 @@ class HtmlDocument:
     headings: frozenset[str]
     text: tuple[tuple[str, bool], ...]
 
-    @property
+    @cached_property
     def visible_text(self) -> str:
-        """Return decoded visible text with normalised whitespace."""
+        """Return decoded visible text with normalised whitespace, joined once for a page."""
         return " ".join(" ".join(value for value, _ in self.text).split())
 
 
