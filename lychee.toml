@@ -8,8 +8,8 @@
 #
 # Only external web links are checked here; local links and anchors are checked offline by tools/check_documentation.py
 # on every change. A link that still fails after three bounded retries, each with a 60-second timeout, fails the run.
-# No link is excluded. A 429 answer counts as reachable: it says the server limits automated checkers (www.gnu.org
-# does so by user agent), not that the page is gone; 404, 410 and every 5xx answer still fail.
+# No link is excluded. A 429 answer counts as reachable: it says the server limits automated checkers, not
+# that the page is gone; 404, 410 and every 5xx answer still fail.
 scheme = ["https", "http"]
 max_retries = 3
 retry_wait_time = 10
@@ -20,10 +20,6 @@ exclude_all_private = true
 host_concurrency = 2
 
 # Hosts that every repository of the group links to are asked one request at a time, at most one a second.
-[hosts."www.gnu.org"]
-concurrency = 1
-request_interval = "1s"
-
 [hosts."doi.org"]
 concurrency = 1
 request_interval = "1s"

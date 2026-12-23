@@ -615,7 +615,9 @@ LICENCE_IMAGE = "https://img.shields.io/badge/License-AGPL_v3-blue.svg"
 SUPPORT_BADGES = (
     "[![Sponsor](" + SPONSOR_IMAGE + ")](https://github.com/sponsors/anulum)",
     "[![Buy Me a Coffee](" + COFFEE_IMAGE + ")](https://buymeacoffee.com/anulum)",
-    "[![License: AGPL v3](" + LICENCE_IMAGE + ")](https://www.gnu.org/licenses/agpl-3.0)",
+    "[![License: AGPL v3]("
+    + LICENCE_IMAGE
+    + ")](https://spdx.org/licenses/AGPL-3.0-or-later.html)",
 )
 
 

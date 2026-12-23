@@ -17,7 +17,7 @@ CIRCUIT-TECHNOLOGY — repository foundation
 [![Repository correctness](https://github.com/anulum/circuit-technology/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/anulum/circuit-technology/actions/workflows/ci.yml)
 [![Sponsor](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/anulum)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-anulum-ffdd00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/anulum)
-[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](https://spdx.org/licenses/AGPL-3.0-or-later.html)
 [![REUSE status](https://api.reuse.software/badge/github.com/anulum/circuit-technology)](https://api.reuse.software/info/github.com/anulum/circuit-technology)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17592/badge)](https://www.bestpractices.dev/projects/17592)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24984838.svg)](https://doi.org/10.5281/zenodo.24984838)
