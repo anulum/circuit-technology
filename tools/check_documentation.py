@@ -26,6 +26,7 @@ from documentation_policy import (
     PRIVATE_PARTS,
     RENDERED_ROOT_DOCUMENTS,
     ROOT_DOCUMENTS,
+    SITE_PATH,
     UNSUPPORTED_CLAIM,
     DocumentationIssue,
     DocumentationReport,
@@ -33,6 +34,7 @@ from documentation_policy import (
     _read,
     validate_documentation_configuration,
 )
+from repository_policy import CHANGELOG_FRAGMENT, changelog_fragments
 
 
 def _tree(root: Path, relative: str, limit: int) -> tuple[list[str], list[DocumentationIssue]]:
@@ -123,7 +125,11 @@ def _api_anchors(root: Path, module: str) -> frozenset[str] | DocumentationIssue
 
 
 def _link_issues(
-    root: Path, name: str, document: HtmlDocument, anchors: dict[Path, frozenset[str]]
+    root: Path,
+    name: str,
+    document: HtmlDocument,
+    anchors: dict[Path, frozenset[str]],
+    base: str = "/",
 ) -> list[DocumentationIssue]:
     reasons: list[DocumentationIssue] = []
     for index, value in enumerate(document.links):
@@ -152,8 +158,11 @@ def _link_issues(
         target = Path(os.path.abspath(root / name)).parent / decoded
         if not link.path:
             target = root / name
+        elif link.path.startswith(base):
+            target = root / unquote(link.path).removeprefix(base).lstrip("/")
         elif link.path.startswith("/"):
-            target = root / unquote(link.path).lstrip("/")
+            reasons.append(DocumentationIssue(location, "local_link_outside_scope"))
+            continue
         target = Path(os.path.abspath(target))
         try:
             relative = target.relative_to(root)
@@ -213,6 +222,7 @@ def validate_documentation(root: Path) -> DocumentationReport:
     roots, issues = _root_documents(root)
     reasons.extend(issues)
     sources.extend(roots)
+    sources.extend(sorted(changelog_fragments(root)))
     site = root / ".tool-cache/site"
     rendered, issues = _tree(root, ".tool-cache/site", 1024)
     reasons.extend(issues)
@@ -233,7 +243,7 @@ def validate_documentation(root: Path) -> DocumentationReport:
             )
         doc = inspect_html(markdown.markdown(text, extensions=["fenced_code", "tables", "toc"]))
         documents[name] = doc
-        if not doc.headings:
+        if not doc.headings and not CHANGELOG_FRAGMENT.fullmatch(name):
             reasons.append(DocumentationIssue(name, "document_content_empty"))
         if FORBIDDEN_TEXT.search(doc.visible_text) or FORBIDDEN_TEXT.search(_without_header(text)):
             reasons.append(DocumentationIssue(name, "private_or_provenance_text_visible"))
@@ -315,7 +325,9 @@ def validate_documentation(root: Path) -> DocumentationReport:
                 reasons.append(DocumentationIssue(name, "rendered_text_differs"))
     for name, doc in html.items():
         reasons.extend(
-            _link_issues(site, str(Path(name).relative_to(".tool-cache/site")), doc, site_anchors)
+            _link_issues(
+                site, str(Path(name).relative_to(".tool-cache/site")), doc, site_anchors, SITE_PATH
+            )
         )
     required_text = {
         "README.md": "There is no installed technology-profile package, leaf-cell binder, board-profile loader or qualified facility record.",

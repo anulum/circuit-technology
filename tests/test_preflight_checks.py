@@ -169,9 +169,10 @@ def test_real_software_inventories_match_source_bytes_and_installed_versions(
 
     from packaging.utils import canonicalize_name
 
-    from repository_policy import DIRECTORIES, PUBLIC_PATHS
+    from repository_policy import DIRECTORIES, PUBLIC_PATHS, changelog_fragments
 
-    for name in PUBLIC_PATHS - DIRECTORIES:
+    fragments = changelog_fragments(ROOT)
+    for name in (PUBLIC_PATHS - DIRECTORIES) | fragments:
         destination = tmp_path / name
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / name, destination)
@@ -208,8 +209,8 @@ def test_real_software_inventories_match_source_bytes_and_installed_versions(
         )
     ancillary = {
         name for name in PUBLIC_PATHS if name.endswith(".license") or name.startswith("LICENSES/")
-    } | {"LICENSE", "REUSE.toml"}
-    assert set(records) == PUBLIC_PATHS - DIRECTORIES - ancillary
+    } | {"LICENSE", "REUSE.toml", "vendor/axe-core-4.14.1/LICENSE"}
+    assert set(records) == (PUBLIC_PATHS - DIRECTORIES - ancillary) | fragments
     assert all(
         records[name] == hashlib.sha1((ROOT / name).read_bytes(), usedforsecurity=False).hexdigest()
         for name in records
@@ -220,7 +221,7 @@ def test_real_software_inventories_match_source_bytes_and_installed_versions(
     actual = {canonicalize_name(x["name"]): x["version"] for x in bom["components"]}
     expected = {canonicalize_name(x.metadata["Name"]): x.version for x in distributions()}
     assert actual == expected
-    assert len(actual) == 110
+    assert len(actual) == 111
     assert bom["bomFormat"] == "CycloneDX"
 
     target = tmp_path / ".tool-cache/reports/source.spdx"

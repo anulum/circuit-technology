@@ -40,13 +40,15 @@ are introduced in waves; practices that need runtime code, a package or a releas
 | Security | Published OpenSSF Scorecard results | planned | repository-level; introduced in the current practice waves |
 | Reproducibility | Pinned toolchain and locked environments, rebuilt as in CI | implements | `workflow-provenance.json`, `dependency-provenance.json` |
 | Reproducibility | Byte-identical rebuilds of distributions | planned | with the first distribution |
-| Reproducibility | Reproducible development environment (dev container) | planned | repository-level; introduced in the current practice waves |
+| Reproducibility | Development container equal to the environment of the workflows | implements | `.devcontainer/`; `tests/test_devcontainer.py` |
 | Review and process | Author's review of every change against the written rules before it lands | implements | records kept by the maintainers |
 | Review and process | Pre-commit hooks | implements | `.pre-commit-config.yaml` |
 | Review and process | Spelling, Markdown, YAML, TOML, shell scripts, prose and commit subjects checked | implements | `.pre-commit-config.yaml` |
 | Review and process | Licence and copyright on every file (REUSE) | implements | preflight check `reuse` |
 | Documentation | Documentation site built with link and content checks, published on GitHub Pages | implements | `make docs`; the `pages` job of `.github/workflows/docs.yml` |
+| Documentation | Every built page checked with axe-core against WCAG 2.2 A and AA | implements | `make accessibility`; `.github/workflows/docs.yml` |
+| Documentation | Plain index of the documentation, `llms.txt` | implements | `tools/documentation_hooks.py` |
 | Documentation | External links checked weekly | implements | `make link-check`; `.github/workflows/link-check.yml` |
-| Documentation | Changelog with an `[Unreleased]` section | implements | [CHANGELOG.md](CHANGELOG.md) |
+| Documentation | Changelog, with one fragment for each change since the last entry | implements | [CHANGELOG.md](CHANGELOG.md); `changelog.d/` |
 | Documentation | Citation metadata | implements | [CITATION.cff](CITATION.cff) |
 | Process | OpenSSF Best Practices criteria | implements | [project 17592](https://www.bestpractices.dev/projects/17592), passing level |

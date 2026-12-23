@@ -16,6 +16,8 @@ Source is licensed under [AGPL-3.0-or-later](LICENSE). Commercial licensing is a
 
 The ANULUM and Fortis Studio branding assets retain their original attribution. External frameworks, tools, open process design kits, board documentation and future development distributions retain their own licences. A source licence does not grant rights to customer designs, foundry or vendor material under non-disclosure, private captures, signatures, credentials or trademarks beyond their stated terms.
 
+The repository holds one third-party program, unchanged: axe-core 4.14.1 by Deque Systems, Inc., in `vendor/axe-core-4.14.1`, under the [Mozilla Public License 2.0](vendor/axe-core-4.14.1/LICENSE). The accessibility check runs it; it is no part of the published documentation.
+
 The following owner reservation applies to this repository from its creation on 2026-11-22.
 
 ## Text and data mining reservation

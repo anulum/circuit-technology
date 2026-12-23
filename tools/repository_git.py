@@ -9,11 +9,17 @@
 
 from __future__ import annotations
 
-import subprocess  # nosec B404  # Required bounded native tool execution.
 from pathlib import Path
 
 from check_repository_metadata import PUBLIC_REMOTE
-from repository_policy import EXCLUDED, PUBLIC_PATHS, InventoryIssue, admit_root
+from command_runner import ChildUnavailableError, run_child
+from repository_policy import (
+    CHANGELOG_FRAGMENT,
+    EXCLUDED,
+    PUBLIC_PATHS,
+    InventoryIssue,
+    admit_root,
+)
 
 PRIVATE_PROBES = ("docs/internal/probe.md", "docs/internal/nested/probe.json")
 MAX_GIT_BYTES = 1_048_576
@@ -58,25 +64,21 @@ def inspect_repository_git(root: Path) -> tuple[InventoryIssue, ...]:
     outputs: list[str] = []
     for arguments in commands:
         try:
-            result = subprocess.run(  # nosec B603  # Only source-selected argument vectors; no shell.
+            status, raw = run_child(
                 ["/usr/bin/git", "--no-optional-locks", "-c", "core.fsmonitor=false", *arguments],
                 cwd=root,
-                input="\0".join(PRIVATE_PROBES) + "\0",
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                errors="strict",
                 timeout=15,
-                check=False,
+                input_bytes=("\0".join(PRIVATE_PROBES) + "\0").encode(),
             )
-        except (OSError, subprocess.SubprocessError, UnicodeError):
+            output = raw.decode("utf-8")
+        except (ChildUnavailableError, UnicodeError):
             return (*reasons, InventoryIssue("git", "git_query_unavailable", 3))
-        if len(result.stdout.encode("utf-8")) > MAX_GIT_BYTES:
+        if len(raw) > MAX_GIT_BYTES:
             return (*reasons, InventoryIssue("git", "git_output_limit"))
-        detached = arguments[0] == "symbolic-ref" and result.returncode == 1
-        if result.returncode != 0 and arguments[0] != "check-ignore" and not detached:
+        detached = arguments[0] == "symbolic-ref" and status == 1
+        if status != 0 and arguments[0] != "check-ignore" and not detached:
             return (*reasons, InventoryIssue("git", "git_query_unavailable", 3))
-        outputs.append(result.stdout)
+        outputs.append(output)
     if outputs[0].rstrip("\n") != str(root):
         reasons.append(InventoryIssue("git", "not_repository_root"))
     branch = outputs[1].rstrip("\n")
@@ -91,7 +93,7 @@ def inspect_repository_git(root: Path) -> tuple[InventoryIssue, ...]:
     ):
         reasons.append(InventoryIssue("git", "remote_not_canonical"))
     for name in sorted(set(outputs[3].split("\0")) - {""}):
-        if name not in PUBLIC_PATHS or any(
+        if not (name in PUBLIC_PATHS or CHANGELOG_FRAGMENT.fullmatch(name)) or any(
             name == item or name.startswith(item + "/") for item in EXCLUDED
         ):
             reasons.append(InventoryIssue("git_index", "unapproved_tracked_path"))

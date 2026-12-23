@@ -24,6 +24,7 @@ from workflow_rules import (
     PROVENANCE_SHA256,
     ROLES,
     TRIGGERS,
+    VENDORED_FILES,
     WorkflowIssue,
     WorkflowReport,
     check_job_policy,
@@ -170,6 +171,8 @@ def validate_workflow_policy(root: Path) -> WorkflowReport:
         for filename in files:
             relative = (directory / filename).relative_to(root).as_posix()
             suffix = Path(filename).suffix.lower()
+            if relative in VENDORED_FILES:
+                continue
             if suffix == ".py" and not relative.startswith(("tools/", "tests/")):
                 reasons.append(WorkflowIssue("source_tree", "python_analysis_scope_omitted"))
             elif suffix in {

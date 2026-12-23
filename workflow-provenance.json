@@ -179,13 +179,36 @@
     "digest_kind": "image index of the tag 1.190.0",
     "linux_amd64_digest": "sha256:0c0fe9fef107f51e1f5b14be4214f6763da376af817efef17e30a859671dbdf9"
   },
+  "axe_core_archive": {
+    "version": "4.14.1",
+    "archive": "axe-core-4.14.1.tgz",
+    "source": "https://registry.npmjs.org/axe-core/-/axe-core-4.14.1.tgz",
+    "bytes": 708405,
+    "sha256": "e6b0ce02b84d892e2e33e403485e7f3d6c29e2be6df65daf44d89ba564139745",
+    "npm_shasum": "14d8a6f3f085afd126b8b5ca1e42e50e17fb1d99",
+    "file": "package/axe.min.js",
+    "file_bytes": 653780,
+    "file_sha256": "29348999450cdf2849a8e70b7912fc2da85a849da39c0d0d5394f51d4a9ed95c",
+    "licence_file": "package/LICENSE",
+    "licence_sha256": "af175b9d96ee93c21a036152e1b905b0b95304d4ae8c2c921c7609100ba8df7e",
+    "licence_expression": "MPL-2.0",
+    "custody": "unchanged copies of both files in vendor/axe-core-4.14.1; no job downloads them"
+  },
+  "devcontainer_image": {
+    "image": "mcr.microsoft.com/devcontainers/base",
+    "tag": "ubuntu-24.04",
+    "digest": "sha256:d94c97dd9cacf183d0a6fd12a8e87b526e9e928307674ae9c94139139c0c6eae",
+    "digest_kind": "image index of the tag",
+    "use": "development only; no workflow runs it"
+  },
   "residuals": [
     "Hosted ubuntu-24.04 image and runner service are maintained externally; no hosted run is qualified.",
     "Official setup-uv action uses service/cache resolution; exact release checksum and package locks remain mandatory.",
     "CodeQL and Scorecard service settings and real hosted executions remain unqualified.",
     "Local CPython 3.13.18 uses the separately recorded original source observation. Updated uv selects a newer standalone build of that same version for a fresh bootstrap; neither runtime byte equivalence nor hosted execution is qualified.",
     "GitHub Pages service settings (workflow build type, the github-pages environment) are maintained externally; the upload-pages-artifact composite action runs its own pinned actions/upload-artifact v7.0.0 (bbbca2ddaa5d8feaa63e36b76fdaad77386f024f).",
-    "Harden-Runner runs in audit mode: it records each job's outbound connections, blocks none and, by default, sends this telemetry to the service of StepSecurity. No hosted record exists yet, so no list of admitted endpoints is selected."
+    "Harden-Runner runs in audit mode: it records each job's outbound connections, blocks none and, by default, sends this telemetry to the service of StepSecurity. No hosted record exists yet, so no list of admitted endpoints is selected.",
+    "The accessibility check runs the Google Chrome of the hosted image, which no lock selects; its rules are those of the pinned axe-core."
   ],
   "workflow_definitions_prepared": true,
   "complete_pipeline_wiring_qualified": false,

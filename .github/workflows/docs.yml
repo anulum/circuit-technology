@@ -66,6 +66,8 @@ jobs:
         uv pip sync --require-hashes --build-constraints requirements-dev.txt --python .venv/bin/python requirements-dev.txt
     - name: Build the real documentation
       run: make docs
+    - name: Check the accessibility of every built page
+      run: make accessibility
     - name: Retain the built documentation for Pages
       uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
       with:

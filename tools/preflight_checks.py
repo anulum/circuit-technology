@@ -13,7 +13,6 @@ import argparse
 import hashlib
 import json
 import os
-import subprocess  # nosec B404  # Required bounded native tool execution.
 import sys
 import tempfile
 from dataclasses import dataclass
@@ -21,11 +20,13 @@ from pathlib import Path
 from typing import TextIO
 
 from check_repository_metadata import REPOSITORY_NAME
+from command_runner import ChildUnavailableError, run_child
 from repository_policy import (
     DIRECTORIES,
     PUBLIC_PATHS,
     InventoryIssue,
     admit_root,
+    changelog_fragments,
     read_inventory_input,
 )
 
@@ -186,7 +187,7 @@ def run_check(root: Path, name: str) -> CheckResult:
     Notes
     -----
     Logs are temporary files in the checkout's cache; no child text reaches the
-    caller. subprocess.run waits for its direct child, including its timeout
+    caller. The launcher waits for its direct child, including its timeout
     cleanup. Each launched tool remains responsible for its own descendants.
     This does not attest descendant cleanup or a system-wide resource ceiling.
     """
@@ -216,7 +217,7 @@ def run_check(root: Path, name: str) -> CheckResult:
             if name in {"gitleaks", "source-spdx"}:
                 projection = directory / REPOSITORY_NAME
                 projection.mkdir()
-                for relative in sorted(PUBLIC_PATHS - DIRECTORIES):
+                for relative in sorted((PUBLIC_PATHS - DIRECTORIES) | changelog_fragments(root)):
                     data = read_inventory_input(root, relative)
                     if isinstance(data, InventoryIssue):
                         return CheckResult(
@@ -244,30 +245,29 @@ def run_check(root: Path, name: str) -> CheckResult:
                 (directory / "stdout").open("w+b") as stdout,
                 (directory / "stderr").open("w+b") as stderr,
             ):
-                result = subprocess.run(  # nosec B603  # Only source-selected argument vectors; no shell.
+                status, _ = run_child(
                     command,
                     cwd=working_directory,
-                    env=environment,
+                    timeout=selected.timeout,
+                    environment=environment,
                     stdout=stdout,
                     stderr=stderr,
-                    timeout=selected.timeout,
-                    check=False,
                 )
                 stdout.seek(0)
                 raw = stdout.read(1_048_577)
                 stderr.seek(0, 2)
                 if len(raw) > 1_048_576 or stderr.tell() > 1_048_576:
                     return CheckResult(name, "refused", 2, "child_output_limit")
-                if name == "source-spdx" and result.returncode == 0:
+                if name == "source-spdx" and status == 0:
                     destination = root / ".tool-cache/reports/source.spdx"
                     if isinstance(admit_root(destination), InventoryIssue):
                         return CheckResult(name, "refused", 2, "source_output_link_refused")
                     destination.parent.mkdir(parents=True, exist_ok=True)
                     destination.write_bytes(raw)
-    except (OSError, subprocess.SubprocessError):
+    except (OSError, ChildUnavailableError):
         return CheckResult(name, "unavailable", 3, "required_check_unavailable")
     digest = hashlib.sha256(raw).hexdigest()
-    exit_code = 0 if result.returncode == 0 else 2
+    exit_code = 0 if status == 0 else 2
     if selected.gate is not None:
         try:
             document: object = json.loads(raw)
@@ -277,12 +277,12 @@ def run_check(root: Path, name: str) -> CheckResult:
             not isinstance(document, dict)
             or document.get("gate") != selected.gate
             or document.get("status")
-            != {0: "pass", 2: "refused", 3: "unavailable", 4: "invalid"}.get(result.returncode)
+            != {0: "pass", 2: "refused", 3: "unavailable", 4: "invalid"}.get(status)
             or not isinstance(document.get("reasons"), list)
-            or bool(document["reasons"]) != (result.returncode != 0)
+            or bool(document["reasons"]) != (status != 0)
         ):
             return CheckResult(name, "refused", 2, "invalid_child_report", digest)
-        exit_code = result.returncode
+        exit_code = status
     return CheckResult(
         name,
         {0: "pass", 2: "refused", 3: "unavailable", 4: "invalid"}[exit_code],

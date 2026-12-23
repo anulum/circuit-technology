@@ -40,7 +40,9 @@ def candidate(tmp_path: Path) -> Path:
         SOURCE / "LICENSE",
     ]:
         shutil.copyfile(path, root / path.name)
-    for relative in sorted(name for name in PUBLIC_PATHS if name.startswith(("docs/", "tools/"))):
+    for relative in sorted(
+        name for name in PUBLIC_PATHS if name.startswith(("docs/", "tools/", "vendor/"))
+    ):
         target = root / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(SOURCE / relative, target)
@@ -315,6 +317,24 @@ def test_source_provenance_private_and_unimplemented_claims_refuse(
     path = candidate / "README.md"
     path.write_text(path.read_text() + "\n\n" + body + "\n")
     assert code in _codes(candidate)[1]
+
+
+@pytest.mark.parametrize(
+    ("reference", "code"),
+    [
+        ("/circuit-technology/validation-tooling/", None),
+        ("/circuit-technology/absent/", "local_link_unavailable"),
+        ("/validation-tooling/", "local_link_outside_scope"),
+    ],
+)
+def test_a_built_page_links_from_the_root_of_the_host_only_to_the_published_site(
+    candidate: Path, reference: str, code: str | None
+) -> None:
+    """Resolve such a link below the published path; elsewhere on the host lies another site."""
+    path = candidate / ".tool-cache/site/404.html"
+    text = path.read_text().replace("</body>", f'<a href="{reference}">example</a></body>')
+    _write(path, text)
+    assert _codes(candidate) == ((0, set()) if code is None else (2, {code}))
 
 
 @pytest.mark.parametrize("change", ["missing_unreleased", "fake_release"])

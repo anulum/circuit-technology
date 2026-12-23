@@ -6,7 +6,7 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # CIRCUIT-TECHNOLOGY — repository identity and validation foundation
 
-.PHONY: docs licence metadata source-provenance
+.PHONY: accessibility changelog docs licence metadata source-provenance
 SHELL := /bin/bash
 .SHELLFLAGS := -eu -o pipefail -c
 
@@ -14,6 +14,17 @@ docs: .venv/bin/mkdocs
 	.venv/bin/python tools/check_documentation.py --root . --configuration-only --json
 	.venv/bin/mkdocs build --strict --clean --config-file mkdocs.yml
 	.venv/bin/python tools/check_documentation.py --root . --json
+
+accessibility: docs
+	.venv/bin/python tools/check_accessibility.py --root . --json
+
+# Compile the changelog fragments into CHANGELOG.md for VERSION, without their headers, and remove them.
+changelog: .venv/bin/towncrier
+	test -n "$(VERSION)"
+	.venv/bin/towncrier build --yes --version "$(VERSION)"
+	mkdir -p .tool-cache/tmp
+	sed --null-data --regexp-extended 's/\n- <!--\n(  [^\n]+\n){7}  -->\n\n  /\n- /g; s/\n{3,}/\n\n/g; s/\n+$$/\n/' CHANGELOG.md > .tool-cache/tmp/CHANGELOG.md
+	cp .tool-cache/tmp/CHANGELOG.md CHANGELOG.md
 
 licence: .venv/bin/reuse
 	.venv/bin/reuse --no-multiprocessing lint

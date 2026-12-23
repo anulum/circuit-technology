@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import re
 import stat
 from dataclasses import dataclass
 from pathlib import Path
@@ -131,6 +132,19 @@ REQUIRED_PATHS = frozenset(
 )
 PUBLIC_PATHS = REQUIRED_PATHS | frozenset(
     (
+        ".devcontainer/devcontainer.json",
+        ".devcontainer/devcontainer.json.license",
+        ".devcontainer/setup.sh",
+        "LICENSES/MPL-2.0.txt",
+        "changelog.d/README.md",
+        "tests/test_accessibility.py",
+        "tests/test_changelog_fragments.py",
+        "tests/test_command_runner.py",
+        "tests/test_devcontainer.py",
+        "tools/check_accessibility.py",
+        "tools/command_runner.py",
+        "vendor/axe-core-4.14.1/LICENSE",
+        "vendor/axe-core-4.14.1/axe.min.js",
         ".github/workflows/dependency-review.yml",
         ".github/workflows/link-check.yml",
         ".github/workflows/semgrep.yml",
@@ -204,6 +218,11 @@ PUBLIC_PATHS = REQUIRED_PATHS | frozenset(
     )
 )
 
+#: The entry of one change that a user can notice. A release compiles these files into CHANGELOG.md; they come and go
+#: with the changes, so the public tree admits them by this form and not by name.
+CHANGELOG_FRAGMENT = re.compile(
+    r"changelog\.d/[a-z0-9]+(?:-[a-z0-9]+)*\.(?:added|changed|fixed|removed|security)\.md"
+)
 SELECTED_CONFIGURATION = {
     ".semgrep.yml": "218566a084859fb62c13f38b9f2d66135a83e6b53c5b1bff9fd6c6734d167c77",
     "lychee.toml": "58d50d6f8b66557d1cccf9c242bead8dd4be9a7bd0ef4ce3efe3ebfb64a62b8f",
@@ -307,6 +326,26 @@ class InventoryReport:
             "status": {0: "pass", 2: "refused", 3: "unavailable", 4: "invalid"}[self.exit_code],
             "reasons": [{"path": x.path, "code": x.code} for x in self.reasons],
         }
+
+
+def changelog_fragments(root: Path) -> frozenset[str]:
+    """Return the names of the changelog fragments that wait for the next release.
+
+    Parameters
+    ----------
+    root : pathlib.Path
+        Repository checkout.
+
+    Returns
+    -------
+    frozenset of str
+        Repository-relative names; empty without the directory, whose absence the tree check reports.
+    """
+    try:
+        names = [f"changelog.d/{path.name}" for path in (root / "changelog.d").iterdir()]
+    except OSError:
+        return frozenset()
+    return frozenset(name for name in names if CHANGELOG_FRAGMENT.fullmatch(name))
 
 
 def admit_root(root: Path) -> Path | InventoryIssue:

@@ -119,6 +119,12 @@ repos:
         entry: .venv/bin/shellcheck
         language: system
         types: [shell]
+      - id: changelog-fragments
+        name: Names and types of the changelog fragments
+        entry: .venv/bin/towncrier build --draft --version check
+        language: system
+        pass_filenames: false
+        always_run: true
       - id: commit-subject
         name: Conventional commit subject
         entry: .venv/bin/conventional-pre-commit --strict build chore ci docs feat fix perf refactor test

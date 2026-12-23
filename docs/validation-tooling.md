@@ -141,7 +141,7 @@ that it cannot read it would skip; pip-audit, which reads the same file first, r
 
 Development installation uses requirements-dev.txt both as the runtime lock and as isolated build constraints. This selects the hash-locked poetry-core backend for REUSE source builds. An isolated build with an incorrect backend artefact hash must refuse, even if the backend version matches. Cached installation and a fresh source build remain distinct evidence; neither proves bit-for-bit reproducibility of every installed payload.
 
-Run make dependencies or .venv/bin/python tools/check_dependency_alignment.py --root . --json. The check first selects dependency-provenance.json by a digest in maintained source. That receipt records all 31 direct development inputs, the complete 110-package reachable graph, original artefact identifiers and hashes, original installed METADATA digests, raw requirements, active extras and licence declarations. Each selected original artefact hash occurs in its package's actual lock block. The selected graph's active version requirements and extras closure were evaluated independently of the runtime checker. REUSE's selected source archive and locally built wheel metadata are recorded separately. There are no domain runtime dependencies.
+Run make dependencies or .venv/bin/python tools/check_dependency_alignment.py --root . --json. The check first selects dependency-provenance.json by a digest in maintained source. That receipt records all 32 direct development inputs, the complete 111-package reachable graph, original artefact identifiers and hashes, original installed METADATA digests, raw requirements, active extras and licence declarations. Each selected original artefact hash occurs in its package's actual lock block. The selected graph's active version requirements and extras closure were evaluated independently of the runtime checker. REUSE's selected source archive and locally built wheel metadata are recorded separately. There are no domain runtime dependencies.
 
 The command compares selected direct/hash locks, rejection-test lock, hooks, Make configuration, Python settings, native provenance and workflow inputs with maintained digests. It checks the actual executing interpreter, requires a virtual environment, compares every installed METADATA file, refuses unselected distribution metadata and requires the selected console files to exist and be executable. It also runs the read-only native-file verifier. Each input read is bounded to two MiB; the actual site-directory scan is bounded to 4096 entries. Source and metadata links, missing inputs and unsupported changes refuse with located fixed diagnostics. Received metadata cannot choose another path, policy, executable or error message.
 
@@ -174,6 +174,35 @@ HTML and compares its headings and visible content with the original source,
 so stale or missing policy pages cannot inherit a passing source inspection.
 
 ::: documentation_hooks
+
+## Accessibility of the documentation
+
+make accessibility builds the documentation and checks every page against WCAG 2.0, 2.1 and 2.2 at the levels A and AA. Google
+Chrome opens each page of a temporary copy, with every host name unresolvable, and axe-core 4.14.1 judges the rendered page.
+A violation of any impact is refused, and so is a page that asks for a remote resource or whose own files do not load. The
+documentation workflow runs this check before it publishes. Automatic rules find only part of the possible barriers, so a
+pass is not a statement of conformance.
+
+The check found the present faults of the theme, and the hook corrects them: the contrast of the footer and of highlighted
+code, links that only their colour marked, and code blocks that needed scrolling. The pages load no remote font. The hook
+also writes `llms.txt`, a plain index of the pages with their published addresses.
+
+::: check_accessibility
+
+::: command_runner
+
+## Development container
+
+`.devcontainer/devcontainer.json` names the Ubuntu 24.04 base image for development containers by digest and gives every
+command the settings of the workflows. `.devcontainer/setup.sh` installs the uv release of the workflows, after comparing
+its digest, and runs their commands: both locked Python environments and the native tools. A test keeps the two equal. The
+image holds no browser, so make accessibility and the tests of that check need a computer with Google Chrome.
+
+## Changelog fragments
+
+A change that a user can notice adds one file to `changelog.d`; its README gives the form. A commit hook refuses a file with
+another name or type, and the source check one without a header or a text. make changelog compiles the files into
+`CHANGELOG.md` for a release.
 
 ## Capability inventory
 

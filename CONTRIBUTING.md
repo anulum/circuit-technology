@@ -22,7 +22,11 @@ The foundation is still being assembled. Its current development graph is hash-l
 
 Run make native-tools before hooks and native-tool tests in a fresh checkout. Downloads are selected official Linux x86-64 release files with exact source-bound hashes; the local native file-identity hook verifies installed files and original licences. Native Gitleaks runs through the selected repository cache path. Changed existing native files refuse rather than being silently replaced.
 
+Record a change that a user can notice as a file in `changelog.d`, in the form that `changelog.d/README.md` describes; `CHANGELOG.md` itself changes only with a release.
+
 ## Development environment
+
+The development container builds this environment: open the repository in a tool that reads `.devcontainer/devcontainer.json`. Without the container, follow the steps below.
 
 The selected tooling platform is Linux x86-64 with CPython 3.13.18. Begin with the verified uv 0.14.0 tool identified in workflow-provenance.json; these instructions do not install an arbitrary latest tool. Run from this checkout on the intended working filesystem:
 

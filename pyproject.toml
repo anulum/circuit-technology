@@ -65,11 +65,12 @@ extend-exclude = [
     "schemas/",
     "tests/fixtures/",
     ".vale/styles/",
+    "vendor/",
 ]
 
 [tool.typos.default]
 locale = "en-gb"
-# Quoted code, and names of packages, actions, settings and anchors that others chose.
+# Quoted code, and names of packages, actions, settings, anchors and style properties that others chose.
 extend-ignore-re = [
     "(?s)```.*?```",
     "`[^`\\n]+`",
@@ -81,6 +82,7 @@ extend-ignore-re = [
     "actionlint\"?,? \"?-color",
     "logoColor",
     "align=\"center\"",
+    "[{;-]\\s*color\\b",
 ]
 
 [tool.typos.default.extend-identifiers]
@@ -128,3 +130,36 @@ allowed-elements = [
 
 [tool.rumdl.MD046]
 style = "fenced"
+
+[tool.towncrier]
+directory = "changelog.d"
+filename = "CHANGELOG.md"
+start_string = "<!-- releases -->\n"
+title_format = "## [{version}] - {project_date}"
+issue_format = ""
+ignore = ["README.md"]
+
+[[tool.towncrier.type]]
+directory = "security"
+name = "Security"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "added"
+name = "Added"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "changed"
+name = "Changed"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "fixed"
+name = "Fixed"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "removed"
+name = "Removed"
+showcontent = true

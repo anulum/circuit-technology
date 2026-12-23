@@ -43,3 +43,9 @@ path = [
 precedence = "override"
 SPDX-FileCopyrightText = "1998-2026 Miroslav Šotek <protoscience@anulum.li>"
 SPDX-License-Identifier = "LicenseRef-Owner-Supplied-Emblem"
+
+[[annotations]]
+path = ["vendor/axe-core-4.14.1/axe.min.js", "vendor/axe-core-4.14.1/LICENSE"]
+precedence = "override"
+SPDX-FileCopyrightText = "2015-2026 Deque Systems, Inc."
+SPDX-License-Identifier = "MPL-2.0"
