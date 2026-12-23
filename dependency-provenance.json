@@ -2800,8 +2800,8 @@
         }
       ],
       "active_extras": [],
-      "installed_metadata_path": "python_discovery-1.9.15.dist-info/METADATA",
-      "installed_metadata_sha256": "2fc84ff45e3766b5069e4d2663768acfec7fd3866e1ef0122e6556d1615a2b06",
+      "installed_metadata_path": "python_discovery-1.9.16.dist-info/METADATA",
+      "installed_metadata_sha256": "e032fc229566a0be7c1ef56c21f12c378587d62e41faac4a517de61c78730f3c",
       "licence_classifiers": [],
       "licence_expression": "MIT",
       "licence_label": null,
@@ -2813,14 +2813,14 @@
       "requires_python": ">=3.9",
       "role": "transitive",
       "source_artifact": {
-        "bytes": 101520,
-        "filename": "python_discovery-1.9.15-py3-none-any.whl",
+        "bytes": 101575,
+        "filename": "python_discovery-1.9.16-py3-none-any.whl",
         "kind": "bdist_wheel",
-        "sha256": "00d778df9a6305af0e7dbbe86a5c383f9e6e7480e847b4d7fa0b7675f4c4a63f",
-        "url": "https://files.pythonhosted.org/packages/8c/3e/143a040cc5e561e405a4843c36bfd69a6918eb5467bb901b1a0d7c39788f/python_discovery-1.9.15-py3-none-any.whl"
+        "sha256": "9223903b3c5170eeeef83a545acdcb3ded286c1e6907a114b1d6d7d60b48156a",
+        "url": "https://files.pythonhosted.org/packages/29/0c/9b71d2541077e8cab9735cd25f9aa47e9e5f3e663d0412335bfc6b29a649/python_discovery-1.9.16-py3-none-any.whl"
       },
-      "source_metadata_observation_sha256": "f7ca3febe52a172239e4233d5935e4bfc32dc179ced35f9aec83cb6eace8da30",
-      "version": "1.9.15"
+      "source_metadata_observation_sha256": "601104f3d7cc689f8c46fb8011143dcf80dba10c9d6c2244ced1039bec9a4f0f",
+      "version": "1.9.16"
     },
     {
       "active_dependencies": [],
@@ -3786,7 +3786,7 @@
         {
           "requirement": "python-discovery>=1.9.2",
           "selected_name": "python-discovery",
-          "selected_version": "1.9.15"
+          "selected_version": "1.9.16"
         }
       ],
       "active_extras": [],
@@ -3973,7 +3973,7 @@
       "native-tool-provenance.json": "85b602897793c393b0a702203908818fb8f76a79550c891d60c9524a26411ae6",
       "pyproject.toml": "6b4e7b4f1ad9cd82b4c4970edf8cf3b0b226e75a8529cb85eb07775865256fbc",
       "requirements-dev.in": "1599cae429f586331febbb96bc852fbbb728f9fd5d3cbcdfde2cf3cc4fd10de7",
-      "requirements-dev.txt": "7e458f41204929ad195a7e395b19c4d7775a56a109c4aefaab42e8b2bd95792c",
+      "requirements-dev.txt": "9b797d0e1a134ee8b26f1ea9c4ed6eb15b37ebe19750566c5f1dfa50150fa0bb",
       "requirements-rejection.in": "b447fde3167f1ffaac6cb07530ea8f42d0e7899f30fb821552993bfdf334a89b",
       "requirements-rejection.txt": "035c0fb8828968af9cb887041aa4ffec2eab0d36b4e96790488083c7dc85fd7b",
       "workflow-provenance.json": "0347b1c887e7618704a557ff5bc2d077e0bc80758d406a8f7fc962768e823817"
@@ -4051,7 +4051,7 @@
       "pytest_xdist-3.9.0.dist-info/METADATA": "1c9d2f8f7a101c120241ba2f070126322512d534db4c57c410766fb419197a16",
       "python_dateutil-4.0.0.dist-info/METADATA": "39adffb0c736bb6b6839f89fd158bb9b9ad54a3a795e0ea2ea53e79e1f821907",
       "python_debian-1.1.1.dist-info/METADATA": "8a3a10b888a7b64b0afe3997d56ac9d018d1c210e938d973db4152700ed32fab",
-      "python_discovery-1.9.15.dist-info/METADATA": "2fc84ff45e3766b5069e4d2663768acfec7fd3866e1ef0122e6556d1615a2b06",
+      "python_discovery-1.9.16.dist-info/METADATA": "e032fc229566a0be7c1ef56c21f12c378587d62e41faac4a517de61c78730f3c",
       "python_magic-0.4.27.dist-info/METADATA": "406fd2f090886a38a08a594771230a154b561b853f6634ee38d2438b934d64d3",
       "pyyaml-6.0.5.dist-info/METADATA": "a1784fe204710a47f24ede2e0416a0a809f65d254aa8ed3b21cd125cbab5164a",
       "pyyaml_env_tag-1.1.dist-info/METADATA": "ac57cea03088ce5f4a0e1eb6d4668fa49745492daa228d046e98b1a9813c7872",
