@@ -6,7 +6,7 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # CIRCUIT-TECHNOLOGY — local repository metadata validation
 
-minimum_pre_commit_version: "4.6.2"
+minimum_pre_commit_version: "4.7.0"
 default_install_hook_types: [pre-commit, commit-msg]
 default_stages: [pre-commit]
 fail_fast: false

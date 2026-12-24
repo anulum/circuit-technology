@@ -115,3 +115,11 @@ def test_prose_hook_refuses_a_rule_that_does_not_exist(tmp_path: Path) -> None:
         settings.write_text(rules, encoding="utf-8")
         run = subprocess.run([*entry, str(path)], cwd=ROOT, capture_output=True, timeout=60)
         assert (run.returncode == 0) is accepted
+
+
+def test_hook_runner_must_have_the_locked_version() -> None:
+    """Refuse a floor of the hook runner that differs from the development lock."""
+    configuration = yaml.safe_load((ROOT / ".pre-commit-config.yaml").read_text(encoding="utf-8"))
+    lock = (ROOT / "requirements-dev.txt").read_text(encoding="utf-8").splitlines()
+    pins = [line.split()[0] for line in lock if line.startswith("pre-commit==")]
+    assert pins == [f"pre-commit=={configuration['minimum_pre_commit_version']}"]
