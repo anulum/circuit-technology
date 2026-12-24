@@ -16,6 +16,7 @@ import re
 import stat
 import sys
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from decimal import Decimal, DecimalException
 from pathlib import Path
 from typing import NoReturn, TextIO
@@ -25,18 +26,7 @@ from repository_policy import CHANGELOG_FRAGMENT
 LICENCE_TAG = "SPDX" + "-License-Identifier"
 COPYRIGHT_TAG = "SPDX" + "-FileCopyrightText"
 PROJECT_PREFIX = "CIRCUIT-TECHNOLOGY — "
-HEADER = (
-    f"{LICENCE_TAG}: AGPL-3.0-or-later",
-    "Commercial license available",
-    "© Concepts 1996–2026 Miroslav Šotek. All rights reserved.",
-    "© Code 2020–2026 Miroslav Šotek. All rights reserved.",
-    "ORCID: 0009-0009-3560-0851",
-    "Contact: www.anulum.li | protoscience@anulum.li",
-)
-COPYRIGHTS = (
-    "1996-2026 Miroslav Šotek <protoscience@anulum.li> (concepts)",
-    "2020-2026 Miroslav Šotek <protoscience@anulum.li> (code)",
-)
+FIRST_END_YEAR = 2026
 MAX_SOURCE_BYTES = 4_194_304
 MAX_TREE_ENTRIES = 512
 EXCLUDED = frozenset(
@@ -202,11 +192,29 @@ def _read(root: Path, name: str) -> bytes | SourceIssue:
     return data
 
 
-def _header_valid(text: str, markdown: bool, sidecar: bool) -> bool:
+def _notice(year: int) -> tuple[str, ...]:
+    return (
+        f"{LICENCE_TAG}: AGPL-3.0-or-later",
+        "Commercial license available",
+        f"© Concepts 1996–{year} Miroslav Šotek. All rights reserved.",
+        f"© Code 2020–{year} Miroslav Šotek. All rights reserved.",
+        "ORCID: 0009-0009-3560-0851",
+        "Contact: www.anulum.li | protoscience@anulum.li",
+    )
+
+
+def _copyrights(year: int) -> tuple[str, ...]:
+    return (
+        f"1996-{year} Miroslav Šotek <protoscience@anulum.li> (concepts)",
+        f"2020-{year} Miroslav Šotek <protoscience@anulum.li> (code)",
+    )
+
+
+def _notice_year(text: str, markdown: bool, sidecar: bool, years: range) -> int | None:
     lines = text.splitlines()
     if markdown:
         if not lines or lines[0] != "<!--" or len(lines) < 9 or lines[8] != "-->":
-            return False
+            return None
         fields = lines[1:8]
     elif sidecar:
         fields = lines[:7]
@@ -214,14 +222,15 @@ def _header_valid(text: str, markdown: bool, sidecar: bool) -> bool:
         if lines and lines[0].startswith("#!"):
             lines = lines[1:]
         if any(not line.startswith("# ") for line in lines[:7]):
-            return False
+            return None
         fields = [line.removeprefix("# ") for line in lines[:7]]
-    return (
-        len(fields) == 7
-        and tuple(fields[:6]) == HEADER
-        and fields[6].startswith(PROJECT_PREFIX)
-        and len(fields[6]) > len(PROJECT_PREFIX)
-    )
+    if (
+        len(fields) != 7
+        or not fields[6].startswith(PROJECT_PREFIX)
+        or len(fields[6]) == len(PROJECT_PREFIX)
+    ):
+        return None
+    return next((year for year in years if tuple(fields[:6]) == _notice(year)), None)
 
 
 def _pairs(pairs: list[tuple[str, object]]) -> dict[str, object]:
@@ -258,9 +267,10 @@ def _json_document(data: bytes) -> object:
     return value
 
 
-def _text_issues(name: str, text: str, *, sidecar: bool) -> list[SourceIssue]:
+def _text_issues(name: str, text: str, *, sidecar: bool, years: range) -> list[SourceIssue]:
     reasons: list[SourceIssue] = []
-    if not _header_valid(text, name.lower().endswith(".md"), sidecar):
+    year = _notice_year(text, name.lower().endswith(".md"), sidecar, years)
+    if year is None:
         reasons.append(SourceIssue(name, "native_header_invalid"))
     declarations = re.findall(
         r"(?m)^\s*(?:#\s*)?" + re.escape(LICENCE_TAG) + r":\s*(.+?)\s*$", text
@@ -271,7 +281,10 @@ def _text_issues(name: str, text: str, *, sidecar: bool) -> list[SourceIssue]:
         records = re.findall(r"(?m)^" + re.escape(COPYRIGHT_TAG) + r":(.*)$", text)
         records = [record.strip() for record in records]
         if (
-            any(records.count(expected) != 1 for expected in COPYRIGHTS)
+            not any(
+                all(records.count(expected) == 1 for expected in _copyrights(candidate))
+                for candidate in (years if year is None else (year,))
+            )
             or len(records) != len(set(records))
             or any(not record or COPYRIGHT_TAG in record for record in records)
         ):
@@ -279,13 +292,16 @@ def _text_issues(name: str, text: str, *, sidecar: bool) -> list[SourceIssue]:
     return reasons
 
 
-def validate_source_provenance(root: Path) -> SourceReport:
+def validate_source_provenance(root: Path, *, now: datetime | None = None) -> SourceReport:
     """Inspect actual public source headers, JSON sidecars and selected originals.
 
     Parameters
     ----------
     root : pathlib.Path
         Caller-selected source tree, never changed by this check.
+    now : datetime.datetime or None, optional
+        Aware instant whose UTC year is the last accepted end year of a
+        notice, or None for the current time.
 
     Returns
     -------
@@ -309,6 +325,8 @@ def validate_source_provenance(root: Path) -> SourceReport:
         return SourceReport((SourceIssue("invocation", "invalid_root", 4),))
     if root.is_symlink():
         return SourceReport((SourceIssue("source_tree", "source_link_refused"),))
+    last = (datetime.now(UTC) if now is None else now.astimezone(UTC)).year
+    years = range(FIRST_END_YEAR, last + 1)
     names, reasons = _source_paths(root)
     for name in sorted(names | SELECTED_ORIGINALS.keys()):
         data = _read(root, name)
@@ -348,7 +366,7 @@ def validate_source_provenance(root: Path) -> SourceReport:
         except UnicodeError:
             reasons.append(SourceIssue(name, "invalid_source_utf8"))
         else:
-            reasons.extend(_text_issues(name, text, sidecar=sidecar))
+            reasons.extend(_text_issues(name, text, sidecar=sidecar, years=years))
             if CHANGELOG_FRAGMENT.fullmatch(name) and not text.partition("-->")[2].strip():
                 reasons.append(SourceIssue(name, "changelog_fragment_empty"))
     ordered = tuple(sorted(reasons, key=lambda x: (x.path, x.code, x.exit_code)))
