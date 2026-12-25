@@ -273,6 +273,8 @@ preflight.
 make link-check checks every web link of the tracked Markdown with lychee 0.24.2 and `lychee.toml`. The archive and the
 executable are verified by digest. A workflow runs it weekly and on request, never on a push, so the outage of a foreign
 site cannot block a change. Local links and anchors are checked offline on every change by the documentation check.
+An ORCID link is checked at ORCID's public interface, which answers 200 for a record that exists and 404 for one that
+does not; the page of the record answers some automated checkers with 403.
 
 ## Workflow policy API
 

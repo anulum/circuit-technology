@@ -17,6 +17,9 @@ timeout = 60
 max_concurrency = 4
 accept = ["200..=299", "429"]
 exclude_all_private = true
+# The page of an ORCID record answers some automated checkers with 403. ORCID's public interface is made for programs:
+# it answers 200 for a record that exists and 404 for one that does not, so an ORCID link is checked there.
+remap = ['^https://orcid\.org/(\d{4}-\d{4}-\d{4}-\d{3}[\dX])$ https://pub.orcid.org/v3.0/$1']
 host_concurrency = 2
 
 # Hosts that every repository of the group links to are asked one request at a time, at most one a second.
@@ -24,6 +27,6 @@ host_concurrency = 2
 concurrency = 1
 request_interval = "1s"
 
-[hosts."orcid.org"]
+[hosts."pub.orcid.org"]
 concurrency = 1
 request_interval = "1s"
