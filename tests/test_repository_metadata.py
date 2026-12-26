@@ -107,6 +107,12 @@ def test_actual_selected_repository_and_repeated_command_are_stable(candidate: P
     )
 
 
+def test_descriptor_and_schema_name_no_unpublished_document() -> None:
+    """Refuse a return of the field that named a document no reader can obtain."""
+    assert "validation_profile" not in json.loads((ROOT / INPUTS[0]).read_text())
+    assert "validation_profile" not in json.loads((ROOT / INPUTS[1]).read_text())["properties"]
+
+
 def test_schema_generation_is_valid_and_has_no_persistent_mutable_selection() -> None:
     """Reproduce the committed schema through the public generator and external checker."""
     supplied: dict[str, object] = json.loads((ROOT / INPUTS[1]).read_text())
@@ -141,10 +147,7 @@ def test_schema_generation_is_valid_and_has_no_persistent_mutable_selection() ->
             [*PLANNED_OWNED_SCHEMA_IDS, "circuit_technology.unplanned.v1"],
         ),
         ("planned_owned_schema_ids", [*PLANNED_OWNED_SCHEMA_IDS, QUALIFIED_OWNED_SCHEMA_IDS[0]]),
-        ("validation_profile.id", "another-profile"),
-        ("validation_profile.revision", "older"),
-        ("validation_profile.profile_sha256", "0" * 64),
-        ("validation_profile.standard_sha256", "0" * 64),
+        ("validation_profile", {"id": "another-profile"}),
         ("tooling_python.actual_version", "3.12.0"),
         ("tooling_python.design_baseline", "3.12"),
         ("tooling_python.supported_range", ">=3.12"),
