@@ -40,7 +40,7 @@ source-provenance: .venv/bin/python
 native-tools-check: .venv/bin/python
 	.venv/bin/python tools/bootstrap_native_tools.py --root . --json
 
-native-tools: .venv/bin/python .tool-cache/native-downloads/actionlint_1.7.12_linux_amd64.tar.gz .tool-cache/native-downloads/gitleaks_8.30.1_linux_x64.tar.gz .tool-cache/native-downloads/vale_3.33.1_Linux_64-bit.tar.gz .tool-cache/native-downloads/osv-scanner_2.8.1_linux_amd64 .tool-cache/native-downloads/osv-scanner_2.8.1_LICENSE
+native-tools: .venv/bin/python .tool-cache/native-downloads/actionlint_1.7.12_linux_amd64.tar.gz .tool-cache/native-downloads/gitleaks_8.30.1_linux_x64.tar.gz .tool-cache/native-downloads/vale_3.33.2_Linux_64-bit.tar.gz .tool-cache/native-downloads/osv-scanner_2.8.1_linux_amd64 .tool-cache/native-downloads/osv-scanner_2.8.1_LICENSE
 	.venv/bin/python tools/bootstrap_native_tools.py --root . --install --json
 
 .tool-cache/native-downloads/actionlint_1.7.12_linux_amd64.tar.gz:
@@ -55,10 +55,10 @@ native-tools: .venv/bin/python .tool-cache/native-downloads/actionlint_1.7.12_li
 	printf '%s  %s\n' '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb' '$@.part' | sha256sum --check --strict || { rm -f -- $@.part; exit 1; }
 	mv $@.part $@
 
-.tool-cache/native-downloads/vale_3.33.1_Linux_64-bit.tar.gz:
+.tool-cache/native-downloads/vale_3.33.2_Linux_64-bit.tar.gz:
 	mkdir -p .tool-cache/native-downloads
-	curl --fail --location --proto '=https' --tlsv1.2 --max-time 90 --max-filesize 13979977 --output $@.part https://github.com/vale-cli/vale/releases/download/v3.33.1/vale_3.33.1_Linux_64-bit.tar.gz || { rm -f -- $@.part; exit 1; }
-	printf '%s  %s\n' '72ea3b5b3fd73a06c036e30327feba0d0f90b76bb0921164be389f3feeea6bf1' '$@.part' | sha256sum --check --strict || { rm -f -- $@.part; exit 1; }
+	curl --fail --location --proto '=https' --tlsv1.2 --max-time 90 --max-filesize 13997699 --output $@.part https://github.com/vale-cli/vale/releases/download/v3.33.2/vale_3.33.2_Linux_64-bit.tar.gz || { rm -f -- $@.part; exit 1; }
+	printf '%s  %s\n' 'ef04b950da574cc8eda6bc51293e49efae84026a6a8df7928a7f8ca0333af706' '$@.part' | sha256sum --check --strict || { rm -f -- $@.part; exit 1; }
 	mv $@.part $@
 
 .tool-cache/native-downloads/osv-scanner_2.8.1_linux_amd64:

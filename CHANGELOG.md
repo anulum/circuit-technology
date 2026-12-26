@@ -28,7 +28,7 @@ Repository foundation and validation tooling are being prepared. There is no rel
 
 - The dependency audits also run osv-scanner 2.8.1 on the locks, against the OSV database.
 
-- The commit hooks check the house style of the prose with Vale 3.33.1: British forms, and no praise in place of a measured fact. It fails when a rule cannot run.
+- The commit hooks check the house style of the prose with Vale 3.33.2: British forms, and no praise in place of a measured fact. It fails when a rule cannot run.
 
 - The commit hooks check British spelling (typos), Markdown (rumdl), YAML (yamllint), the layout of TOML files (taplo) and the form of the commit subject (conventional-pre-commit). The present texts follow these checks.
 
