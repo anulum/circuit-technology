@@ -26,7 +26,7 @@ export PATH="${TOOLS}:${PATH}"
 
 mkdir -p .tool-cache/tmp .tool-cache/uv-cache .tool-cache/pre-commit .tool-cache/reports
 mkdir -p "${TOOLS}"
-curl --fail --location --proto '=https' --tlsv1.2 --max-time 120 --max-filesize 17300110 --output "${TOOLS}/${ARCHIVE}" \
+curl --fail --location --proto '=https' --tlsv1.2 --retry 4 --retry-max-time 120 --max-time 120 --max-filesize 17300110 --output "${TOOLS}/${ARCHIVE}" \
   "https://github.com/astral-sh/uv/releases/download/${UV_VERSION}/${ARCHIVE}"
 printf '%s  %s\n' "${UV_SHA256}" "${TOOLS}/${ARCHIVE}" | sha256sum --check --strict
 tar --extract --gzip --file "${TOOLS}/${ARCHIVE}" --directory "${TOOLS}" --strip-components=1 "${ARCHIVE%.tar.gz}/uv"

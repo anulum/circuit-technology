@@ -164,6 +164,7 @@ PUBLIC_PATHS = REQUIRED_PATHS | frozenset(
         "tests/test_documentation_html.py",
         "tests/test_documentation_policy.py",
         "tests/test_documentation_hooks.py",
+        "tests/test_download_retries.py",
         "tests/test_native_tools.py",
         "tests/test_preflight_checks.py",
         "tests/test_repository_git.py",

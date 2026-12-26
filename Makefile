@@ -35,6 +35,9 @@ metadata: .venv/bin/python
 source-provenance: .venv/bin/python
 	.venv/bin/python tools/check_source_provenance.py --root . --json
 
+# A server that is unavailable for a moment does not fail a download; a missing file still fails at once.
+DOWNLOAD := curl --fail --location --proto '=https' --tlsv1.2 --retry 4 --retry-max-time 120
+
 .PHONY: native-tools native-tools-check
 
 native-tools-check: .venv/bin/python
@@ -45,31 +48,31 @@ native-tools: .venv/bin/python .tool-cache/native-downloads/actionlint_1.7.12_li
 
 .tool-cache/native-downloads/actionlint_1.7.12_linux_amd64.tar.gz:
 	mkdir -p .tool-cache/native-downloads
-	curl --fail --location --proto '=https' --tlsv1.2 --max-time 90 --max-filesize 2353908 --output $@.part https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz || { rm -f -- $@.part; exit 1; }
+	$(DOWNLOAD) --max-time 90 --max-filesize 2353908 --output $@.part https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz || { rm -f -- $@.part; exit 1; }
 	printf '%s  %s\n' '8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8' '$@.part' | sha256sum --check --strict || { rm -f -- $@.part; exit 1; }
 	mv $@.part $@
 
 .tool-cache/native-downloads/gitleaks_8.30.1_linux_x64.tar.gz:
 	mkdir -p .tool-cache/native-downloads
-	curl --fail --location --proto '=https' --tlsv1.2 --max-time 90 --max-filesize 8230402 --output $@.part https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz || { rm -f -- $@.part; exit 1; }
+	$(DOWNLOAD) --max-time 90 --max-filesize 8230402 --output $@.part https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz || { rm -f -- $@.part; exit 1; }
 	printf '%s  %s\n' '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb' '$@.part' | sha256sum --check --strict || { rm -f -- $@.part; exit 1; }
 	mv $@.part $@
 
 .tool-cache/native-downloads/vale_3.33.2_Linux_64-bit.tar.gz:
 	mkdir -p .tool-cache/native-downloads
-	curl --fail --location --proto '=https' --tlsv1.2 --max-time 90 --max-filesize 13997699 --output $@.part https://github.com/vale-cli/vale/releases/download/v3.33.2/vale_3.33.2_Linux_64-bit.tar.gz || { rm -f -- $@.part; exit 1; }
+	$(DOWNLOAD) --max-time 90 --max-filesize 13997699 --output $@.part https://github.com/vale-cli/vale/releases/download/v3.33.2/vale_3.33.2_Linux_64-bit.tar.gz || { rm -f -- $@.part; exit 1; }
 	printf '%s  %s\n' 'ef04b950da574cc8eda6bc51293e49efae84026a6a8df7928a7f8ca0333af706' '$@.part' | sha256sum --check --strict || { rm -f -- $@.part; exit 1; }
 	mv $@.part $@
 
 .tool-cache/native-downloads/osv-scanner_2.8.1_linux_amd64:
 	mkdir -p .tool-cache/native-downloads
-	curl --fail --location --proto '=https' --tlsv1.2 --max-time 180 --max-filesize 62931104 --output $@.part https://github.com/google/osv-scanner/releases/download/v2.8.1/osv-scanner_linux_amd64 || { rm -f -- $@.part; exit 1; }
+	$(DOWNLOAD) --max-time 180 --max-filesize 62931104 --output $@.part https://github.com/google/osv-scanner/releases/download/v2.8.1/osv-scanner_linux_amd64 || { rm -f -- $@.part; exit 1; }
 	printf '%s  %s\n' '57f5f728d1d2e5fe74c38e9e900d3ce707316b206360cfc3a798eb997d183b1f' '$@.part' | sha256sum --check --strict || { rm -f -- $@.part; exit 1; }
 	mv $@.part $@
 
 .tool-cache/native-downloads/osv-scanner_2.8.1_LICENSE:
 	mkdir -p .tool-cache/native-downloads
-	curl --fail --location --proto '=https' --tlsv1.2 --max-time 90 --max-filesize 11358 --output $@.part https://raw.githubusercontent.com/google/osv-scanner/1ee9155198d8701459969e99cf07c9520a7f2111/LICENSE || { rm -f -- $@.part; exit 1; }
+	$(DOWNLOAD) --max-time 90 --max-filesize 11358 --output $@.part https://raw.githubusercontent.com/google/osv-scanner/1ee9155198d8701459969e99cf07c9520a7f2111/LICENSE || { rm -f -- $@.part; exit 1; }
 	printf '%s  %s\n' 'cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30' '$@.part' | sha256sum --check --strict || { rm -f -- $@.part; exit 1; }
 	mv $@.part $@
 
@@ -126,7 +129,7 @@ semgrep:
 
 .tool-cache/native-downloads/lychee-x86_64-unknown-linux-gnu.tar.gz:
 	mkdir -p .tool-cache/native-downloads
-	curl --fail --location --proto '=https' --tlsv1.2 --max-time 90 --max-filesize 7626970 --output $@.part https://github.com/lycheeverse/lychee/releases/download/lychee-v0.24.2/lychee-x86_64-unknown-linux-gnu.tar.gz || { rm -f -- $@.part; exit 1; }
+	$(DOWNLOAD) --max-time 90 --max-filesize 7626970 --output $@.part https://github.com/lycheeverse/lychee/releases/download/lychee-v0.24.2/lychee-x86_64-unknown-linux-gnu.tar.gz || { rm -f -- $@.part; exit 1; }
 	printf '%s  %s\n' '1f4e0ef7f6554a6ed33dd7ac144fb2e1bbed98598e7af973042fc5cd43951c9a' '$@.part' | sha256sum --check --strict || { rm -f -- $@.part; exit 1; }
 	mv $@.part $@
 

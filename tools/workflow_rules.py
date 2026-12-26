@@ -105,7 +105,7 @@ APPROVED_OPERATIONS: dict[str, list[tuple[str, str]]] = {
         *BASE_OPERATIONS,
         (
             "run",
-            "mkdir -p .tool-cache/codeql\ncurl --fail --location --proto '=https' --tlsv1.2 --max-time 300 --output .tool-cache/codeql/bundle.tar.zst https://github.com/github/codeql-action/releases/download/codeql-bundle-v2.27.7/codeql-bundle-python-linux64.tar.zst\nsha256sum --check --strict <<'CHECKSUM'\nb64de518545115d428d2acce0f500bf9e34e29f29f92c782863cce59e4f290e8  .tool-cache/codeql/bundle.tar.zst\nCHECKSUM\ntest \"$(wc -c < .tool-cache/codeql/bundle.tar.zst)\" -eq 111376644",
+            "mkdir -p .tool-cache/codeql\ncurl --fail --location --proto '=https' --tlsv1.2 --retry 4 --retry-max-time 120 --max-time 300 --output .tool-cache/codeql/bundle.tar.zst https://github.com/github/codeql-action/releases/download/codeql-bundle-v2.27.7/codeql-bundle-python-linux64.tar.zst\nsha256sum --check --strict <<'CHECKSUM'\nb64de518545115d428d2acce0f500bf9e34e29f29f92c782863cce59e4f290e8  .tool-cache/codeql/bundle.tar.zst\nCHECKSUM\ntest \"$(wc -c < .tool-cache/codeql/bundle.tar.zst)\" -eq 111376644",
         ),
         ("uses", "github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c"),
         ("uses", "github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c"),
