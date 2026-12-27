@@ -1594,3 +1594,73 @@ def test_technology_and_facility_patterns_refuse_trailing_line_endings(ending: s
         i.pointer == "/contamination_compatibility_ref/entity_id" and i.keyword == "pattern"
         for i in ref_issues
     )
+
+
+def test_a_bare_dollar_only_ends_a_pattern_of_the_copied_manifest_schema() -> None:
+    """The validator reads a last ``$`` as the end of the text; no pinned pattern has one elsewhere."""
+    found = [
+        offender
+        for schema_id, entry in SCHEMA_TABLE.items()
+        for offender in _bare_dollar_offenders(
+            schema_id, json.loads((ROOT / entry.relative).read_bytes())
+        )
+    ]
+    assert {schema_id for schema_id, _, _ in found} == {EMT_SCHEMA_ID}
+    for _, schema_pointer, pattern in found:
+        assert schema_pointer.endswith("/pattern")
+        assert _bare_dollar_positions(pattern) == (len(pattern) - 1,)
+
+
+@pytest.mark.parametrize(
+    ("schema_id", "case_id", "pointer"),
+    [
+        (
+            "circuit_technology.technology_profile.v1",
+            "accept-open-pdk-g0-original",
+            "/envelope/source_refs/0/ref/digest",
+        ),
+        (
+            "circuit_technology.technology_profile.v1",
+            "accept-open-pdk-g0-original",
+            "/envelope/source_refs/0/ref/byte_length",
+        ),
+        (
+            "circuit_technology.leaf_cell_binding_map.v1",
+            "accept-asic-pdk-full-native",
+            "/binding_filelist_ref/ref/digest",
+        ),
+    ],
+)
+def test_the_command_line_refuses_a_line_feed_behind_a_copied_pattern(
+    schema_id: str, case_id: str, pointer: str, tmp_path: Path
+) -> None:
+    """A digest or a length with a line feed behind it exits 1, although the copied schema says ``$``.
+
+    Parameters
+    ----------
+    schema_id : str
+        The hosted schema that refers to the copied manifest schema.
+    case_id : str
+        An accepted golden case of that schema.
+    pointer : str
+        The text that gets the line feed.
+    tmp_path : Path
+        Holds the record file.
+    """
+    golden = Path(__file__).parent / "fixtures" / f"{schema_id}.golden_cases.json"
+    cases = json.loads(golden.read_text(encoding="utf-8"))["cases"]
+    record = next(case["input"] for case in cases if case["case_id"] == case_id)
+    record_file = tmp_path / "record.json"
+    record_file.write_text(json.dumps(record), encoding="utf-8")
+    assert _run([schema_id, str(record_file)])[0] == EXIT_VALID
+
+    *path, last = pointer[1:].split("/")
+    node = record
+    for token in path:
+        node = node[int(token) if isinstance(node, list) else token]
+    node[last] += "\n"
+    record_file.write_text(json.dumps(record), encoding="utf-8")
+    status, output = _run([schema_id, str(record_file)])
+    assert status == EXIT_INVALID
+    issues = json.loads(output)["issues"]
+    assert {(issue["pointer"], issue["keyword"]) for issue in issues} == {(pointer, "pattern")}

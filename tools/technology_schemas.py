@@ -453,6 +453,28 @@ def _schema_issue(error: ValidationError) -> SchemaIssue:
     return SchemaIssue(pointer, keyword, f"does not meet {keyword} at schema {location or '/'}")
 
 
+def _exact_pattern(node: dict[str, object]) -> dict[str, object]:
+    r"""Let the pattern of one schema object end where the text ends.
+
+    The copied manifest schema ends its patterns with ``$``, the end of the text in JSON Schema. Python
+    also matches it before a final line feed, but not ``(?![\s\S])``, the end the other schemas state.
+
+    Parameters
+    ----------
+    node : dict[str, object]
+        One decoded object of a pinned schema.
+
+    Returns
+    -------
+    dict[str, object]
+        The same object.
+    """
+    pattern = node.get("pattern")
+    if isinstance(pattern, str) and pattern.endswith("$"):
+        node["pattern"] = pattern[:-1] + r"(?![\s\S])"
+    return node
+
+
 def _registry(root: Path, table: Mapping[str, PinnedSchema]) -> dict[str, Schema]:
     """Load every pinned schema in the table and check that each names itself.
 
@@ -475,7 +497,9 @@ def _registry(root: Path, table: Mapping[str, PinnedSchema]) -> dict[str, Schema
     """
     schemas: dict[str, Schema] = {}
     for schema_id, entry in table.items():
-        schema: object = json.loads(pinned_bytes(root / entry.relative, entry.sha256))
+        schema: object = json.loads(
+            pinned_bytes(root / entry.relative, entry.sha256), object_hook=_exact_pattern
+        )
         if not isinstance(schema, dict) or schema.get("$id") != URI_PREFIX + schema_id:
             raise SchemaUnavailableError(f"{entry.relative.name} does not carry its own schema id")
         schemas[schema_id] = cast(Schema, schema)
