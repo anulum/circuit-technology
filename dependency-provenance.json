@@ -1058,7 +1058,7 @@
         {
           "requirement": "webcolors>=24.6.0; extra == 'format-nongpl'",
           "selected_name": "webcolors",
-          "selected_version": "26.12.0"
+          "selected_version": "26.12.1"
         }
       ],
       "active_extras": [
@@ -1692,7 +1692,7 @@
         {
           "requirement": "pymdown-extensions>=11.0.1",
           "selected_name": "pymdown-extensions",
-          "selected_version": "14.0.1"
+          "selected_version": "14.1"
         },
         {
           "requirement": "requests>=2.33.0",
@@ -1796,7 +1796,7 @@
         {
           "requirement": "pymdown-extensions>=6.3",
           "selected_name": "pymdown-extensions",
-          "selected_version": "14.0.1"
+          "selected_version": "14.1"
         }
       ],
       "active_extras": [],
@@ -2522,8 +2522,8 @@
         }
       ],
       "active_extras": [],
-      "installed_metadata_path": "pymdown_extensions-14.0.1.dist-info/METADATA",
-      "installed_metadata_sha256": "f6426fb56539a16979021e20c88ee897a14e32b7d76c1d01c2ad92716b9a486c",
+      "installed_metadata_path": "pymdown_extensions-14.1.dist-info/METADATA",
+      "installed_metadata_sha256": "c5d3cfecac82907abc626baf71d36ef6b84ebe8d69ebd1f462b6fe97c510af94",
       "licence_classifiers": [
         "License :: OSI Approved :: MIT License"
       ],
@@ -2539,14 +2539,14 @@
       "requires_python": ">=3.11.5",
       "role": "transitive",
       "source_artifact": {
-        "bytes": 292885,
-        "filename": "pymdown_extensions-14.0.1-py3-none-any.whl",
+        "bytes": 302334,
+        "filename": "pymdown_extensions-14.1-py3-none-any.whl",
         "kind": "bdist_wheel",
-        "sha256": "1b55d280bae14180ff4f1322202419b21c9d3e3884a61685cbba3ccb16983c83",
-        "url": "https://files.pythonhosted.org/packages/a9/74/1a80db76ce469775a07a1439a0c62d9a950e670319e28905972cc60e4b07/pymdown_extensions-14.0.1-py3-none-any.whl"
+        "sha256": "b2807d66b11fe7d0f870c0e1a599146c7aeec48799506b871968fcba508ce665",
+        "url": "https://files.pythonhosted.org/packages/11/d5/db45efb6591e5a8c88c17b465df5de845c20341cfc3a706b2c00f7080324/pymdown_extensions-14.1-py3-none-any.whl"
       },
-      "source_metadata_observation_sha256": "b1840e3fb4dd5efae26140f6c7c0c969fb4b855fcd458316c92c99de2f8f4d55",
-      "version": "14.0.1"
+      "source_metadata_observation_sha256": "1f8a2d288d9f87d67cb49a2dd00ce4faef63f2be1fcf35835ae9f8f37eb55b41",
+      "version": "14.1"
     },
     {
       "active_dependencies": [],
@@ -3845,8 +3845,8 @@
     {
       "active_dependencies": [],
       "active_extras": [],
-      "installed_metadata_path": "webcolors-26.12.0.dist-info/METADATA",
-      "installed_metadata_sha256": "31608d413ec5d704b099a9548349ab0e1763845dec69b981feafda71a6a90d86",
+      "installed_metadata_path": "webcolors-26.12.1.dist-info/METADATA",
+      "installed_metadata_sha256": "5516cd67c57d5f266d5e34449dc601c7c3ef6eb0f88957a058880e0a6ed0368b",
       "licence_classifiers": [
         "License :: OSI Approved :: BSD License"
       ],
@@ -3858,14 +3858,14 @@
       "requires_python": ">=3.11",
       "role": "transitive",
       "source_artifact": {
-        "bytes": 16560,
-        "filename": "webcolors-26.12.0-py3-none-any.whl",
+        "bytes": 16541,
+        "filename": "webcolors-26.12.1-py3-none-any.whl",
         "kind": "bdist_wheel",
-        "sha256": "dfc3030135848330f096f3a126b0666aa3cb25ba7c2cbd65a49e58f5f76eb3ea",
-        "url": "https://files.pythonhosted.org/packages/c7/d9/b46dcbf5e267c194ed17e37cca85a67ff6cdaf5e885a403293376e8d4ab8/webcolors-26.12.0-py3-none-any.whl"
+        "sha256": "ebe6cfbd9bf586f2f5c5a8e6708655955292c71f55adbaaa22a200522fa0eab4",
+        "url": "https://files.pythonhosted.org/packages/f7/23/5f3e4e80575f156b7a286e4309e9de0d2a70421e994d62a647856336368b/webcolors-26.12.1-py3-none-any.whl"
       },
-      "source_metadata_observation_sha256": "3ca2b54255a6e4557ca8dc4e1c1457e2ef4228f946e4256053fbf12bd8f71490",
-      "version": "26.12.0"
+      "source_metadata_observation_sha256": "8188d1b4bbcf81b4bcdc279ceda03140d0aef248c91d330bcf0a468c219455a6",
+      "version": "26.12.1"
     },
     {
       "active_dependencies": [
@@ -3973,7 +3973,7 @@
       "native-tool-provenance.json": "0b9d03663a23299c472ed12396a0265f3f499b1bceaae6dc10adf0b12c3f13a8",
       "pyproject.toml": "6b4e7b4f1ad9cd82b4c4970edf8cf3b0b226e75a8529cb85eb07775865256fbc",
       "requirements-dev.in": "8aa2e3e7ea72556b1cd16459efd54efd199370de29af120f8f88b760cbdedcfb",
-      "requirements-dev.txt": "27275865230a19f0be8acd98da83c7e52f735e07613b79ad81cbbe9ef1420503",
+      "requirements-dev.txt": "603f95599bda512755a9c96ac2850dba66380f0ca4d27a80922e34b605c3e40a",
       "requirements-rejection.in": "8e96915f4a325815559b6d639adc6362fda762367cb43e10f65898daf0098f44",
       "requirements-rejection.txt": "670ac65d4d95ed27b91ed1b5dee43bcdaed171ffb0d4913fd6a315092aa14ce4",
       "workflow-provenance.json": "0347b1c887e7618704a557ff5bc2d077e0bc80758d406a8f7fc962768e823817"
@@ -4044,7 +4044,7 @@
       "pre_commit-4.7.0.dist-info/METADATA": "6e8ac1ff53ee27dde25df4f3fbccdb4c2f869c06215b28e21f4a85249f1d507a",
       "py_serializable-2.2.0.dist-info/METADATA": "8f99629ce4dbc99038550aa00d568a129c3db2f7b9c06ab3b588b2aafff6cc94",
       "pygments-2.21.1.dist-info/METADATA": "8246351f9f81c8f9e122e8e253d87f5710533b442d3f24e22d06ab2aacc230f7",
-      "pymdown_extensions-14.0.1.dist-info/METADATA": "f6426fb56539a16979021e20c88ee897a14e32b7d76c1d01c2ad92716b9a486c",
+      "pymdown_extensions-14.1.dist-info/METADATA": "c5d3cfecac82907abc626baf71d36ef6b84ebe8d69ebd1f462b6fe97c510af94",
       "pyparsing-3.3.4.dist-info/METADATA": "63e3aa96000e8ef1e993ec5b54aaa63b389b6db12d1a7d7c1dac660a7dfdb504",
       "pytest-9.2.0.dist-info/METADATA": "006823d1759e40b4546ff4296945eda3f0692e799f724bb235edd0512d42eead",
       "pytest_cov-7.1.0.dist-info/METADATA": "d670e42439ea5a87c46d5659cfcbf64e29aaf7da3aca69dc03eecdafe7e4894c",
@@ -4080,7 +4080,7 @@
       "uv-0.14.0.dist-info/METADATA": "3f1bf2465244ff64c068d686788604d83d735668a8a60708a9dba5ed502503b1",
       "virtualenv-21.19.0.dist-info/METADATA": "650c523d0c8e1d660c63190563b103849a66fd07517a08537227e164ede08b64",
       "watchdog-7.1.1.dist-info/METADATA": "f96d72e98e45da68e77ae7e865466ce36ab81cc623007eeb58b394ec9ca1887c",
-      "webcolors-26.12.0.dist-info/METADATA": "31608d413ec5d704b099a9548349ab0e1763845dec69b981feafda71a6a90d86",
+      "webcolors-26.12.1.dist-info/METADATA": "5516cd67c57d5f266d5e34449dc601c7c3ef6eb0f88957a058880e0a6ed0368b",
       "zizmor-1.33.1.dist-info/METADATA": "9349bbb12cafbe40cf642e56d21eb1dee420f817be9e165d952653c0aefea31a",
       "ast_serialize-0.13.1.dist-info/METADATA": "f6005532f49c7c552572bfab83625c00b7d6fb886067d416da0601c28111acf7",
       "conventional_pre_commit-4.5.0.dist-info/METADATA": "c1ba7eb8671e5b066f9c78bb9bd0b7eb2c35cb849742c5224fcd8643f5d1540b",
