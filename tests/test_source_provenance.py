@@ -10,12 +10,14 @@
 from __future__ import annotations
 
 import io
+import itertools
 import json
 import os
 import re
 import shutil
 import subprocess
 import sys
+import tomllib
 from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -534,3 +536,41 @@ def test_the_clock_is_read_when_no_time_is_given(candidate: Path) -> None:
     assert _invoke(candidate, "--json").returncode == 0
     _write_end_year(candidate / "README.md", year + 1, year + 1)
     assert _invoke(candidate, "--json").returncode == 2
+
+
+def uncited_licences(text: str) -> list[str]:
+    """Return the first path of each entry whose other licence lacks its reason or its decision.
+
+    Parameters
+    ----------
+    text : str
+        Content of ``REUSE.toml``.
+
+    Returns
+    -------
+    list[str]
+        Paths of the entries that a reader cannot trace to a reason.
+    """
+    found = []
+    pieces = text.split("[[annotations]]\n")
+    for before, entry in itertools.pairwise(pieces):
+        table = tomllib.loads(entry)
+        if table[LICENCE_TAG] == "AGPL-3.0-or-later":
+            continue
+        reason = before.rpartition("\n\n")[2]
+        own = "Miroslav Šotek" in table[COPYRIGHT_TAG]
+        cited = re.search(r"^# Decision record: sha256:[0-9a-f]{64}$", reason, re.M)
+        if not reason.startswith("# ") or (own and not cited):
+            found.append(table["path"][0])
+    return found
+
+
+def test_every_other_licence_gives_its_reason_and_the_decision_of_the_owner() -> None:
+    """An entry of the owner cites a recorded decision, one of somebody else only says why."""
+    text = (ROOT / "REUSE.toml").read_text(encoding="utf-8")
+    assert uncited_licences(text) == []
+    without = re.sub(r"^# Decision record: .*\n", "", text, flags=re.M)
+    owned = uncited_licences(without)
+    assert "docs/assets/brand/**" in owned
+    bare = uncited_licences(re.sub(r"^#.*\n", "", text, flags=re.M))
+    assert [path for path in bare if path not in owned] == ["vendor/axe-core-4.14.1/axe.min.js"]
