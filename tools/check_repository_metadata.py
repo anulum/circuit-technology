@@ -22,7 +22,7 @@ REPOSITORY_NAME = "CIRCUIT-TECHNOLOGY"
 LIFECYCLE = "public_repository"
 #: The canonical public remote: the lower-case repository name under the owner account.
 PUBLIC_REMOTE = "https://github.com/anulum/circuit-technology"
-LOCK_SHA256 = "a70db2c8564df78da5ca16925b37af48c3a902c7395ce5097f5e68097b95abbd"
+LOCK_SHA256 = "106a993aac6c5622585a0901921d4cfb58c1cb5d0911e0a063dbbb41f496c7b1"
 MAX_INPUT_BYTES = 1_048_576
 #: The record schemas this repository owns and byte-hosts with passing golden witnesses: structural
 #: qualification of the wire bytes, not runtime evidence.
