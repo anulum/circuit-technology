@@ -12,8 +12,11 @@ from __future__ import annotations
 
 import re
 import shlex
+import socket
 import subprocess
+import time
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -21,17 +24,19 @@ from threading import Thread
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = b"the complete file"
-REPEATS = "--retry 4 --retry-max-time 120 "
+REPEATS = "--retry 4 --retry-connrefused --retry-max-time 120 "
 
 
 @contextmanager
-def server(*statuses: int) -> Iterator[tuple[str, list[str]]]:
+def server(*statuses: int, port: int = 0) -> Iterator[tuple[str, list[str]]]:
     """Serve these answers in turn, the last one for good, and list the requested paths.
 
     Parameters
     ----------
     *statuses : int
         Status of each answer; only a 200 carries the content.
+    port : int
+        Port to listen on; a free one when it is 0.
 
     Yields
     ------
@@ -56,7 +61,7 @@ def server(*statuses: int) -> Iterator[tuple[str, list[str]]]:
         def log_message(self, format: str, *args: object) -> None:
             """Keep the test output free of the server's own lines."""
 
-    local = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    local = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     thread = Thread(target=local.serve_forever)
     thread.start()
     try:
@@ -89,12 +94,12 @@ def download(address: str, target: Path) -> int:
         capture_output=True,
         check=True,
         text=True,
-        timeout=60,
+        timeout=300,
     ).stdout
     return subprocess.run(
         [*shlex.split(shown), "--proto", "=http", "--output", str(target), address],
         capture_output=True,
-        timeout=60,
+        timeout=300,
     ).returncode
 
 
@@ -111,6 +116,27 @@ def test_a_download_outlasts_a_server_that_is_unavailable_twice(tmp_path: Path) 
         assert download(address, target) == 0
     assert target.read_bytes() == CONTENT
     assert len(requests) == 3
+
+
+def test_a_download_outlasts_a_refused_connection(tmp_path: Path) -> None:
+    """Ask again while nothing listens on the port, and keep the file once the server is there.
+
+    Parameters
+    ----------
+    tmp_path : Path
+        Fresh directory outside the repository.
+    """
+    target = tmp_path / "file"
+    with socket.socket() as held, ThreadPoolExecutor(1) as pool:
+        held.bind(("127.0.0.1", 0))
+        port = held.getsockname()[1]
+        result = pool.submit(download, f"http://127.0.0.1:{port}/file", target)
+        time.sleep(0.5)
+        held.close()
+        with server(200, port=port) as (_, requests):
+            assert result.result() == 0
+    assert target.read_bytes() == CONTENT
+    assert len(requests) == 1
 
 
 def test_a_download_of_a_missing_file_fails_at_once(tmp_path: Path) -> None:

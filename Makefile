@@ -56,7 +56,7 @@ dead-code: .venv/bin/vulture
 	.venv/bin/vulture tools || test $$? -eq 3
 
 # A server that is unavailable for a moment does not fail a download; a missing file still fails at once.
-DOWNLOAD := curl --fail --location --proto '=https' --tlsv1.2 --retry 4 --retry-max-time 120
+DOWNLOAD := curl --fail --location --proto '=https' --tlsv1.2 --retry 4 --retry-connrefused --retry-max-time 120
 
 .PHONY: native-tools native-tools-check
 

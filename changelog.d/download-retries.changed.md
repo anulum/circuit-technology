@@ -8,4 +8,4 @@ Contact: www.anulum.li | protoscience@anulum.li
 CIRCUIT-TECHNOLOGY — changelog fragment
 -->
 
-The downloads of the tools repeat a request up to four times within two minutes after a time-out or an answer of 408, 429, 500, 502, 503 or 504. A missing file still fails at once.
+The downloads of the tools repeat a request up to four times within two minutes after a time-out, a refused connection or an answer of 408, 429, 500, 502, 503 or 504. A missing file still fails at once.
