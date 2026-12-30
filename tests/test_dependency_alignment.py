@@ -199,6 +199,24 @@ def test_source_receipt_matches_actual_metadata_and_each_package_lock_block() ->
         )
 
 
+def test_the_advisory_checks_ask_about_every_committed_lock() -> None:
+    """Hold the recipe to all locks, all severities and a result that nothing turns into a pass."""
+    lines = (SOURCE / "Makefile").read_text(encoding="utf-8").splitlines()
+    start = lines.index("dependency-audits: .venv/bin/pip-audit native-tools-check") + 1
+    locks = sorted(path.name for path in SOURCE.glob("requirements*.txt"))
+    assert lines[start : lines.index("", start)] == [
+        *(
+            "\t.venv/bin/pip-audit --strict --require-hashes --no-deps --disable-pip"
+            " --cache-dir .tool-cache/pip-audit --progress-spinner off --timeout 15"
+            f" -r {name}"
+            for name in locks
+        ),
+        "\t.tool-cache/native/bin/osv-scanner scan source --config=/dev/null --no-resolve"
+        " --all-vulns" + "".join(f" --lockfile requirements.txt:{name}" for name in locks),
+    ]
+    assert "\t$(MAKE) dependency-audits" in lines[lines.index("", start) + 1 :]
+
+
 @pytest.mark.parametrize("name", INPUTS)
 def test_every_input_is_independently_source_selected(candidate: Path, name: str) -> None:
     """Refuse changed direct pins, hashes, hooks, tool selectors and workflow configurations."""
