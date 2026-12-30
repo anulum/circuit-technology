@@ -118,3 +118,12 @@ def test_a_release_compiles_the_fragments_into_the_changelog(candidate: Path) ->
     )
     assert after.replace("\n" + added[0], "") == before
     assert changelog_fragments(candidate) == frozenset()
+
+
+def test_an_unreleased_entry_that_describes_a_tool_names_no_version() -> None:
+    """The receipts hold the versions of the tools; an entry names one only when it reports a move."""
+    unreleased = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8").split("\n## [")[1]
+    assert unreleased.startswith("Unreleased]")
+    tool = re.compile(r"(?:Harden-Runner|Semgrep|lychee|osv-scanner|Vale) [0-9]")
+    entries = [line for line in unreleased.splitlines() if " moves " not in line]
+    assert [line for line in entries if tool.search(line)] == []

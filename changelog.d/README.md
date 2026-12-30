@@ -12,6 +12,7 @@ CIRCUIT-TECHNOLOGY — changelog fragments
 
 A change that a user can notice adds one file here, `<topic>.<type>.md`. The topic is in lower case, with hyphens; the
 type is `added`, `changed`, `fixed`, `removed` or `security`. The file starts with the header of this page, under its
-own last line, and then holds only the text of the entry.
+own last line, and then holds only the text of the entry. An entry that describes a tool does not name its version: the
+receipts hold it, and it moves before the release.
 
 `make changelog VERSION=X.Y.Z` compiles the entries into `CHANGELOG.md` when a release is prepared, and removes the files.

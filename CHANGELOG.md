@@ -16,19 +16,19 @@ Repository foundation and validation tooling are being prepared. There is no rel
 
 ### Added
 
-- Every workflow job starts with Harden-Runner 2.24.1, which records the job's outbound connections.
+- Every workflow job starts with Harden-Runner, which records the job's outbound connections.
 
 - Pull requests get a dependency review that fails at an advisory of any severity.
 
-- Semgrep 1.190.0 holds the Python code to local rules (`make semgrep`).
+- Semgrep holds the Python code to local rules (`make semgrep`).
 
-- A weekly workflow checks the external links of the documentation with lychee 0.24.2 (`make link-check`).
+- A weekly workflow checks the external links of the documentation with lychee (`make link-check`).
 
 - A commit hook inspects shell scripts with ShellCheck.
 
-- The dependency audits also run osv-scanner 2.8.1 on the locks, against the OSV database.
+- The dependency audits also run osv-scanner on the locks, against the OSV database.
 
-- The commit hooks check the house style of the prose with Vale 3.33.2: British forms, and no praise in place of a measured fact. It fails when a rule cannot run.
+- The commit hooks check the house style of the prose with Vale: British forms, and no praise in place of a measured fact. It fails when a rule cannot run.
 
 - The commit hooks check British spelling (typos), Markdown (rumdl), YAML (yamllint), the layout of TOML files (taplo) and the form of the commit subject (conventional-pre-commit). The present texts follow these checks.
 
