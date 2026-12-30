@@ -51,9 +51,9 @@ def run_preflight(root: Path, *, only: tuple[str, ...] | None = None) -> Preflig
 
     Parameters
     ----------
-    root : pathlib.Path
+    root : Path
         Actual selected checkout.
-    only : tuple of str or None
+    only : tuple[str, ...] | None
         Optional named checks for focused diagnosis. Other required checks stay
         not_run and the overall preflight cannot pass. None selects all checks.
 
@@ -98,9 +98,9 @@ def main(argv: list[str] | None = None, *, output: TextIO | None = None) -> int:
 
     Parameters
     ----------
-    argv : list of str or None
+    argv : list[str] | None
         Explicit arguments, or actual process arguments.
-    output : text stream or None
+    output : TextIO | None
         Report destination; defaults to standard output.
 
     Returns

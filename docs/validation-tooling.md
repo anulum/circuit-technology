@@ -24,6 +24,7 @@ make licence
 make native-tools
 make native-tools-check
 make dependencies
+make structure
 ```
 
 The metadata command is also directly available:
@@ -75,6 +76,46 @@ Its report uses the same gate/scope/status/reasons structure and 4>3>2>0 precede
 ## Rejection-test runtime
 
 The dedicated metadata tests exercise a genuinely different Python interpreter as well as the selected tooling interpreter. Provide python3.12 with coverage, or set CIRCUIT_TECHNOLOGY_REJECTION_PYTHON to its actual executable. Absence or an incorrectly selected interpreter fails this test; it is never skipped. This is a test fixture for environment refusal, not a supported replacement for the selected tooling runtime. Native source-provenance tests use the complete actual maintained source cohort and public file/API/CLI boundaries.
+
+## Structure of the tools
+
+`make structure` compares the tools with their own statements. The preflight runs each of its four parts:
+
+- `make import-layers` reads every import of `tools`, late ones included, with import-linter. `pyproject.toml` lists the
+  modules in one order, and a module may import only the modules below it, so no two can import each other in a circle. A
+  module without its line is refused.
+- `make declared-dependencies` compares the imports of `tools` and `tests` with `requirements-dev.in`, with deptry. It
+  refuses a package that is imported and not declared, and a declared package that nothing imports. `pyproject.toml` lists
+  the packages that are used without an import, by the way they are used.
+- `make documented-signatures` compares the arguments, return values and yielded values in the docstrings of `tools` and
+  `tests` with the names, the order and the types of the signatures, with pydoclint. A docstring of one line, without
+  sections, is not compared.
+- `make dead-code` refuses an unused import, an argument that its function ignores and a statement that nothing reaches,
+  with vulture. It then lists every name of `tools` that no tool uses. That list is for reading and refuses nothing; the
+  security audit workflow prints it.
+
+Each listed name was read and has a use that the list cannot see:
+
+| Names | Module | Use |
+|---|---|---|
+| `on_files`, `on_post_template`, `on_post_build` | `documentation_hooks` | MkDocs calls them |
+| `handle_starttag`, `handle_endtag`, `handle_data` | `documentation_html` | the HTML parser of Python calls them |
+| `remote`, `unloaded`, `violations` | `check_accessibility` | keys of a report, read as text |
+| `file_sha256`, `installed_metadata_sha256`, `console_scripts` | `check_dependency_alignment` | keys of the receipt, read as text |
+| `profile` | `preflight` | an option of the command with a single value |
+| `references` | `technology_schemas` | a test compares it with the references of each schema |
+
+Ruff also refuses a function whose cyclomatic complexity is above 36. This is the highest value in the present source; a
+test refuses a higher ceiling, so the ceiling falls with the source.
+
+## Order and warnings of a test run
+
+pytest-randomly shuffles the tests of every run. `make test-ci` takes the seed from the current commit and shows it in its
+command, so a run of the same commit on another computer has the same order. `make test-ci TEST_SEED=7` chooses another
+order. A direct run of pytest takes a new seed each time and names it in its first lines; `--randomly-seed=NUMBER` repeats
+that order.
+
+A warning fails the test that causes it, for example a deprecated call or a file that stays open.
 
 ## Local commit hooks
 
@@ -141,7 +182,7 @@ that it cannot read it would skip; pip-audit, which reads the same file first, r
 
 Development installation uses requirements-dev.txt both as the runtime lock and as isolated build constraints. This selects the hash-locked poetry-core backend for REUSE source builds. An isolated build with an incorrect backend artefact hash must refuse, even if the backend version matches. Cached installation and a fresh source build remain distinct evidence; neither proves bit-for-bit reproducibility of every installed payload.
 
-Run make dependencies or .venv/bin/python tools/check_dependency_alignment.py --root . --json. The check first selects dependency-provenance.json by a digest in maintained source. That receipt records all 32 direct development inputs, the complete 111-package reachable graph, original artefact identifiers and hashes, original installed METADATA digests, raw requirements, active extras and licence declarations. Each selected original artefact hash occurs in its package's actual lock block. The selected graph's active version requirements and extras closure were evaluated independently of the runtime checker. REUSE's entry records its published wheel and the metadata installed from it. There are no domain runtime dependencies.
+Run make dependencies or .venv/bin/python tools/check_dependency_alignment.py --root . --json. The check first selects dependency-provenance.json by a digest in maintained source. That receipt records all 35 direct development inputs, the complete 116-package reachable graph, original artefact identifiers and hashes, original installed METADATA digests, raw requirements, active extras and licence declarations. Each selected original artefact hash occurs in its package's actual lock block. The selected graph's active version requirements and extras closure were evaluated independently of the runtime checker. REUSE's entry records its published wheel and the metadata installed from it. There are no domain runtime dependencies.
 
 The command compares selected direct/hash locks, rejection-test lock, hooks, Make configuration, Python settings, native provenance and workflow inputs with maintained digests. It checks the actual executing interpreter, requires a virtual environment, compares every installed METADATA file, refuses unselected distribution metadata and requires the selected console files to exist and be executable. It also runs the read-only native-file verifier. Each input read is bounded to two MiB; the actual site-directory scan is bounded to 4096 entries. Source and metadata links, missing inputs and unsupported changes refuse with located fixed diagnostics. Received metadata cannot choose another path, policy, executable or error message.
 
@@ -248,7 +289,7 @@ Focused diagnosis runs only maintained named checks:
 
 Every omitted check remains not_run, so focused diagnosis refuses complete preflight acceptance even when its selected child passes. The first actual failure stops further launches and retains every required successor. No received artefact chooses a program, argument vector or more permissive policy. JSON guards must return matching gate/status/reasons and exit semantics; native tools retain their actual exit. Child output is kept in temporary cache files and never echoed to callers. Completed output has a one-MiB limit per stream; this is not a live output-volume or system-wide resource ceiling. Direct children have finite deadlines and are reaped; descendant ownership remains with each launched tool.
 
-The maintained chain includes the seven repository controls, native file identity, lint/format/strict types, REUSE, strict native documentation, Bandit, Gitleaks, Actionlint, offline Zizmor, both hash-locked vulnerability audits, the installed-environment CycloneDX inventory and infrastructure tests. The secret scanner receives a temporary projection of the source-selected public files, excluding private docs and caches; its actual findings remain blocking. The two Python locks are audited in full without resolution or production-only filtering. The software inventories describe the actual installed tooling environment through CycloneDX and the native REUSE source cohort through SPDX, including actual source checksums and declared licences. Both source scanners consume a temporary projection containing only source-selected public inputs, so private documentation is excluded independently of native Git ignore handling. The source-spdx auxiliary command writes only its fixed cache artefact, refuses linked outputs and reports only this native source-inventory operation. The source SPDX excludes attribution sidecars, licence texts and the REUSE annotation recipe; it does not claim to inventory those ancillary bytes. Package source-artefact hashes and licence provenance are separately retained in dependency-provenance.json. No runtime distribution or empty package build is fabricated.
+The maintained chain includes the seven repository controls, native file identity, lint/format/strict types, the four structure checks of the tools, REUSE, strict native documentation, Bandit, Gitleaks, Actionlint, offline Zizmor, both hash-locked vulnerability audits, the installed-environment CycloneDX inventory and infrastructure tests. The secret scanner receives a temporary projection of the source-selected public files, excluding private docs and caches; its actual findings remain blocking. The two Python locks are audited in full without resolution or production-only filtering. The software inventories describe the actual installed tooling environment through CycloneDX and the native REUSE source cohort through SPDX, including actual source checksums and declared licences. Both source scanners consume a temporary projection containing only source-selected public inputs, so private documentation is excluded independently of native Git ignore handling. The source-spdx auxiliary command writes only its fixed cache artefact, refuses linked outputs and reports only this native source-inventory operation. The source SPDX excludes attribution sidecars, licence texts and the REUSE annotation recipe; it does not claim to inventory those ancillary bytes. Package source-artefact hashes and licence provenance are separately retained in dependency-provenance.json. No runtime distribution or empty package build is fabricated.
 
 Make ci invokes the full preflight; make hook-check invokes the real configured hooks; make source-audit runs named source/workflow/native/static/lock checks; make sbom generates the actual environment CycloneDX inventory and source SPDX inventory. These commands do not establish hosted execution, all-file SBOM coverage, independent review or domain qualification. Hosted use additionally needs the appropriate lifecycle/profile transition: the current local-only inventory policy deliberately refuses an origin remote or detached checkout.
 

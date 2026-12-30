@@ -167,9 +167,11 @@ PUBLIC_PATHS = REQUIRED_PATHS | frozenset(
         "tests/test_download_retries.py",
         "tests/test_native_tools.py",
         "tests/test_preflight_checks.py",
+        "tests/test_pytest_settings.py",
         "tests/test_repository_git.py",
         "tests/test_repository_policy.py",
         "tests/test_repository_tree.py",
+        "tests/test_structure_checks.py",
         "tests/test_text_checks.py",
         "tests/test_workflow_rules.py",
         "tests/test_workflow_yaml.py",
@@ -334,12 +336,12 @@ def changelog_fragments(root: Path) -> frozenset[str]:
 
     Parameters
     ----------
-    root : pathlib.Path
+    root : Path
         Repository checkout.
 
     Returns
     -------
-    frozenset of str
+    frozenset[str]
         Repository-relative names; empty without the directory, whose absence the tree check reports.
     """
     try:
@@ -354,12 +356,12 @@ def admit_root(root: Path) -> Path | InventoryIssue:
 
     Parameters
     ----------
-    root : pathlib.Path
+    root : Path
         Caller-selected checkout.
 
     Returns
     -------
-    pathlib.Path or InventoryIssue
+    Path | InventoryIssue
         Absolute lexical path, or a controlled diagnostic.
     """
     try:
@@ -379,14 +381,14 @@ def read_inventory_input(root: Path, name: str) -> bytes | InventoryIssue:
 
     Parameters
     ----------
-    root : pathlib.Path
+    root : Path
         Admitted absolute repository.
     name : str
         Maintained relative input name, never a received path selector.
 
     Returns
     -------
-    bytes or InventoryIssue
+    bytes | InventoryIssue
         At most four MiB, or a fixed located diagnosis.
     """
     path = root / name
@@ -409,12 +411,12 @@ def inspect_repository_configuration(root: Path) -> tuple[InventoryIssue, ...]:
 
     Parameters
     ----------
-    root : pathlib.Path
+    root : Path
         Caller-selected checkout; no received configuration chooses policy.
 
     Returns
     -------
-    tuple of InventoryIssue
+    tuple[InventoryIssue, ...]
         Every unavailable or unselected configuration input. Exact ignore-byte
         selection complements native probes, which alone cannot establish the
         ignore result for every possible private filename.

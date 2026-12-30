@@ -297,9 +297,9 @@ def validate_source_provenance(root: Path, *, now: datetime | None = None) -> So
 
     Parameters
     ----------
-    root : pathlib.Path
+    root : Path
         Caller-selected source tree, never changed by this check.
-    now : datetime.datetime or None, optional
+    now : datetime | None
         Aware instant whose UTC year is the last accepted end year of a
         notice, or None for the current time.
 
@@ -383,9 +383,9 @@ def main(argv: list[str] | None = None, *, output: TextIO | None = None) -> int:
 
     Parameters
     ----------
-    argv : list of str or None, optional
+    argv : list[str] | None
         Command arguments, or the current process arguments.
-    output : text stream or None, optional
+    output : TextIO | None
         Report destination, defaulting to standard output.
 
     Returns

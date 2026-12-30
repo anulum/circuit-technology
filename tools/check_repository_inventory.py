@@ -68,11 +68,11 @@ def inventory_operation(
 
     Parameters
     ----------
-    root : pathlib.Path
+    root : Path
         Caller-selected repository containing the selected metadata inputs.
     mode : str
         Generate or verify, with verification as the read-only default.
-    output : pathlib.Path or None
+    output : Path | None
         Required exclusive new file for generation; forbidden for verification.
 
     Returns
@@ -165,9 +165,9 @@ def main(argv: list[str] | None = None, *, output: TextIO | None = None) -> int:
 
     Parameters
     ----------
-    argv : list of str or None
+    argv : list[str] | None
         Explicit arguments or the process argument vector.
-    output : text stream or None
+    output : TextIO | None
         Report destination; standard output by default.
 
     Returns

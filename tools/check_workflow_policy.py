@@ -52,7 +52,7 @@ def validate_workflow_policy(root: Path) -> WorkflowReport:
 
     Parameters
     ----------
-    root : pathlib.Path
+    root : Path
         Repository source root; inputs are never modified.
 
     Returns
@@ -202,9 +202,9 @@ def main(argv: list[str] | None = None, *, output: TextIO | None = None) -> int:
 
     Parameters
     ----------
-    argv : list of str or None, optional
+    argv : list[str] | None
         Command arguments, or the current process arguments.
-    output : text stream or None, optional
+    output : TextIO | None
         Report destination, defaulting to standard output.
 
     Returns

@@ -15,7 +15,13 @@ from pathlib import Path
 import pytest
 import yaml
 
-from workflow_rules import DEPENDENCY_REVIEW, HARDEN_RUNNER, WorkflowReport, check_job_policy
+from workflow_rules import (
+    DEPENDENCY_REVIEW,
+    HARDEN_RUNNER,
+    WorkflowReport,
+    check_job_policy,
+    check_pages_job,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -267,8 +273,6 @@ def _pages_job() -> dict[str, object]:
 
 
 def _pages_codes(name: str, job: object) -> list[str]:
-    from workflow_rules import check_pages_job
-
     return [x.code for x in check_pages_job(name, job)]
 
 

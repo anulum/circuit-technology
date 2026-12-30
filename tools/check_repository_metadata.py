@@ -22,7 +22,7 @@ REPOSITORY_NAME = "CIRCUIT-TECHNOLOGY"
 LIFECYCLE = "public_repository"
 #: The canonical public remote: the lower-case repository name under the owner account.
 PUBLIC_REMOTE = "https://github.com/anulum/circuit-technology"
-LOCK_SHA256 = "603f95599bda512755a9c96ac2850dba66380f0ca4d27a80922e34b605c3e40a"
+LOCK_SHA256 = "a70db2c8564df78da5ca16925b37af48c3a902c7395ce5097f5e68097b95abbd"
 MAX_INPUT_BYTES = 1_048_576
 #: The record schemas this repository owns and byte-hosts with passing golden witnesses: structural
 #: qualification of the wire bytes, not runtime evidence.
@@ -77,7 +77,7 @@ class Report:
 
         Returns
         -------
-        dict
+        dict[str, object]
             Gate, scope, status and controlled located reasons.
         """
         status = {0: "pass", 2: "refused", 3: "unavailable", 4: "invalid"}[self.exit_code]
@@ -94,7 +94,7 @@ def repository_schema() -> dict[str, object]:
 
     Returns
     -------
-    dict
+    dict[str, object]
         Source-selected identity, empty claims, planned names and toolchain tuple.
 
     Notes
@@ -192,7 +192,7 @@ def validate_repository_metadata(root: Path) -> Report:
 
     Parameters
     ----------
-    root : pathlib.Path
+    root : Path
         Caller-selected repository containing the three fixed input paths.
 
     Returns
@@ -255,9 +255,9 @@ def main(argv: list[str] | None = None, *, output: TextIO | None = None) -> int:
 
     Parameters
     ----------
-    argv : list of str or None, optional
+    argv : list[str] | None
         Explicit command arguments, or the current process arguments.
-    output : text stream or None, optional
+    output : TextIO | None
         Report destination, defaulting to standard output.
 
     Returns

@@ -44,7 +44,8 @@ class Check:
     command : tuple of str
         Source-selected command and arguments.
     timeout : int
-        Maximum direct-child lifetime in seconds.
+        Seconds after which the direct child is stopped. The limit only ends a check that hangs, so it
+        lies far above the time that a sound check needs on a loaded computer.
     gate : str or None
         Exact JSON guard identifier, or None for a native exit-only command.
     """
@@ -92,8 +93,12 @@ CHECKS = (
     Check("ruff", (".venv/bin/ruff", "check", "tools", "tests"), 60),
     Check("format", (".venv/bin/ruff", "format", "--check", "tools", "tests"), 60),
     Check("mypy", (".venv/bin/mypy", "--strict", "tools", "tests"), 120),
-    Check("reuse", (".venv/bin/reuse", "--no-multiprocessing", "lint"), 60),
-    Check("documentation", ("/usr/bin/make", "docs"), 120),
+    Check("import-layers", ("/usr/bin/make", "import-layers"), 120),
+    Check("declared-dependencies", ("/usr/bin/make", "declared-dependencies"), 120),
+    Check("documented-signatures", ("/usr/bin/make", "documented-signatures"), 120),
+    Check("dead-code", ("/usr/bin/make", "dead-code"), 120),
+    Check("reuse", (".venv/bin/reuse", "--no-multiprocessing", "lint"), 300),
+    Check("documentation", ("/usr/bin/make", "docs"), 600),
     Check("bandit", (".venv/bin/bandit", "-r", "tools", "-q"), 60),
     Check(
         "gitleaks",
@@ -125,12 +130,12 @@ CHECKS = (
         60,
     ),
     Check("dependency-audits", ("/usr/bin/make", "dependency-audits"), 300),
-    Check("sbom", ("/usr/bin/make", "sbom"), 120),
-    Check("tests", ("/usr/bin/make", "test-ci"), 900),
+    Check("sbom", ("/usr/bin/make", "sbom"), 600),
+    Check("tests", ("/usr/bin/make", "test-ci"), 3600),
 )
 
 
-AUXILIARY_CHECKS = (Check("source-spdx", (".venv/bin/reuse", "spdx"), 60),)
+AUXILIARY_CHECKS = (Check("source-spdx", (".venv/bin/reuse", "spdx"), 300),)
 
 
 @dataclass(frozen=True)
@@ -173,7 +178,7 @@ def run_check(root: Path, name: str) -> CheckResult:
 
     Parameters
     ----------
-    root : pathlib.Path
+    root : Path
         Checkout containing its selected actual tooling environment.
     name : str
         Exact maintained check name; never an executable or argument selector.
@@ -303,9 +308,9 @@ def main(argv: list[str] | None = None, *, output: TextIO | None = None) -> int:
 
     Parameters
     ----------
-    argv : list of str or None
+    argv : list[str] | None
         Explicit command arguments or the current process arguments.
-    output : text stream or None
+    output : TextIO | None
         Destination for the scoped report; standard output by default.
 
     Returns

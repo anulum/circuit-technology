@@ -22,6 +22,12 @@ are introduced in waves; practices that need runtime code, a package or a releas
 | Correctness | Linting and formatting: Ruff | implements | preflight checks `ruff` and `format` |
 | Correctness | Tests of every repository control through real entry points | implements | `tests/`, `make test-ci` |
 | Correctness | Statement and branch coverage gated at 100 % | implements | `pyproject.toml` (`fail_under = 100`), `make test-ci` |
+| Correctness | Random order of the tests; a warning fails its test | implements | `pyproject.toml`, `make test-ci` |
+| Correctness | Imports of the tools in one direction | implements | `make import-layers` (preflight check `import-layers`) |
+| Correctness | Dependencies declared and used | implements | `make declared-dependencies` (preflight check `declared-dependencies`) |
+| Correctness | Docstrings that agree with their signatures | implements | `make documented-signatures` (preflight check `documented-signatures`) |
+| Correctness | Unused code refused where it is certain, listed where it is not | implements | `make dead-code` (preflight check `dead-code`) |
+| Correctness | A ceiling of complexity that may only fall | implements | `pyproject.toml` (`max-complexity`), preflight check `ruff` |
 | Correctness | Mutation testing | planned | with the first runtime code |
 | Correctness | Property-based testing | planned | with the first runtime code |
 | Correctness | Fuzzing | planned | with the first runtime code that reads external input |

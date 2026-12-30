@@ -32,13 +32,13 @@ def inspect_repository_tree(root: Path) -> tuple[InventoryIssue, ...]:
 
     Parameters
     ----------
-    root : pathlib.Path
+    root : Path
         Caller-selected repository. Known caches and private documentation are
         excluded after their enclosing path is checked for links.
 
     Returns
     -------
-    tuple of InventoryIssue
+    tuple[InventoryIssue, ...]
         Missing/wrong required paths, unsupported public material, forbidden
         actual state, links, source-size limits and unavailable directories.
 

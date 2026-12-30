@@ -179,10 +179,10 @@ def bootstrap_native_tools(root: Path, *, install: bool = False) -> NativeToolRe
 
     Parameters
     ----------
-    root : pathlib.Path
+    root : Path
         Source checkout containing the selected provenance receipt. The fixed
         download and installation locations are under its own .tool-cache.
-    install : bool, default False
+    install : bool
         Permit writing missing binary/licence files after complete verification
         of the archive, or of the bare executable and its licence. Existing
         files are checked and never overwritten.
@@ -296,9 +296,9 @@ def main(argv: list[str] | None = None, *, stdout: TextIO | None = None) -> int:
 
     Parameters
     ----------
-    argv : list of str or None
+    argv : list[str] | None
         Explicit command arguments; None reads process arguments.
-    stdout : typing.TextIO or None
+    stdout : TextIO | None
         Caller report stream; None uses the process standard output.
 
     Returns

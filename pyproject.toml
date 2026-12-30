@@ -23,10 +23,99 @@ exclude = [
 src = ["tools", "tests"]
 
 [tool.ruff.lint]
-select = ["E4", "E7", "E9", "F", "I", "UP", "B", "D"]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B", "C90", "D"]
+
+[tool.ruff.lint.mccabe]
+# The highest value in the source. It may only fall.
+max-complexity = 36
 
 [tool.ruff.lint.pydocstyle]
 convention = "numpy"
+
+[tool.pydoclint]
+style = "numpy"
+quiet = true
+allow-init-docstring = true
+ignore-underscore-only-args = false
+# A dataclass documents its fields as parameters, and a function does not list the exceptions
+# that it turns into a report itself.
+check-class-attributes = false
+skip-checking-raises = true
+
+[tool.deptry]
+requirements_files = ["requirements-dev.in"]
+# The default also leaves out the tests.
+exclude = ["\\.venv"]
+
+[tool.deptry.per_rule_ignores]
+# Nothing imports these packages. The first group are programs that the Makefile, the preflight,
+# a commit hook or a test starts.
+DEP002 = [
+    "bandit",
+    "conventional-pre-commit",
+    "coverage",
+    "cyclonedx-bom",
+    "deptry",
+    "import-linter",
+    "mypy",
+    "pip-audit",
+    "pre-commit",
+    "pydoclint",
+    "reuse",
+    "ruff",
+    "rumdl",
+    "shellcheck-py",
+    "taplo",
+    "towncrier",
+    "typos",
+    "uv",
+    "vulture",
+    "yamllint",
+    "zizmor",
+    # The theme and the API pages that mkdocs.yml names.
+    "mkdocs-material",
+    "mkdocstrings-python",
+    # Types that mypy reads.
+    "types-jsonschema",
+    "types-Markdown",
+    "types-PyYAML",
+    # A plugin that pytest loads by itself.
+    "pytest-randomly",
+    # The build backend of REUSE, for a build from its source.
+    "poetry-core",
+]
+
+[tool.importlinter]
+# The tools import each other by their bare names, which stand outside the package for import-linter.
+# Each line therefore gives both names of one module.
+root_package = "tools"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "A module of tools imports only the modules below it"
+type = "layers"
+layers = [
+    "tools.preflight | (preflight)",
+    "tools.check_accessibility | (check_accessibility)",
+    "tools.check_dependency_alignment | (check_dependency_alignment)",
+    "tools.check_documentation | (check_documentation)",
+    "tools.check_repository_inventory | (check_repository_inventory)",
+    "tools.check_source_provenance | (check_source_provenance)",
+    "tools.check_workflow_policy | (check_workflow_policy)",
+    "tools.technology_schemas | (technology_schemas)",
+    "tools.documentation_hooks | (documentation_hooks)",
+    "tools.preflight_checks | (preflight_checks)",
+    "tools.repository_git | (repository_git)",
+    "tools.repository_tree | (repository_tree)",
+    "tools.workflow_yaml | (workflow_yaml)",
+    "tools.bootstrap_native_tools | (bootstrap_native_tools)",
+    "tools.check_repository_metadata | (check_repository_metadata)",
+    "tools.command_runner | (command_runner)",
+    "tools.documentation_html | (documentation_html)",
+    "tools.documentation_policy | (documentation_policy)",
+    "tools.repository_policy | (repository_policy)",
+    "tools.workflow_rules | (workflow_rules)",
+]
 
 [tool.mypy]
 python_version = "3.13"
@@ -41,6 +130,7 @@ cache_dir = ".tool-cache/mypy"
 testpaths = ["tests"]
 pythonpath = ["tools"]
 addopts = "--strict-config --strict-markers"
+filterwarnings = ["error"]
 
 [tool.coverage.run]
 branch = true

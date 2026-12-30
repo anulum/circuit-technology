@@ -35,7 +35,7 @@ def server(*statuses: int) -> Iterator[tuple[str, list[str]]]:
 
     Yields
     ------
-    tuple of str and list of str
+    tuple[str, list[str]]
         Address of the file and the paths that were requested so far.
     """
     requests: list[str] = []
@@ -74,7 +74,7 @@ def download(address: str, target: Path) -> int:
     ----------
     address : str
         Address on the local server.
-    target : pathlib.Path
+    target : Path
         File to write.
 
     Returns
@@ -103,7 +103,7 @@ def test_a_download_outlasts_a_server_that_is_unavailable_twice(tmp_path: Path) 
 
     Parameters
     ----------
-    tmp_path : pathlib.Path
+    tmp_path : Path
         Fresh directory outside the repository.
     """
     target = tmp_path / "file"
@@ -118,7 +118,7 @@ def test_a_download_of_a_missing_file_fails_at_once(tmp_path: Path) -> None:
 
     Parameters
     ----------
-    tmp_path : pathlib.Path
+    tmp_path : Path
         Fresh directory outside the repository.
     """
     with server(404) as (address, requests):

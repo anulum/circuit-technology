@@ -9,10 +9,20 @@
 
 from __future__ import annotations
 
+import hashlib
+import io
+import json
+import os
 import shutil
+import subprocess
+import sys
+from importlib.metadata import distributions
 from pathlib import Path
 
-from preflight_checks import run_check
+from packaging.utils import canonicalize_name
+
+from preflight_checks import main, run_check
+from repository_policy import DIRECTORIES, PUBLIC_PATHS, changelog_fragments
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -114,14 +124,6 @@ def test_actual_secret_scanner_uses_only_public_projection(tmp_path: Path) -> No
 
 def test_single_named_check_cli_and_destination_failures(tmp_path: Path) -> None:
     """Exercise actual scoped child CLI and fixed invocation/output diagnostics."""
-    import io
-    import json
-    import os
-    import subprocess
-    import sys
-
-    from preflight_checks import main
-
     result = subprocess.run(
         [
             sys.executable,
@@ -161,16 +163,6 @@ def test_real_software_inventories_match_source_bytes_and_installed_versions(
     tmp_path: Path,
 ) -> None:
     """Exercise actual Make/native SBOM producers and compare independent source facts."""
-    import hashlib
-    import json
-    import os
-    import subprocess
-    from importlib.metadata import distributions
-
-    from packaging.utils import canonicalize_name
-
-    from repository_policy import DIRECTORIES, PUBLIC_PATHS, changelog_fragments
-
     fragments = changelog_fragments(ROOT)
     for name in (PUBLIC_PATHS - DIRECTORIES) | fragments:
         destination = tmp_path / name
@@ -221,7 +213,7 @@ def test_real_software_inventories_match_source_bytes_and_installed_versions(
     actual = {canonicalize_name(x["name"]): x["version"] for x in bom["components"]}
     expected = {canonicalize_name(x.metadata["Name"]): x.version for x in distributions()}
     assert actual == expected
-    assert len(actual) == 111
+    assert len(actual) == 116
     assert bom["bomFormat"] == "CycloneDX"
 
     target = tmp_path / ".tool-cache/reports/source.spdx"

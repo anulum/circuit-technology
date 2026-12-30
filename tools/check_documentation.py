@@ -189,7 +189,7 @@ def validate_documentation(root: Path) -> DocumentationReport:
 
     Parameters
     ----------
-    root : pathlib.Path
+    root : Path
         Read-only caller-selected checkout. Native output must already exist at
         .tool-cache/site from the separate strict build.
 
@@ -352,9 +352,9 @@ def main(argv: list[str] | None = None, *, stdout: TextIO | None = None) -> int:
 
     Parameters
     ----------
-    argv : list of str or None
+    argv : list[str] | None
         Explicit arguments, or process arguments when None.
-    stdout : text stream or None
+    stdout : TextIO | None
         Report destination, defaulting to standard output.
 
     Returns

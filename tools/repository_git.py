@@ -32,14 +32,14 @@ def inspect_repository_git(root: Path) -> tuple[InventoryIssue, ...]:
 
     Parameters
     ----------
-    root : pathlib.Path
+    root : Path
         Caller-selected checkout. Its branch is main, or HEAD is detached as in a
         hosted pull-request checkout; any other named branch is refused. It has no
         remote, or exactly one remote named origin at the canonical public remote.
 
     Returns
     -------
-    tuple of InventoryIssue
+    tuple[InventoryIssue, ...]
         Root, branch, remote, tracked-publication and private-ignore diagnoses.
         An unborn main is valid; a containing parent repository is not.
 

@@ -15,9 +15,11 @@ import pytest
 
 from repository_policy import (
     MAX_FILE_BYTES,
+    SELECTED_CONFIGURATION,
     InventoryIssue,
     InventoryReport,
     admit_root,
+    inspect_repository_configuration,
     read_inventory_input,
 )
 
@@ -92,8 +94,6 @@ def test_report_scopes_precedence_and_fresh_projection() -> None:
 
 def test_selected_actual_configuration_and_unavailable_drift_refuse(tmp_path: Path) -> None:
     """Validate original configuration and refuse changes without running received rules."""
-    from repository_policy import SELECTED_CONFIGURATION, inspect_repository_configuration
-
     for name in SELECTED_CONFIGURATION:
         target = tmp_path / name
         target.parent.mkdir(parents=True, exist_ok=True)

@@ -30,7 +30,7 @@ def command(name: str) -> list[str]:
 
     Returns
     -------
-    list of str
+    list[str]
         Program and arguments, without the files.
     """
     configuration = yaml.safe_load((ROOT / ".pre-commit-config.yaml").read_text(encoding="utf-8"))
@@ -45,7 +45,7 @@ def hook(name: str, path: Path) -> int:
     ----------
     name : str
         Hook identifier in the commit configuration.
-    path : pathlib.Path
+    path : Path
         File that the hook receives, as from the hook runner.
 
     Returns
@@ -79,7 +79,7 @@ def test_configured_hook_refuses_the_fault_only(
 
     Parameters
     ----------
-    tmp_path : pathlib.Path
+    tmp_path : Path
         Fresh directory outside the repository.
     name : str
         Hook identifier.
@@ -103,7 +103,7 @@ def test_prose_hook_refuses_a_rule_that_does_not_exist(tmp_path: Path) -> None:
 
     Parameters
     ----------
-    tmp_path : pathlib.Path
+    tmp_path : Path
         Fresh directory outside the repository.
     """
     path, settings = tmp_path / "note.md", tmp_path / "settings.ini"

@@ -35,6 +35,26 @@ metadata: .venv/bin/python
 source-provenance: .venv/bin/python
 	.venv/bin/python tools/check_source_provenance.py --root . --json
 
+.PHONY: structure import-layers declared-dependencies documented-signatures dead-code
+
+structure: import-layers declared-dependencies documented-signatures dead-code
+
+# The first command prints a module of tools without its line in pyproject.toml after "<".
+import-layers: .venv/bin/lint-imports
+	diff <(basename --multiple --suffix=.py tools/*.py | sort) <(sed --quiet '/^layers = \[$$/,/^\]$$/s/^    "tools\.\(.*\) | (\1)",$$/\1/p' pyproject.toml | sort)
+	.venv/bin/lint-imports --no-cache --no-logo
+
+declared-dependencies: .venv/bin/deptry
+	.venv/bin/deptry --no-ansi tools tests
+
+documented-signatures: .venv/bin/pydoclint
+	.venv/bin/pydoclint tools tests
+
+# The first command refuses what is certain. The second lists the names that no tool uses and refuses nothing.
+dead-code: .venv/bin/vulture
+	.venv/bin/vulture --min-confidence 90 tools tests
+	.venv/bin/vulture tools || test $$? -eq 3
+
 # A server that is unavailable for a moment does not fail a download; a missing file still fails at once.
 DOWNLOAD := curl --fail --location --proto '=https' --tlsv1.2 --retry 4 --retry-max-time 120
 
@@ -102,7 +122,7 @@ dependency-audits: .venv/bin/pip-audit native-tools-check
 	.venv/bin/pip-audit --strict --require-hashes --no-deps --disable-pip --cache-dir .tool-cache/pip-audit --progress-spinner off --timeout 15 -r requirements-rejection.txt
 	.tool-cache/native/bin/osv-scanner scan source --config=/dev/null --no-resolve --all-vulns --lockfile requirements.txt:requirements-dev.txt --lockfile requirements.txt:requirements-rejection.txt
 
-source-audit: dependencies source-provenance workflows native-tools-check .venv/bin/bandit .venv/bin/zizmor
+source-audit: dependencies source-provenance workflows native-tools-check dead-code .venv/bin/bandit .venv/bin/zizmor
 	.venv/bin/python tools/preflight_checks.py --root . --check gitleaks --json
 	.venv/bin/bandit -r tools -q
 	.tool-cache/native/bin/actionlint -color -shellcheck=
@@ -114,10 +134,13 @@ sbom: dependencies .venv/bin/cyclonedx-py .venv/bin/reuse
 	.venv/bin/cyclonedx-py environment .venv/bin/python --output-reproducible --output-format JSON --output-file .tool-cache/reports/tooling.cdx.json
 	.venv/bin/python tools/preflight_checks.py --root . --check source-spdx --json
 
+# The commit decides the order of the tests, so a failure on another computer can be repeated.
+TEST_SEED ?= $(shell printf '%d' 0x$$(git rev-parse HEAD | cut --characters=1-8))
+
 test-ci: .venv/bin/python
 	mkdir -p .tool-cache/ci-coverage .tool-cache/reports
 	COVERAGE_FILE=$(CURDIR)/.tool-cache/ci-coverage/data .venv/bin/python -m coverage erase
-	COVERAGE_FILE=$(CURDIR)/.tool-cache/ci-coverage/data .venv/bin/python -m coverage run --branch --parallel-mode -m pytest -q --basetemp=.tool-cache/ci-tests
+	COVERAGE_FILE=$(CURDIR)/.tool-cache/ci-coverage/data .venv/bin/python -m coverage run --branch --parallel-mode -m pytest -q --randomly-seed=$(TEST_SEED) --basetemp=.tool-cache/ci-tests
 	COVERAGE_FILE=$(CURDIR)/.tool-cache/ci-coverage/data .venv/bin/python -m coverage combine .tool-cache/ci-coverage
 	COVERAGE_FILE=$(CURDIR)/.tool-cache/ci-coverage/data .venv/bin/python -m coverage report --fail-under=100
 	COVERAGE_FILE=$(CURDIR)/.tool-cache/ci-coverage/data .venv/bin/python -m coverage json -o .tool-cache/reports/coverage.json

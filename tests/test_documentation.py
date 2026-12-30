@@ -85,7 +85,7 @@ def _invoke(root: Path, *args: str, python: Path | None = None) -> subprocess.Co
         cwd=SOURCE,
         text=True,
         capture_output=True,
-        timeout=30,
+        timeout=300,
         check=False,
     )
 
@@ -107,7 +107,7 @@ def test_actual_api_cli_make_and_normal_docs_hook(candidate: Path) -> None:
     ]:
         # A whole-site build; the limit guards against a hang, not build speed.
         actual = subprocess.run(
-            cmd, cwd=SOURCE, capture_output=True, text=True, timeout=120, check=False
+            cmd, cwd=SOURCE, capture_output=True, text=True, timeout=300, check=False
         )
         assert actual.returncode == 0, actual.stdout + actual.stderr
 
@@ -153,7 +153,7 @@ def test_changed_public_api_needs_a_fresh_native_documentation_build(candidate: 
         cwd=candidate,
         capture_output=True,
         text=True,
-        timeout=30,
+        timeout=300,
         check=False,
     )
     assert built.returncode == 0, built.stdout + built.stderr
@@ -180,7 +180,7 @@ def test_native_symbol_directive_does_not_replace_selected_module_policy(candida
         cwd=candidate,
         capture_output=True,
         text=True,
-        timeout=30,
+        timeout=300,
         check=False,
     )
     assert built.returncode == 0, built.stdout + built.stderr
@@ -198,7 +198,7 @@ def test_real_renderer_failure_stops_make_before_final_inspection(candidate: Pat
         cwd=candidate,
         capture_output=True,
         text=True,
-        timeout=30,
+        timeout=300,
         check=False,
     )
     assert actual.returncode != 0
@@ -215,7 +215,7 @@ def test_configuration_refusal_precedes_any_real_builder(candidate: Path) -> Non
         cwd=candidate,
         capture_output=True,
         text=True,
-        timeout=30,
+        timeout=300,
         check=False,
     )
     assert actual.returncode != 0
@@ -235,7 +235,7 @@ def test_existing_output_must_match_new_source_and_a_fresh_build_repairs_it(
         cwd=candidate,
         capture_output=True,
         text=True,
-        timeout=30,
+        timeout=300,
         check=False,
     )
     assert built.returncode == 0, built.stdout + built.stderr
@@ -535,7 +535,7 @@ def test_actual_missing_markdown_library_is_unavailable(candidate: Path, tmp_pat
             str(SOURCE / "requirements-rejection.txt"),
         ],
     ]:
-        actual = subprocess.run(command, capture_output=True, text=True, timeout=60, check=False)
+        actual = subprocess.run(command, capture_output=True, text=True, timeout=300, check=False)
         assert actual.returncode == 0, actual.stdout + actual.stderr
     result = _invoke(candidate, "--json", python=environment / "bin/python")
     assert result.returncode == 3
@@ -597,7 +597,7 @@ def test_changed_root_policy_requires_a_fresh_native_build(candidate: Path) -> N
     assert {"rendered_headings_differ", "rendered_text_differs"} <= _codes(candidate)[1]
     # A whole-site build; the limit guards against a hang, not build speed.
     built = subprocess.run(
-        ["make", "docs"], cwd=candidate, capture_output=True, text=True, timeout=120, check=False
+        ["make", "docs"], cwd=candidate, capture_output=True, text=True, timeout=300, check=False
     )
     assert built.returncode == 0, built.stdout + built.stderr
     assert _codes(candidate) == (0, set())

@@ -9,7 +9,10 @@
 
 from __future__ import annotations
 
+import os
 import shutil
+import socket
+from contextlib import chdir
 from pathlib import Path
 
 import pytest
@@ -102,10 +105,6 @@ def test_source_count_and_directory_read_failure_are_located(candidate: Path) ->
 
 def test_invalid_name_and_nonregular_source_are_refused(candidate: Path) -> None:
     """Refuse unsupported encoded filenames and a real Unix-domain socket."""
-    import os
-    import socket
-    from contextlib import chdir
-
     invalid = os.fsencode(candidate) + b"/invalid-\xff"
     descriptor = os.open(invalid, os.O_CREAT | os.O_WRONLY, 0o600)
     os.close(descriptor)

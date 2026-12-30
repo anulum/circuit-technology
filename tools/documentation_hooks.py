@@ -39,14 +39,14 @@ def on_files(files: Files, *, config: MkDocsConfig) -> Files:
 
     Parameters
     ----------
-    files : mkdocs.structure.files.Files
+    files : Files
         Native collection produced from the configured documentation directory.
-    config : mkdocs.config.defaults.MkDocsConfig
+    config : MkDocsConfig
         Loaded native configuration whose path identifies the repository root.
 
     Returns
     -------
-    mkdocs.structure.files.Files
+    Files
         The same collection with fixed root policy sources added, without
         copying their content or admitting arbitrary repository files.
 
@@ -75,7 +75,7 @@ def on_post_page(output: str, *, page: object, config: MkDocsConfig) -> str:
         Rendered page.
     page : object
         Page of the native build; unused.
-    config : mkdocs.config.defaults.MkDocsConfig
+    config : MkDocsConfig
         Loaded native configuration; unused.
 
     Returns
@@ -102,7 +102,7 @@ def on_post_template(output_content: str, *, template_name: str, config: MkDocsC
         Rendered template.
     template_name : str
         Name of the template.
-    config : mkdocs.config.defaults.MkDocsConfig
+    config : MkDocsConfig
         Loaded native configuration.
 
     Returns
@@ -131,7 +131,7 @@ def on_post_build(*, config: MkDocsConfig) -> None:
 
     Parameters
     ----------
-    config : mkdocs.config.defaults.MkDocsConfig
+    config : MkDocsConfig
         Loaded native configuration, whose navigation the index follows.
     """
     lines = [

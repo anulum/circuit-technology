@@ -157,14 +157,14 @@ def short_directory(
 
     Parameters
     ----------
-    candidates : collections.abc.Iterable of pathlib.Path
+    candidates : Iterable[Path]
         Directories in the order of preference.
     limit : int
         Longest admitted path in bytes.
 
     Returns
     -------
-    pathlib.Path or None
+    Path | None
         The directory, or None when no candidate fits.
     """
     for path in candidates:
@@ -265,7 +265,7 @@ def check_accessibility(root: Path, *, browser: str = BROWSER) -> AccessibilityR
 
     Parameters
     ----------
-    root : pathlib.Path
+    root : Path
         Repository with the built site and the selected axe-core.
     browser : str
         Google Chrome or Chromium, by name or path.
@@ -333,9 +333,9 @@ def main(argv: list[str] | None = None, *, stdout: TextIO | None = None) -> int:
 
     Parameters
     ----------
-    argv : list of str or None
+    argv : list[str] | None
         Explicit arguments, or process arguments when None.
-    stdout : text stream or None
+    stdout : TextIO | None
         Report destination, defaulting to standard output.
 
     Returns

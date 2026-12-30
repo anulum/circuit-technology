@@ -256,7 +256,7 @@ def check_pages_job(name: str, job: object) -> list[WorkflowIssue]:
 
     Returns
     -------
-    list of WorkflowIssue
+    list[WorkflowIssue]
         Empty only for the exact Pages deployment job of the documentation workflow.
     """
     if name != ".github/workflows/docs.yml" or job != PAGES_JOB:
@@ -278,7 +278,7 @@ def check_job_policy(name: str, job: object, *, aggregate: bool) -> list[Workflo
 
     Returns
     -------
-    list of WorkflowIssue
+    list[WorkflowIssue]
         Every observed job/step/source-policy violation.
     """
     if name not in {".github/workflows/" + filename for filename in ROLES}:

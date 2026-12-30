@@ -21,6 +21,7 @@ from pathlib import Path
 import pytest
 
 from check_repository_inventory import inventory_operation, main
+from repository_git import inspect_repository_git
 from repository_policy import DIRECTORIES, PUBLIC_PATHS
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -221,8 +222,6 @@ def test_native_probe_success_cannot_authorise_an_unselected_private_exception(
     tmp_path: Path,
 ) -> None:
     """Reject a real filename-specific ignore exception missed by finite native probes."""
-    from repository_git import inspect_repository_git
-
     for name in PUBLIC_PATHS - DIRECTORIES:
         destination = tmp_path / name
         destination.parent.mkdir(parents=True, exist_ok=True)

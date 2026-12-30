@@ -187,11 +187,11 @@ def test_each_workflow_keeps_its_own_triggers(
 
     Parameters
     ----------
-    candidate : pathlib.Path
+    candidate : Path
         Copy of the real workflow files.
     filename : str
         Workflow whose triggers change.
-    triggers : dict
+    triggers : dict[str, object]
         Triggers that the policy did not select for it.
     """
     path = candidate / ".github/workflows" / filename

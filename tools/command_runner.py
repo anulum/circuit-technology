@@ -37,24 +37,24 @@ def run_child(
 
     Parameters
     ----------
-    command : collections.abc.Sequence of str
+    command : Sequence[str]
         Source-selected argument vector, the executable first.
-    cwd : pathlib.Path
+    cwd : Path
         Working directory of the child.
     timeout : float
         Seconds after which the child is stopped.
-    environment : collections.abc.Mapping of str to str or None
+    environment : Mapping[str, str] | None
         The child's complete environment; None passes the parent's.
-    input_bytes : bytes or None
+    input_bytes : bytes | None
         Standard input of the child.
-    stdout : typing.BinaryIO or None
+    stdout : BinaryIO | None
         File for the standard output; None captures and returns it.
-    stderr : typing.BinaryIO or None
+    stderr : BinaryIO | None
         File for the standard error; None captures and discards it.
 
     Returns
     -------
-    tuple of int and bytes
+    tuple[int, bytes]
         Exit status and captured standard output, empty when a file received it.
 
     Raises

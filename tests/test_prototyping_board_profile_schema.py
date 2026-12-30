@@ -365,7 +365,7 @@ def _set(doc: dict[str, Any], path: tuple[str | int, ...], value: str) -> None:
     ----------
     doc : dict[str, Any]
         The document to change.
-    path : tuple of str or int
+    path : tuple[str | int, ...]
         The keys and indices leading to the member.
     value : str
         The new value.
@@ -387,7 +387,7 @@ def test_every_pattern_holds_to_the_true_end_of_input(
 
     Parameters
     ----------
-    path : tuple of str or int
+    path : tuple[str | int, ...]
         The member to set in the PYNQ-Z2 witness.
     valid : str
         A value the pattern admits.
