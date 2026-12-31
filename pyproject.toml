@@ -79,8 +79,9 @@ DEP002 = [
     "types-jsonschema",
     "types-Markdown",
     "types-PyYAML",
-    # A plugin that pytest loads by itself.
+    # Plugins that pytest loads by itself.
     "pytest-randomly",
+    "typeguard",
     # The build backend of REUSE, for a build from its source.
     "poetry-core",
 ]
@@ -139,6 +140,30 @@ enableTypeIgnoreComments = false
 testpaths = ["tests"]
 pythonpath = ["tools"]
 addopts = "--strict-config --strict-markers"
+# Typeguard checks each call, result and assignment of these modules against its annotation. A test holds
+# the list to the files in tools.
+typeguard-packages = [
+    "bootstrap_native_tools",
+    "check_accessibility",
+    "check_dependency_alignment",
+    "check_documentation",
+    "check_repository_inventory",
+    "check_repository_metadata",
+    "check_source_provenance",
+    "check_workflow_policy",
+    "command_runner",
+    "documentation_hooks",
+    "documentation_html",
+    "documentation_policy",
+    "preflight",
+    "preflight_checks",
+    "repository_git",
+    "repository_policy",
+    "repository_tree",
+    "technology_schemas",
+    "workflow_rules",
+    "workflow_yaml",
+]
 filterwarnings = ["error"]
 
 [tool.coverage.run]

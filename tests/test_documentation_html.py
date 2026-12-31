@@ -7,7 +7,11 @@
 # CIRCUIT-TECHNOLOGY — HTML documentation inspection tests
 """Exercise the real structural parser and genuine native output."""
 
+from html import escape
 from pathlib import Path
+
+from hypothesis import given
+from hypothesis import strategies as st
 
 from documentation_html import inspect_html
 
@@ -48,3 +52,24 @@ def test_empty_and_whitespace_documents_have_no_invented_content() -> None:
     assert empty.links == ()
     assert empty.anchors == empty.headings == frozenset()
     assert empty.text == () and empty.visible_text == ""
+
+
+#: A parser of HTML replaces NUL and turns a carriage return into a line feed; surrogates are no text.
+TEXT = st.text(st.characters(exclude_categories=["Cs"], exclude_characters="\0\r"))
+
+
+@given(st.lists(TEXT, max_size=5))
+def test_escaped_text_and_addresses_come_back_as_they_were(values: list[str]) -> None:
+    """Every escaped link and paragraph returns decoded and in the order of the page."""
+    page = "".join(f'<p><a href="{escape(value)}">{escape(value)}</a></p>' for value in values)
+    document = inspect_html(page)
+    assert document.links == tuple(value for value in values if value)
+    assert [text for text, _ in document.text] == [value for value in values if value.strip()]
+    assert document.visible_text == " ".join(" ".join(values).split())
+
+
+@given(st.text(alphabet="<>/!-&;=\"' abpre", max_size=80))
+def test_a_broken_page_is_inspected_without_an_exception(page: str) -> None:
+    """Unclosed tags, quotes and comments give a result whose headings are anchors too."""
+    document = inspect_html(page)
+    assert document.headings <= document.anchors

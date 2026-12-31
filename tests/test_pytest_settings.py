@@ -12,6 +12,7 @@ from __future__ import annotations
 import shutil
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -138,3 +139,30 @@ def test_the_complete_run_takes_its_order_from_the_commit(tmp_path: Path) -> Non
             timeout=300,
         ).stdout
         assert f" --randomly-seed={seed} " in shown
+
+
+def test_every_tool_is_named_for_the_type_check_of_the_test_run() -> None:
+    """The list in the settings holds each module of tools once, and nothing else."""
+    document = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    named = document["tool"]["pytest"]["ini_options"]["typeguard-packages"]
+    present = {path.stem for path in (ROOT / "tools").glob("*.py")} - {"__init__"}
+    assert named == sorted(present)
+
+
+def test_a_result_of_another_type_than_the_annotation_fails_its_test(tmp_path: Path) -> None:
+    """A tool that returns text where its annotation names a number ends the test run.
+
+    Parameters
+    ----------
+    tmp_path : Path
+        Fresh directory outside the repository.
+    """
+    (tmp_path / "tools").mkdir()
+    (tmp_path / "tools/command_runner.py").write_text(
+        "def count(value: object) -> int:\n    return value\n", encoding="utf-8"
+    )
+    source = "from command_runner import count\n\n\ndef test_count():\n    assert count({})\n"
+    assert run_tests(tmp_path, source.format("1")).returncode == 0
+    refused = run_tests(tmp_path, source.format("'1'"))
+    assert refused.returncode == 1
+    assert "TypeCheckError: the return value (str) is not an instance of int" in refused.stdout

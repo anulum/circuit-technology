@@ -121,6 +121,7 @@ REQUIRED_PATHS = frozenset(
         "docs/index.md",
         "docs/validation-tooling.md",
         "docs/target-descriptor-projection.md",
+        "tests/conftest.py",
         "tests/test_repository_metadata.py",
         "tests/test_source_provenance.py",
         "tests/test_workflow_policy.py",

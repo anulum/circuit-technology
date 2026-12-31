@@ -14,6 +14,8 @@ from pathlib import Path
 
 import pytest
 import yaml
+from hypothesis import given
+from hypothesis import strategies as st
 
 from workflow_rules import (
     DEPENDENCY_REVIEW,
@@ -431,4 +433,31 @@ def test_dependency_review_inputs_cannot_be_loosened(key: str, value: str) -> No
     steps[-1]["with"][key] = value
     assert [x.code for x in check_job_policy(path, job, aggregate=False)] == [
         "action_or_inputs_not_selected"
+    ]
+
+
+VALUES = st.recursive(
+    st.none() | st.booleans() | st.integers() | st.floats() | st.text(),
+    lambda inner: st.lists(inner, max_size=3) | st.dictionaries(st.text(), inner, max_size=3),
+    max_leaves=8,
+)
+JOB = _job("ci.yml")
+
+
+@given(st.sampled_from(sorted(JOB)), VALUES, st.booleans())
+def test_a_job_with_any_replaced_member_ends_with_issues(
+    member: str, value: object, aggregate: bool
+) -> None:
+    """Whatever stands in the place of a member, the check ends, and each issue names the workflow."""
+    name = ".github/workflows/ci.yml"
+    issues = check_job_policy(name, {**copy.deepcopy(JOB), member: value}, aggregate=aggregate)
+    assert {issue.path for issue in issues} <= {name}
+
+
+@given(VALUES.filter(lambda value: not isinstance(value, dict)))
+def test_a_job_that_is_no_mapping_has_exactly_one_issue(job: object) -> None:
+    """Nothing but a mapping is inspected further."""
+    name = ".github/workflows/ci.yml"
+    assert [issue.code for issue in check_job_policy(name, job, aggregate=False)] == [
+        "job_not_object"
     ]

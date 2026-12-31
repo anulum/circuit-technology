@@ -182,7 +182,7 @@ that it cannot read it would skip; pip-audit, which reads the same file first, r
 
 Development installation uses requirements-dev.txt both as the runtime lock and as isolated build constraints. This selects the hash-locked poetry-core backend for REUSE source builds. An isolated build with an incorrect backend artefact hash must refuse, even if the backend version matches. Cached installation and a fresh source build remain distinct evidence; neither proves bit-for-bit reproducibility of every installed payload.
 
-Run make dependencies or .venv/bin/python tools/check_dependency_alignment.py --root . --json. The check first selects dependency-provenance.json by a digest in maintained source. That receipt records all 35 direct development inputs, the complete 116-package reachable graph, original artefact identifiers and hashes, original installed METADATA digests, raw requirements, active extras and licence declarations. Each selected original artefact hash occurs in its package's actual lock block. The selected graph's active version requirements and extras closure were evaluated independently of the runtime checker. REUSE's entry records its published wheel and the metadata installed from it. There are no domain runtime dependencies.
+Run make dependencies or .venv/bin/python tools/check_dependency_alignment.py --root . --json. The check first selects dependency-provenance.json by a digest in maintained source. That receipt records all 37 direct development inputs, the complete 118-package reachable graph, original artefact identifiers and hashes, original installed METADATA digests, raw requirements, active extras and licence declarations. Each selected original artefact hash occurs in its package's actual lock block. The selected graph's active version requirements and extras closure were evaluated independently of the runtime checker. REUSE's entry records its published wheel and the metadata installed from it. There are no domain runtime dependencies.
 
 The command compares selected direct/hash locks, rejection-test lock, hooks, Make configuration, Python settings, native provenance and workflow inputs with maintained digests. It checks the actual executing interpreter, requires a virtual environment, compares every installed METADATA file, refuses unselected distribution metadata and requires the selected console files to exist and be executable. It also runs the read-only native-file verifier. Each input read is bounded to two MiB; the actual site-directory scan is bounded to 4096 entries. Source and metadata links, missing inputs and unsupported changes refuse with located fixed diagnostics. Received metadata cannot choose another path, policy, executable or error message.
 
@@ -304,6 +304,10 @@ Run a single named check as its own scoped operation with .venv/bin/python tools
 Every job starts with Harden-Runner in audit mode. It records the job's outbound connections and blocks none; a list of
 admitted endpoints can follow from those records. The dependency review compares the dependencies of a pull request with
 its base and fails at an advisory of any severity.
+
+The test run checks every call, result and assignment in the tools against its annotation with Typeguard; a value of
+another type fails the test. Property tests with Hypothesis give the readers of workflows and pages, and the rules for
+jobs, generated input: what a writer emits comes back unchanged, and no input ends in an exception.
 
 make second-types checks the types of the tools and the tests with Pyright 1.1.414, beside mypy. The npm archive is
 verified by digest, the settings stand in `pyproject.toml`. A comment of the form that mypy obeys has no effect on it, and a

@@ -17,6 +17,8 @@ from pathlib import Path
 
 import pytest
 import yaml
+from hypothesis import given
+from hypothesis import strategies as st
 
 from workflow_rules import MAX_BYTES, WorkflowIssue
 from workflow_yaml import load_workflow_yaml
@@ -161,3 +163,44 @@ def test_real_missing_yaml_package_is_unavailable_in_an_owned_environment(tmp_pa
     assert report["status"] == "unavailable"
     assert len(report["reasons"]) == 10
     assert {x["code"] for x in report["reasons"]} == {"required_yaml_parser_unavailable"}
+
+
+SCALARS = (
+    st.none()
+    | st.booleans()
+    | st.integers()
+    | st.floats(allow_nan=False, allow_infinity=False)
+    | st.text()
+)
+VALUES = st.recursive(
+    SCALARS,
+    lambda inner: st.lists(inner, max_size=4) | st.dictionaries(st.text(), inner, max_size=4),
+    max_leaves=12,
+)
+
+
+@given(st.dictionaries(st.text(), VALUES, max_size=4))
+def test_every_written_mapping_is_read_back_unchanged(document: dict[str, object]) -> None:
+    """What a YAML writer emits for text, numbers, lists and mappings returns as the same value."""
+    data = yaml.safe_dump(document).encode()
+    assert load_workflow_yaml(data, "workflow") == document
+
+
+@given(st.binary(max_size=200) | st.text(alphabet="-:[]{}&*!|>'\"%@`#,? \n\tab01", max_size=60))
+def test_arbitrary_input_ends_with_a_value_or_an_issue(received: bytes | str) -> None:
+    """No input makes the reader raise, and an issue names only the given location."""
+    data = received if isinstance(received, bytes) else received.encode()
+    result = load_workflow_yaml(data, "workflow")
+    if isinstance(result, WorkflowIssue):
+        assert result.path == "workflow"
+
+
+@given(st.text(alphabet="abc", min_size=1, max_size=3), VALUES, VALUES)
+def test_a_repeated_key_is_refused_at_any_depth(key: str, first: object, second: object) -> None:
+    """The reader never lets the later of two equal keys win, whatever their values are."""
+    rows = [
+        f"  - {json.dumps(key)}: {json.dumps(first)}",
+        f"    {json.dumps(key)}: {json.dumps(second)}",
+    ]
+    result = load_workflow_yaml(("outer:\n" + "\n".join(rows) + "\n").encode(), "workflow")
+    assert isinstance(result, WorkflowIssue)
