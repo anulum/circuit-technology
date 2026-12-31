@@ -318,7 +318,7 @@ def main(argv: list[str] | None = None, *, stdout: TextIO | None = None) -> int:
     report = bootstrap_native_tools(args.root.absolute(), install=args.install)
     document = report.as_dict()
     text = (
-        json.dumps(document, indent=2, ensure_ascii=True)
+        json.dumps(document, indent=2, ensure_ascii=True, allow_nan=False)
         if args.json
         else "Native file identity: " + str(document["status"])
     )

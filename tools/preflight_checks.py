@@ -339,7 +339,7 @@ def main(argv: list[str] | None = None, *, output: TextIO | None = None) -> int:
     }
     try:
         destination = sys.stdout if output is None else output
-        destination.write(json.dumps(document, sort_keys=True, indent=2) + "\n")
+        destination.write(json.dumps(document, sort_keys=True, indent=2, allow_nan=False) + "\n")
         destination.flush()
     except (OSError, ValueError):
         return max(3, result.exit_code)

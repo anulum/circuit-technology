@@ -228,7 +228,7 @@ def main(argv: list[str] | None = None, *, stdout: TextIO | None = None) -> int:
         )
     document = report.as_dict()
     text = (
-        json.dumps(document, sort_keys=True, indent=2) + "\n"
+        json.dumps(document, sort_keys=True, indent=2, allow_nan=False) + "\n"
         if json_output
         else "dependency_alignment: "
         + str(document["status"])

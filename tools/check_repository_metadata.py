@@ -160,7 +160,9 @@ def _selected_metadata() -> dict[str, object]:
 
 
 def _schema_bytes() -> bytes:
-    return (json.dumps(repository_schema(), sort_keys=True, indent=2) + "\n").encode("utf-8")
+    return (
+        json.dumps(repository_schema(), sort_keys=True, indent=2, allow_nan=False) + "\n"
+    ).encode("utf-8")
 
 
 def _read(root: Path, relative: str, invalid_exit: int) -> bytes | Issue:
@@ -284,7 +286,7 @@ def main(argv: list[str] | None = None, *, output: TextIO | None = None) -> int:
         )
     document = report.as_dict()
     text = (
-        json.dumps(document, sort_keys=True, indent=2) + "\n"
+        json.dumps(document, sort_keys=True, indent=2, allow_nan=False) + "\n"
         if json_output
         else "repository_metadata: "
         + str(document["status"])

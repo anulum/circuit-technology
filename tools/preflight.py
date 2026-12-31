@@ -130,7 +130,7 @@ def main(argv: list[str] | None = None, *, output: TextIO | None = None) -> int:
         )
     document = report.as_dict()
     text = (
-        json.dumps(document, sort_keys=True, indent=2) + "\n"
+        json.dumps(document, sort_keys=True, indent=2, allow_nan=False) + "\n"
         if json_output
         else "preflight: "
         + str(document["status"])

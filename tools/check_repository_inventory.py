@@ -128,7 +128,9 @@ def inventory_operation(
         },
     }
     if mode == "generate" and output is not None:
-        encoded = (json.dumps(expected, sort_keys=True, indent=2) + "\n").encode("utf-8")
+        encoded = (json.dumps(expected, sort_keys=True, indent=2, allow_nan=False) + "\n").encode(
+            "utf-8"
+        )
         return InventoryReport(_create_output(output, encoded), mode)
     inventory = read_inventory_input(root, "capability-inventory.json")
     if isinstance(inventory, InventoryIssue):
@@ -140,7 +142,7 @@ def inventory_operation(
                 object_pairs_hook=_unique_object,
                 parse_constant=_reject_constant,
             )
-            json.dumps(value, ensure_ascii=False).encode("utf-8")
+            json.dumps(value, ensure_ascii=False, allow_nan=False).encode("utf-8")
         except (ValueError, UnicodeError, RecursionError):
             reasons.append(InventoryIssue("capability-inventory.json", "invalid_inventory_json"))
         else:
@@ -199,7 +201,7 @@ def main(argv: list[str] | None = None, *, output: TextIO | None = None) -> int:
         )
     document = report.as_dict()
     text = (
-        json.dumps(document, sort_keys=True, indent=2) + "\n"
+        json.dumps(document, sort_keys=True, indent=2, allow_nan=False) + "\n"
         if json_output
         else "repository_inventory: "
         + str(document["status"])

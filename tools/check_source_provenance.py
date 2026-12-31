@@ -414,7 +414,7 @@ def main(argv: list[str] | None = None, *, output: TextIO | None = None) -> int:
         )
     document = report.as_dict()
     text = (
-        json.dumps(document, ensure_ascii=True, sort_keys=True, indent=2) + "\n"
+        json.dumps(document, ensure_ascii=True, sort_keys=True, indent=2, allow_nan=False) + "\n"
         if json_output
         else "source_provenance: "
         + str(document["status"])

@@ -306,7 +306,8 @@ admitted endpoints can follow from those records. The dependency review compares
 its base and fails at an advisory of any severity.
 
 make semgrep runs the local rules of `.semgrep.yml`: no shell subprocess, no eval or exec, no unsafe YAML load, no
-pickle, no racy temporary name and no os.system. It first tests every rule on a planted violation, then requires no
+pickle, no racy temporary name, no os.system and, outside the tests, no JSON writer that would accept NaN or
+Infinity. It first tests every rule on a planted violation, then requires no
 finding in any tracked Python file, and that Semgrep scanned each of them. Semgrep 1.190.0 runs in its container, selected
 by digest, without network, with a read-only file system and read-only inputs. It needs Docker, so it is not part of the
 preflight.

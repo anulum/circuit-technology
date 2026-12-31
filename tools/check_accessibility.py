@@ -302,7 +302,7 @@ def check_accessibility(root: Path, *, browser: str = BROWSER) -> AccessibilityR
         site, library = Path(work) / "site", Path(work) / "axe.min.js"
         shutil.copytree(admitted / SITE, site, symlinks=True)
         library.write_bytes(axe)
-        runner = RUNNER % {"rules": json.dumps(RULES), "marker": marker}
+        runner = RUNNER % {"rules": json.dumps(RULES, allow_nan=False), "marker": marker}
         scripts = f'<script src="{library.as_uri()}"></script><script>{runner}</script>'
         refused = {page: _instrument(site, page, scripts) for page in pages}
         ready = [page for page in pages if refused[page] is None]
@@ -362,7 +362,7 @@ def main(argv: list[str] | None = None, *, stdout: TextIO | None = None) -> int:
         )
     document = report.as_dict()
     text = (
-        json.dumps(document, indent=2) + "\n"
+        json.dumps(document, indent=2, allow_nan=False) + "\n"
         if json_output
         else f"accessibility: {document['status']}\n"
         + "".join(f"{x.page}: {x.rule}: {', '.join(x.targets[:5])}\n" for x in report.findings)

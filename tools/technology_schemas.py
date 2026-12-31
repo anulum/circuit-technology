@@ -448,7 +448,9 @@ def _schema_issue(error: ValidationError) -> SchemaIssue:
     if keyword == "required":
         present = cast(dict[str, object], error.instance)
         names = [n for n in cast(list[str], error.validator_value) if n not in present]
-        return SchemaIssue(pointer, keyword, "lacks " + ", ".join(json.dumps(n) for n in names))
+        return SchemaIssue(
+            pointer, keyword, "lacks " + ", ".join(json.dumps(n, allow_nan=False) for n in names)
+        )
     location = _pointer(error.absolute_schema_path)
     return SchemaIssue(pointer, keyword, f"does not meet {keyword} at schema {location or '/'}")
 
@@ -601,7 +603,7 @@ def _emit(out: TextIO, outcome: dict[str, object]) -> None:
     outcome : dict[str, object]
         The outcome.
     """
-    print(json.dumps(outcome, sort_keys=True, separators=(",", ":")), file=out)
+    print(json.dumps(outcome, sort_keys=True, separators=(",", ":"), allow_nan=False), file=out)
 
 
 def main(argv: Sequence[str] | None = None, stdout: TextIO | None = None, root: Path = ROOT) -> int:

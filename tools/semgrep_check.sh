@@ -25,7 +25,7 @@ contained() {
 }
 
 cat > "$WORK/house.py" <<'PLANTED'
-import os, pickle, subprocess, tempfile, yaml
+import json, os, pickle, subprocess, sys, tempfile, yaml
 
 # ruleid: no-shell-true
 subprocess.run("ls", shell=True)
@@ -49,6 +49,12 @@ tempfile.mktemp()
 tempfile.mkstemp()
 # ruleid: no-os-system
 os.system("ls")
+# ruleid: no-json-with-nan
+json.dumps(1.0)
+# ok: no-json-with-nan
+json.dumps(1.0, allow_nan=False)
+# ruleid: no-json-with-nan
+json.dump(1.0, sys.stdout, allow_nan=True)
 PLANTED
 contained semgrep scan --test --metrics off --config .semgrep.yml .tool-cache/semgrep/house.py
 

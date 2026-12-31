@@ -42,3 +42,15 @@ rules:
     severity: ERROR
     message: os.system runs through a shell.
     pattern: os.system(...)
+  - id: no-json-with-nan
+    languages: [python]
+    severity: ERROR
+    message: JSON knows neither NaN nor Infinity; name allow_nan=False.
+    paths:
+      exclude: [/tests/]
+    patterns:
+      - pattern-either:
+          - pattern: json.dump(...)
+          - pattern: json.dumps(...)
+      - pattern-not: json.dump(..., allow_nan=False, ...)
+      - pattern-not: json.dumps(..., allow_nan=False, ...)
