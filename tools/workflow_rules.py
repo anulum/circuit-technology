@@ -24,6 +24,7 @@ ROLES = {
     "semgrep.yml": "rules",
     "dependency-review.yml": "review",
     "link-check.yml": "link-check",
+    "platforms.yml": "platforms",
 }
 CHANGE_TRIGGERS: dict[str, object] = {"push": {}, "pull_request": {}, "workflow_dispatch": {}}
 # A dependency review compares a pull request with its base. The external links are checked weekly and on
@@ -74,6 +75,53 @@ SCORECARD = (
     "7a62770a1e88f3bcaed20cbf9a57206c6531eb77653e415ca3c3c6e8d140877b"
 )
 UV_CHECKSUM = "5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9"
+UV_CHECKSUM_ARM = "8c02faed8eca1fba99194a9ee56c4795ff78d894bb28559cc2898257d7a88fef"
+PLATFORMS_JOB: dict[str, object] = {
+    "name": "Tests on Python $" + "{{ matrix.python }}, $" + "{{ matrix.architecture }}",
+    "runs-on": "$" + "{{ matrix.runner }}",
+    "timeout-minutes": 20,
+    "strategy": {
+        "fail-fast": False,
+        "matrix": {
+            "include": [
+                {"python": python, "architecture": architecture, "runner": runner, "uv": checksum}
+                for python, architecture, runner, checksum in (
+                    ("3.14.11", "x86_64", "ubuntu-24.04", UV_CHECKSUM),
+                    ("3.15.3", "x86_64", "ubuntu-24.04", UV_CHECKSUM),
+                    ("3.13.18", "aarch64", "ubuntu-24.04-arm", UV_CHECKSUM_ARM),
+                )
+            ]
+        },
+    },
+    "steps": [
+        HARDEN_STEP,
+        {
+            "name": "Read the exact source",
+            "uses": CHECKOUT,
+            "with": {"persist-credentials": False, "fetch-depth": 0},
+        },
+        {
+            "name": "Prepare local cache directories",
+            "run": "mkdir -p .tool-cache/tmp .tool-cache/uv-cache",
+        },
+        {
+            "name": "Select the verified uv release",
+            "uses": SETUP_UV,
+            "with": {
+                "version": "0.14.0",
+                "checksum": "$" + "{{ matrix.uv }}",
+                "enable-cache": False,
+                "download-from-astral-mirror": False,
+            },
+        },
+        {
+            "name": "Install the locked packages for this platform",
+            "run": "make platform-environment",
+            "env": {"PLATFORM_PYTHON": "$" + "{{ matrix.python }}"},
+        },
+        {"name": "Run the tests that hold on every platform", "run": "make test-platform"},
+    ],
+}
 MAX_BYTES = 262_144
 
 
@@ -262,6 +310,26 @@ def check_pages_job(name: str, job: object) -> list[WorkflowIssue]:
     """
     if name != ".github/workflows/docs.yml" or job != PAGES_JOB:
         return [WorkflowIssue(name, "pages_deployment_not_selected")]
+    return []
+
+
+def check_platforms_job(name: str, job: object) -> list[WorkflowIssue]:
+    """Admit the one job for other interpreters and processors, exactly as selected.
+
+    Parameters
+    ----------
+    name : str
+        Trusted repository-relative required workflow name.
+    job : object
+        Received YAML job object of the workflow for other platforms.
+
+    Returns
+    -------
+    list[WorkflowIssue]
+        Empty only for the exact matrix job.
+    """
+    if job != PLATFORMS_JOB:
+        return [WorkflowIssue(name, "platform_tests_not_selected")]
     return []
 
 

@@ -23,6 +23,7 @@ from workflow_rules import (
     WorkflowReport,
     check_job_policy,
     check_pages_job,
+    check_platforms_job,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -461,3 +462,22 @@ def test_a_job_that_is_no_mapping_has_exactly_one_issue(job: object) -> None:
     assert [issue.code for issue in check_job_policy(name, job, aggregate=False)] == [
         "job_not_object"
     ]
+
+
+def test_the_job_for_other_platforms_is_admitted_only_as_it_stands() -> None:
+    """A missing platform, another limit or another command is refused."""
+    name = ".github/workflows/platforms.yml"
+    job = _job("platforms.yml")
+    assert check_platforms_job(name, job) == []
+    steps, strategy = job["steps"], job["strategy"]
+    assert isinstance(steps, list)
+    assert isinstance(strategy, dict)
+    fewer = {**strategy, "matrix": {"include": strategy["matrix"]["include"][:-1]}}
+    for other in (
+        {**job, "strategy": fewer},
+        {**job, "timeout-minutes": 30},
+        {**job, "steps": [*steps[:-1], {**steps[-1], "run": "true"}]},
+    ):
+        assert [issue.code for issue in check_platforms_job(name, other)] == [
+            "platform_tests_not_selected"
+        ]

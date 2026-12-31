@@ -29,6 +29,7 @@ from workflow_rules import (
     WorkflowReport,
     check_job_policy,
     check_pages_job,
+    check_platforms_job,
 )
 from workflow_yaml import load_workflow_yaml
 
@@ -143,6 +144,8 @@ def validate_workflow_policy(root: Path) -> WorkflowReport:
         for job_id, job in jobs.items():
             if filename == "docs.yml" and job_id == "pages":
                 reasons.extend(check_pages_job(name, job))
+            elif filename == "platforms.yml":
+                reasons.extend(check_platforms_job(name, job))
             else:
                 reasons.extend(check_job_policy(name, job, aggregate=job_id == "gate"))
     excluded = {

@@ -177,3 +177,32 @@ second-types: .venv/bin/python .tool-cache/native-downloads/pyright-1.1.414.tgz
 	mkdir -p .tool-cache/pyright
 	tar --extract --gzip --file .tool-cache/native-downloads/pyright-1.1.414.tgz --directory .tool-cache/pyright --strip-components=1
 	node .tool-cache/pyright/index.js --project pyproject.toml
+
+.PHONY: platform-environment test-platform
+
+# The other test files start the tools, which admit Python 3.13.18 alone, read the built site or need a program for x86-64.
+PLATFORM_TESTS := \
+	tests/test_changelog_fragments.py \
+	tests/test_command_runner.py \
+	tests/test_documentation_policy.py \
+	tests/test_prototyping_board_profile_schema.py \
+	tests/test_pytest_settings.py \
+	tests/test_repository_git.py \
+	tests/test_repository_policy.py \
+	tests/test_repository_tree.py \
+	tests/test_technology_schemas.py \
+	tests/test_workflow_policy.py \
+	tests/test_workflow_rules.py \
+	tests/test_workflow_yaml.py
+
+# shellcheck-py and taplo have no file for ARM, and none of these tests uses them.
+platform-environment:
+	test -n "$(PLATFORM_PYTHON)"
+	test ! -e .venv
+	mkdir -p .tool-cache
+	awk '/^(shellcheck-py|taplo)==/ {skip = 1; next} /^[A-Za-z0-9]/ {skip = 0} !skip' requirements-dev.txt > .tool-cache/platform.lock
+	uv venv --python "$(PLATFORM_PYTHON)" .venv
+	uv pip sync --require-hashes --only-binary :all: --python .venv/bin/python .tool-cache/platform.lock
+
+test-platform:
+	.venv/bin/python -m pytest -q --randomly-seed=$(TEST_SEED) --basetemp=.tool-cache/platform-tests $(PLATFORM_TESTS)

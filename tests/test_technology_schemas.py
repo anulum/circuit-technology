@@ -422,7 +422,7 @@ _UNSAFE = "an integer outside the IEEE 754 safe range"
         (b'{"a": 1e400}', "limit", "a number outside the binary64 range"),
         (b'{"a": -1e400}', "limit", "a number outside the binary64 range"),
         (b"[" * 70 + b"]" * 70, "limit", "nesting deeper than 64"),
-        (b"[" * 100_000, "limit", "nesting too deep to parse"),
+        (b"[" * MAX_BYTES, "limit", "nesting too deep to parse"),
     ],
     ids=[
         "not-utf8",
@@ -687,7 +687,7 @@ def test_the_command_line_refuses_nesting_beyond_the_parser_as_invalid(tmp_path:
         Holds the record file.
     """
     record_file = tmp_path / "profile.json"
-    record_file.write_bytes(b"[" * 100_000)
+    record_file.write_bytes(b"[" * MAX_BYTES)
     status, output = _run([SCHEMA_ID, str(record_file)])
     assert status == EXIT_INVALID
     assert json.loads(output)["issues"] == [

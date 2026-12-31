@@ -148,6 +148,7 @@ PUBLIC_PATHS = REQUIRED_PATHS | frozenset(
         "vendor/axe-core-4.14.1/axe.min.js",
         ".github/workflows/dependency-review.yml",
         ".github/workflows/link-check.yml",
+        ".github/workflows/platforms.yml",
         ".github/workflows/semgrep.yml",
         ".semgrep.yml",
         ".taplo.toml",
