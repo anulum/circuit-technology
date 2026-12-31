@@ -126,6 +126,15 @@ explicit_package_bases = true
 files = ["tools", "tests"]
 cache_dir = ".tool-cache/mypy"
 
+[tool.pyright]
+include = ["tools", "tests"]
+extraPaths = ["tools"]
+venvPath = "."
+venv = ".venv"
+pythonVersion = "3.13"
+typeCheckingMode = "standard"
+enableTypeIgnoreComments = false
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["tools"]

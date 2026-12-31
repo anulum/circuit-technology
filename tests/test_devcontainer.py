@@ -80,7 +80,7 @@ def test_the_setup_runs_the_commands_of_the_workflow() -> None:
     commands += [
         value
         for kind, value in APPROVED_OPERATIONS["ci.yml"][len(BASE_OPERATIONS) :]
-        if kind == "run" and value != "make ci"
+        if kind == "run" and value not in {"make ci", "make second-types"}
     ]
     code = _code()
     positions = [code.find("\n" + command + "\n") for command in commands]

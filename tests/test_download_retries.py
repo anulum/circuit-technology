@@ -158,7 +158,7 @@ def test_every_download_repeats_after_a_transient_failure() -> None:
     calls = [line for line in lines if re.search(r"\bcurl\b", line)]
     assert len(calls) == 1
     assert calls[0].startswith("DOWNLOAD := curl ")
-    assert sum(line.startswith("\t$(DOWNLOAD) ") for line in lines) == 6
+    assert sum(line.startswith("\t$(DOWNLOAD) ") for line in lines) == 7
     others = [ROOT / ".devcontainer/setup.sh", *sorted((ROOT / ".github/workflows").glob("*.yml"))]
     texts = [line for file in others for line in file.read_text(encoding="utf-8").splitlines()]
     calls += [line for line in texts if re.search(r"\bcurl --", line)]

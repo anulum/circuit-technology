@@ -42,6 +42,11 @@ rules:
     severity: ERROR
     message: os.system runs through a shell.
     pattern: os.system(...)
+  - id: no-pyright-comment
+    languages: [python]
+    severity: ERROR
+    message: A comment must not silence the second type checker or change its mode.
+    pattern-regex: '#\s*pyright\s*:'
   - id: no-json-with-nan
     languages: [python]
     severity: ERROR

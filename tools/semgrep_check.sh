@@ -49,6 +49,10 @@ tempfile.mktemp()
 tempfile.mkstemp()
 # ruleid: no-os-system
 os.system("ls")
+# ruleid: no-pyright-comment
+count: int = "one"  # pyright: ignore[reportAssignmentType]
+# ok: no-pyright-comment
+count = 1  # Pyright reads this line too
 # ruleid: no-json-with-nan
 json.dumps(1.0)
 # ok: no-json-with-nan

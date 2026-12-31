@@ -161,3 +161,19 @@ link-check: .tool-cache/native-downloads/lychee-x86_64-unknown-linux-gnu.tar.gz
 	tar --extract --gzip --file $< --directory .tool-cache/link-check --strip-components=1 lychee-x86_64-unknown-linux-gnu/lychee
 	printf '%s  %s\n' '87e6e75195df5753f08c53b5c0a13694b8328edd8df009914ae9e29b5000162d' .tool-cache/link-check/lychee | sha256sum --check --strict
 	.tool-cache/link-check/lychee --config lychee.toml --no-progress -- $$(git ls-files '*.md')
+
+.PHONY: second-types
+
+.tool-cache/native-downloads/pyright-1.1.414.tgz:
+	mkdir -p .tool-cache/native-downloads
+	$(DOWNLOAD) --max-time 90 --max-filesize 4226827 --output $@.part https://registry.npmjs.org/pyright/-/pyright-1.1.414.tgz || { rm -f -- $@.part; exit 1; }
+	printf '%s  %s\n' 'bf5f473f6167c0d14175492c3263d783b4489a6956e1c06c18e15228e3a3fa42' '$@.part' | sha256sum --check --strict || { rm -f -- $@.part; exit 1; }
+	mv $@.part $@
+
+# Pyright reads the settings of pyproject.toml. The archive is verified again, because it may come from a cache.
+second-types: .venv/bin/python .tool-cache/native-downloads/pyright-1.1.414.tgz
+	printf '%s  %s\n' 'bf5f473f6167c0d14175492c3263d783b4489a6956e1c06c18e15228e3a3fa42' '.tool-cache/native-downloads/pyright-1.1.414.tgz' | sha256sum --check --strict
+	rm -rf -- .tool-cache/pyright
+	mkdir -p .tool-cache/pyright
+	tar --extract --gzip --file .tool-cache/native-downloads/pyright-1.1.414.tgz --directory .tool-cache/pyright --strip-components=1
+	node .tool-cache/pyright/index.js --project pyproject.toml

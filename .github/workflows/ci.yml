@@ -70,6 +70,8 @@ jobs:
         uv pip sync --require-hashes --python .tool-cache/python-rejection/bin/python requirements-rejection.txt
     - name: Verify native executable identities
       run: make native-tools
+    - name: Check the types with a second checker
+      run: make second-types
     - name: Run complete repository correctness
       run: make ci
       env:

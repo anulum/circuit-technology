@@ -305,6 +305,11 @@ Every job starts with Harden-Runner in audit mode. It records the job's outbound
 admitted endpoints can follow from those records. The dependency review compares the dependencies of a pull request with
 its base and fails at an advisory of any severity.
 
+make second-types checks the types of the tools and the tests with Pyright 1.1.414, beside mypy. The npm archive is
+verified by digest, the settings stand in `pyproject.toml`. A comment of the form that mypy obeys has no effect on it, and a
+local code rule refuses every comment that Pyright itself would obey. It needs Node.js on the path, so neither the preflight nor
+the setup of the development container runs it; the hosted correctness run has it as a step of its own.
+
 make semgrep runs the local rules of `.semgrep.yml`: no shell subprocess, no eval or exec, no unsafe YAML load, no
 pickle, no racy temporary name, no os.system and, outside the tests, no JSON writer that would accept NaN or
 Infinity. It first tests every rule on a planted violation, then requires no

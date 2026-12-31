@@ -99,6 +99,7 @@ APPROVED_OPERATIONS: dict[str, list[tuple[str, str]]] = {
             "uv venv --python 3.12.16 .tool-cache/python-rejection\nuv pip sync --require-hashes --python .tool-cache/python-rejection/bin/python requirements-rejection.txt",
         ),
         ("run", "make native-tools"),
+        ("run", "make second-types"),
         ("run", "make ci"),
     ],
     "codeql.yml": [
@@ -399,7 +400,7 @@ def check_job_policy(name: str, job: object, *, aggregate: bool) -> list[Workflo
         if operations != APPROVED_OPERATIONS[Path(name).name]:
             reasons.append(WorkflowIssue(name, "operation_sequence_not_selected"))
         required = {
-            "ci.yml": {"make ci", "make native-tools"},
+            "ci.yml": {"make ci", "make native-tools", "make second-types"},
             "pre-commit.yml": {"make hook-check", "make native-tools"},
             "docs.yml": {"make docs", "make accessibility"},
             "security-audit.yml": {"make source-audit", "make native-tools"},

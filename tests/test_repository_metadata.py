@@ -171,7 +171,8 @@ def test_each_selected_identity_claim_and_toolchain_boundary_refuses(
     else:
         metadata[head] = value
     target.write_text(json.dumps(metadata))
-    assert not Draft202012Validator(repository_schema()).is_valid(metadata)
+    written = json.loads(target.read_text())
+    assert not Draft202012Validator(repository_schema()).is_valid(written)
     report = _api_report(candidate, 2)
     assert report["reasons"] == [{"path": INPUTS[0], "code": "metadata_not_selected"}]
 
