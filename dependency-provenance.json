@@ -2680,8 +2680,8 @@
         }
       ],
       "active_extras": [],
-      "installed_metadata_path": "pydoclint-0.12.1.dist-info/METADATA",
-      "installed_metadata_sha256": "3f096a580971518f9928912f85a5faa55ef27d1517ac278aaac57c4cf56fb903",
+      "installed_metadata_path": "pydoclint-0.13.0.dist-info/METADATA",
+      "installed_metadata_sha256": "ed39d3de7257622cfd641f3d3b25aae7c0ce2b2c8fbdc0009b4b8fdab10db792",
       "licence_classifiers": [
         "License :: OSI Approved :: MIT License"
       ],
@@ -2698,14 +2698,14 @@
       "requires_python": ">=3.10",
       "role": "direct",
       "source_artifact": {
-        "bytes": 102967,
-        "filename": "pydoclint-0.12.1-py3-none-any.whl",
+        "bytes": 105969,
+        "filename": "pydoclint-0.13.0-py3-none-any.whl",
         "kind": "bdist_wheel",
-        "sha256": "b4db1244f981ca5ea4658d7969861dd8090a5ea0fd7a72bcff0bd9c15095fdcf",
-        "url": "https://files.pythonhosted.org/packages/20/dc/fd89109eb052b7fcffe9f2bdea4d8158aa612806566fd6864606bd1e1548/pydoclint-0.12.1-py3-none-any.whl"
+        "sha256": "65357ac2dbde0a3544c1b27669ffb6c2639215d3200b4c30b40492ce07214b7b",
+        "url": "https://files.pythonhosted.org/packages/54/45/7a84f089e39951d9576bea9512e39578610c42327d1d8a8666e212e1343b/pydoclint-0.13.0-py3-none-any.whl"
       },
-      "source_metadata_observation_sha256": "aed49c9c7916ed2ad70571504511965bea3c26f2d99ac8c75dcd628d92490669",
-      "version": "0.12.1"
+      "source_metadata_observation_sha256": "db7f4c476a4da990d251312c9ee9c5c72d11c407a5fb7b4a4ddb545e219f5292",
+      "version": "0.13.0"
     },
     {
       "active_dependencies": [],
@@ -3842,8 +3842,8 @@
     {
       "active_dependencies": [],
       "active_extras": [],
-      "installed_metadata_path": "typos-1.53.0.dist-info/METADATA",
-      "installed_metadata_sha256": "59bb507b2071bc2882ebc4ffcd51963831348fed2f8968835b8395e4a4f37eef",
+      "installed_metadata_path": "typos-1.54.0.dist-info/METADATA",
+      "installed_metadata_sha256": "ccc492a9edf7ded384061de58024e6009abb83f8359c64d2779ad6140ea57b13",
       "licence_classifiers": [
         "License :: OSI Approved :: MIT License",
         "License :: OSI Approved :: Apache Software License"
@@ -3856,14 +3856,14 @@
       "requires_python": ">=3.8",
       "role": "direct",
       "source_artifact": {
-        "bytes": 7942061,
-        "filename": "typos-1.53.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+        "bytes": 7763396,
+        "filename": "typos-1.54.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
         "kind": "bdist_wheel",
-        "sha256": "c4bb011a3f73e7dcea6d5a8e753e5922219ac965df8a92973689c7c5644dcd74",
-        "url": "https://files.pythonhosted.org/packages/a2/09/e7ce75dd072b8a7ac02d26752c0faea19451a8c881e6aa23c23ade950b8f/typos-1.53.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
+        "sha256": "010125c9c891fb37eb1e31722a6b00ceba4beeea04d0c76fae92eb05f2de9fe4",
+        "url": "https://files.pythonhosted.org/packages/e8/c8/4ab7cd3fb3ad60f6160578cd0a5ab2489f2a12bcf42fef92686537c3dbdd/typos-1.54.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
       },
-      "source_metadata_observation_sha256": "011e67e3627447dda0a4e70cc85b266eae4199697aeff1a609e6b46f4d08cf08",
-      "version": "1.53.0"
+      "source_metadata_observation_sha256": "8478cdd56057bce746d9234ce24084c5bfc75e2006d5251a12ab61d88e9ddf1e",
+      "version": "1.54.0"
     },
     {
       "active_dependencies": [],
@@ -4224,8 +4224,8 @@
       "Makefile": "e74e7b433c8385a9ec80060228ebf5a31e20e1e0c8fd693ed601ba2f95748b26",
       "native-tool-provenance.json": "0b9d03663a23299c472ed12396a0265f3f499b1bceaae6dc10adf0b12c3f13a8",
       "pyproject.toml": "0669faebf140336690a2620b90ee580647c4fcad34ab1e02ec3922aba7c8a4d5",
-      "requirements-dev.in": "d69a88c45848deb56c18f90481182f930cfc1f761fda215f1ea7def4aa03b5de",
-      "requirements-dev.txt": "5460b4e0598a8469c2d7dabd332d565268459d80bc548f8ca4fa5c62a6396eaa",
+      "requirements-dev.in": "44cc882b5058d3d65c21a32eaa620bb82f5b8615df6928d4c17945757435c1dc",
+      "requirements-dev.txt": "e2e06830c1ced6d5fda7a145e1264e6c4fe2e6831f034607622bf5a8bbf2a6a5",
       "requirements-rejection.in": "8e96915f4a325815559b6d639adc6362fda762367cb43e10f65898daf0098f44",
       "requirements-rejection.txt": "670ac65d4d95ed27b91ed1b5dee43bcdaed171ffb0d4913fd6a315092aa14ce4",
       "workflow-provenance.json": "0347b1c887e7618704a557ff5bc2d077e0bc80758d406a8f7fc962768e823817"
@@ -4335,7 +4335,7 @@
       "conventional_pre_commit-4.5.0.dist-info/METADATA": "c1ba7eb8671e5b066f9c78bb9bd0b7eb2c35cb849742c5224fcd8643f5d1540b",
       "rumdl-0.5.0.dist-info/METADATA": "726a76ecaada22fff5cc3c756c171359e4aec3f23d1cc7900ec492f6f6286031",
       "taplo-0.9.3.dist-info/METADATA": "c9b24626dab9e640b4139466db2314e2c57cccd488cc782de0b94eba47ad61c0",
-      "typos-1.53.0.dist-info/METADATA": "59bb507b2071bc2882ebc4ffcd51963831348fed2f8968835b8395e4a4f37eef",
+      "typos-1.54.0.dist-info/METADATA": "ccc492a9edf7ded384061de58024e6009abb83f8359c64d2779ad6140ea57b13",
       "yamllint-1.38.0.dist-info/METADATA": "f13f5614251abcf75c30beb59c5104ae137b50acc026f8e59ccbd3550ace7a9e",
       "shellcheck_py-0.12.0.1.dist-info/METADATA": "119df9202a04b5ec37d48ec7f99b9ca72b99b959d949f29af33a001a6d0c3f03",
       "towncrier-26.9.0.dist-info/METADATA": "f72327ddd7aed32bd516a82936e48598c8b5405c398ba640120dd269d2096c7e",
@@ -4343,7 +4343,7 @@
       "docstring_parser_fork-0.0.16.dist-info/METADATA": "d9c2266e05cfb62e248e372a0cd8a3fbe8c24105940e0a8b7dbe272e63fc4479",
       "grimp-3.21.dist-info/METADATA": "b0fce41017812be938dd21928ac5d142e79a9e3d9ccc039a68bd1e05defc7bbe",
       "import_linter-2.18.dist-info/METADATA": "f93b5f6d8d2f2310f9e46e49acc443bedb24d092c654807ffd601a89023e25ed",
-      "pydoclint-0.12.1.dist-info/METADATA": "3f096a580971518f9928912f85a5faa55ef27d1517ac278aaac57c4cf56fb903",
+      "pydoclint-0.13.0.dist-info/METADATA": "ed39d3de7257622cfd641f3d3b25aae7c0ce2b2c8fbdc0009b4b8fdab10db792",
       "pytest_randomly-5.1.0.dist-info/METADATA": "6f0ad52577fce1e7f8b9e42f92c3026cf44cccd63b0e5a34f258d37455c51c41",
       "requirements_parser-0.13.1.dist-info/METADATA": "51553f613d28348a95d58fc840dc67f7f6d96e96ca17149994b4c4c905360487",
       "vulture-2.17.dist-info/METADATA": "b6b59bd5563b3f73593c3d7fc142af19205fa7a29de67b52d00ce8c3e1e1a618",
