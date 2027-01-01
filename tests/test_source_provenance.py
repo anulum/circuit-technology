@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Commercial license available
-# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
-# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# © Concepts 1996–2027 Miroslav Šotek. All rights reserved.
+# © Code 2020–2027 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 # CIRCUIT-TECHNOLOGY — real source-attribution boundaries
@@ -29,8 +29,10 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "tools/check_source_provenance.py"
 LICENCE_TAG = "SPDX" + "-License-Identifier"
 COPYRIGHT_TAG = "SPDX" + "-FileCopyrightText"
-LAST_OF_2026 = datetime(2026, 12, 31, 23, 59, 59, tzinfo=UTC)
-FIRST_OF_2027 = datetime(2027, 1, 1, tzinfo=UTC)
+#: The files of this repository may carry any year up to the present one.
+YEAR = datetime.now(UTC).year
+LAST_OF_YEAR = datetime(YEAR, 12, 31, 23, 59, 59, tzinfo=UTC)
+FIRST_OF_NEXT = datetime(YEAR + 1, 1, 1, tzinfo=UTC)
 NOTICES = ("README.md", "tools/check_repository_metadata.py", ".zenodo.json.license")
 
 
@@ -482,18 +484,18 @@ def _write_end_year(path: Path, concepts: int, code: int) -> None:
 @pytest.mark.parametrize(
     ("now", "year", "accepted"),
     [
-        (LAST_OF_2026, 2026, True),
-        (LAST_OF_2026, 2027, False),
-        (FIRST_OF_2027, 2025, False),
-        (FIRST_OF_2027, 2026, True),
-        (FIRST_OF_2027, 2027, True),
-        (FIRST_OF_2027, 2028, False),
+        (LAST_OF_YEAR, YEAR, True),
+        (LAST_OF_YEAR, YEAR + 1, False),
+        (FIRST_OF_NEXT, 2025, False),
+        (FIRST_OF_NEXT, 2026, True),
+        (FIRST_OF_NEXT, YEAR + 1, True),
+        (FIRST_OF_NEXT, YEAR + 2, False),
     ],
 )
 def test_end_year_runs_from_2026_to_the_current_utc_year(
     candidate: Path, name: str, now: datetime, year: int, accepted: bool
 ) -> None:
-    """Accept an unchanged 2026 notice and one of the running year on both sides of a new year."""
+    """Accept every end year from 2026 to the running one, on both sides of a new year."""
     _write_end_year(candidate / name, year, year)
     reasons = validate_source_provenance(candidate, now=now).as_dict()["reasons"]
     assert isinstance(reasons, list)
@@ -504,8 +506,8 @@ def test_end_year_runs_from_2026_to_the_current_utc_year(
 @pytest.mark.parametrize("name", NOTICES)
 def test_both_parts_of_a_notice_carry_the_same_end_year(candidate: Path, name: str) -> None:
     """Refuse a notice of which only one line was brought to the new year."""
-    _write_end_year(candidate / name, 2027, 2026)
-    reasons = validate_source_provenance(candidate, now=FIRST_OF_2027).as_dict()["reasons"]
+    _write_end_year(candidate / name, YEAR + 1, YEAR)
+    reasons = validate_source_provenance(candidate, now=FIRST_OF_NEXT).as_dict()["reasons"]
     assert isinstance(reasons, list)
     assert {"path": name, "code": "native_header_invalid"} in reasons
 
@@ -514,27 +516,31 @@ def test_copyright_records_carry_the_end_year_of_their_notice(candidate: Path) -
     """Refuse a sidecar whose records stayed behind the notice above them."""
     path = candidate / ".zenodo.json.license"
     records = path.read_text().splitlines(keepends=True)[7:]
-    _write_end_year(path, 2027, 2027)
+    _write_end_year(path, YEAR + 1, YEAR + 1)
     path.write_text("".join(path.read_text().splitlines(keepends=True)[:7] + records))
-    assert validate_source_provenance(candidate, now=FIRST_OF_2027).as_dict()["reasons"] == [
+    assert validate_source_provenance(candidate, now=FIRST_OF_NEXT).as_dict()["reasons"] == [
         {"path": ".zenodo.json.license", "code": "copyright_records_invalid"}
     ]
 
 
 def test_end_year_is_counted_in_utc(candidate: Path) -> None:
     """Refuse the new year while it has begun in one zone only."""
-    _write_end_year(candidate / "README.md", 2027, 2027)
-    early = datetime(2027, 1, 1, 0, 30, tzinfo=timezone(timedelta(hours=1)))
+    _write_end_year(candidate / "README.md", YEAR + 1, YEAR + 1)
+    early = datetime(YEAR + 1, 1, 1, 0, 30, tzinfo=timezone(timedelta(hours=1)))
     assert validate_source_provenance(candidate, now=early).exit_code == 2
     assert validate_source_provenance(candidate, now=early + timedelta(hours=1)).exit_code == 0
 
 
 def test_the_clock_is_read_when_no_time_is_given(candidate: Path) -> None:
-    """Accept the running year from the public command and refuse the year after it."""
+    """Accept the running year from the public command and refuse one that has not begun.
+
+    The refused year lies two years ahead, so the result is the same when the new year begins during
+    the test. The year directly after the running one is refused with a given time above.
+    """
     year = datetime.now(UTC).year
     _write_end_year(candidate / "README.md", year, year)
     assert _invoke(candidate, "--json").returncode == 0
-    _write_end_year(candidate / "README.md", year + 1, year + 1)
+    _write_end_year(candidate / "README.md", year + 2, year + 2)
     assert _invoke(candidate, "--json").returncode == 2
 
 
