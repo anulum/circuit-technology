@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Commercial license available
-# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
-# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# © Concepts 1996–2027 Miroslav Šotek. All rights reserved.
+# © Code 2020–2027 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 # CIRCUIT-TECHNOLOGY — preflight orchestration
@@ -135,7 +135,10 @@ def main(argv: list[str] | None = None, *, output: TextIO | None = None) -> int:
         else "preflight: "
         + str(document["status"])
         + "\n"
-        + "".join(f"{x.name}: {x.status} ({x.code})\n" for x in report.checks)
+        + "".join(
+            f"{x.name}: {x.status} ({x.code})\n" + "".join(f"  {name}\n" for name in x.failures)
+            for x in report.checks
+        )
     )
     try:
         destination = sys.stdout if output is None else output

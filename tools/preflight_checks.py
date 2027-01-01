@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Commercial license available
-# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
-# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# © Concepts 1996–2027 Miroslav Šotek. All rights reserved.
+# © Code 2020–2027 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 # CIRCUIT-TECHNOLOGY — preflight orchestration
@@ -13,6 +13,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import sys
 import tempfile
 from dataclasses import dataclass
@@ -31,6 +32,17 @@ from repository_policy import (
 )
 
 PYTHON = ".venv/bin/python"
+
+#: A test that failed or broke, or a test file that could not be read, in the summary of pytest.
+_FAILED_TEST = re.compile(
+    r"^(?:FAILED|ERROR) (tests/[\w/.-]+\.py(?:::\w+)*(?:\[[\w.,:=/+-]*\])?)", re.MULTILINE
+)
+#: A file in the report of coverage that the tests do not cover completely.
+_UNCOVERED_FILE = re.compile(
+    r"^((?:tools|tests)/[\w/.-]+\.py)(?: +\d+){4} +(?!100\.00%)[\d.]+%", re.MULTILINE
+)
+#: The most names that one report gives.
+_MOST_FAILURES = 40
 
 
 @dataclass(frozen=True)
@@ -154,6 +166,9 @@ class CheckResult:
         Fixed reason for the actual result.
     stdout_sha256 : str or None
         Actual bounded stdout digest, when the child completed.
+    failures : tuple of str
+        What made the tests red: the names of failed and broken tests, or the files without complete
+        coverage. A long list ends with the number of names that it leaves out.
     """
 
     name: str
@@ -161,6 +176,7 @@ class CheckResult:
     exit_code: int
     code: str
     stdout_sha256: str | None = None
+    failures: tuple[str, ...] = ()
 
     def as_dict(self) -> dict[str, object]:
         """Return a diagnostic check record, never its private log."""
@@ -170,7 +186,19 @@ class CheckResult:
             "exit_code": self.exit_code,
             "code": self.code,
             "stdout_sha256": self.stdout_sha256,
+            "failures": list(self.failures),
         }
+
+
+def _failures(name: str, status: int, raw: bytes) -> tuple[str, ...]:
+    """Return the names in the output of a red test run, and nothing else that it holds."""
+    if name != "tests" or status == 0:
+        return ()
+    # What a failed test wrote stands before the summary and could look like a line of it.
+    summary = raw.decode(errors="replace").rpartition("= short test summary info =")[2]
+    names = sorted({*_FAILED_TEST.findall(summary), *_UNCOVERED_FILE.findall(summary)})
+    left_out = len(names) - _MOST_FAILURES
+    return (*names[:_MOST_FAILURES], *((f"{left_out} more",) if left_out > 0 else ()))
 
 
 def run_check(root: Path, name: str) -> CheckResult:
@@ -191,8 +219,8 @@ def run_check(root: Path, name: str) -> CheckResult:
 
     Notes
     -----
-    Logs are temporary files in the checkout's cache; no child text reaches the
-    caller. The launcher waits for its direct child, including its timeout
+    Logs are temporary files in the checkout's cache; of the child's text only the
+    names of failed tests and uncovered files reach the caller. The launcher waits for its direct child, including its timeout
     cleanup. Each launched tool remains responsible for its own descendants.
     This does not attest descendant cleanup or a system-wide resource ceiling.
     """
@@ -294,6 +322,7 @@ def run_check(root: Path, name: str) -> CheckResult:
         exit_code,
         "check_passed" if exit_code == 0 else "check_failed",
         digest,
+        _failures(name, status, raw),
     )
 
 
